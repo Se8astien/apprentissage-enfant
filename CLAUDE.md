@@ -38,6 +38,8 @@ games-langage.js       ~2250 lignes  — jeux langage/français/langues (CP→CM
 games-algo.js           ~320 lignes  — jeux algorithmie/logique (CP→CM2)
 games-musique.js        ~120 lignes  — jeux musique/rythme (CP→CM2)
 seo-pages.css            ~90 lignes  — style partagé des landing pages SEO
+app-mesure.js            ~75 lignes  — compteurs anonymes envoyés à notre serveur (inactif si STATS_URL est vide)
+stats/                               — serveur de stats Node + SQLite + widgets, pour le VPS (voir stats/LISEZMOI.md)
 ```
 
 ## État partagé (app-state.js)
@@ -198,6 +200,7 @@ Ce workflow garantit :
   - menu + rythme affiché et synchronisation des boutons CP–CM2 (`aria-pressed` sur `#niveau-cp` …)
   - affichage d’aide douce après erreur sur un jeu
   - présence des éléments conversion de landing (promesse parent, trust, preuve sociale, CTA principal)
+- **Tests unitaires** du serveur de stats : `npm run test:unit` (inclus dans `npm run ci`)
 - Première installation : `npm install` puis `npx playwright install chromium`.
 - Lancer : `npm run test:e2e` (démarre un serveur HTTP statique sur le dossier du projet, comme pour un navigateur réel).
 

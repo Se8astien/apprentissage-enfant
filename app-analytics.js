@@ -1,3 +1,5 @@
+import { mesurer } from "./app-mesure.js";
+
 export const CONSENT_KEY = "rgpd-consent";
 export const GA_MEASUREMENT_ID = "G-5EDQ2KCS8X";
 
@@ -29,6 +31,13 @@ const EVENT_SCHEMA = {
   difficulty_up: ["game_name", "niveau", "from", "to"],
   mini_rattrapage_start: ["game_name", "niveau", "from", "to", "questions"],
   mini_rattrapage_end: ["game_name", "niveau", "restored_to"],
+};
+
+const COMPTEURS = {
+  question_correct: "bonne",
+  question_wrong: "erreur",
+  hint_used: "indice",
+  duel_start: "duel",
 };
 
 function consentGranted() {
@@ -83,6 +92,8 @@ export function setAnalyticsConsent(consentValue) {
 }
 
 export function track(eventName, params = {}) {
+  const compteur = COMPTEURS[eventName];
+  if (compteur) mesurer(compteur, { jeu: params.game_name, niveau: params.niveau });
   if (!consentGranted()) return;
   const safeParams = normalizeParams(eventName, params);
   if (!navigator.onLine || !send(eventName, safeParams)) {

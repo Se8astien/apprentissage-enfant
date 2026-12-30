@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Stats — Apprentissage Magique</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --fond: #f5f4f8; --carte: #ffffff; --texte: #191919; --texte-2: #5f5f66; --trait: #e4e3e9; --serie: #257de0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --fond: #101012; --carte: #191919; --texte: #efefef; --texte-2: #a3a3a8; --trait: #333337; --serie: #338ced; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fond); color: var(--texte); font: 16px/1.45 system-ui, sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 20px 16px 48px; }
+  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  h1 { font-size: 1.35rem; margin: 0; }
+  h2 { font-size: 1rem; margin: 0 0 12px; }
+  .periodes { display: flex; gap: 6px; }
+  .periodes button { font: inherit; min-height: 44px; padding: 0 14px; border: 1px solid var(--trait); border-radius: 10px; background: var(--carte); color: var(--texte); cursor: pointer; }
+  .periodes button[aria-pressed="true"] { border-color: var(--serie); box-shadow: inset 0 0 0 1px var(--serie); font-weight: 600; }
+  :focus-visible { outline: 2px solid var(--serie); outline-offset: 2px; }
+  .grille { display: grid; gap: 12px; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .widget { background: var(--carte); border: 1px solid var(--trait); border-radius: 14px; padding: 16px; grid-column: span 6; min-width: 0; }
+  .chiffre { grid-column: span 3; }
+  .chiffre b { display: block; font-size: 1.9rem; line-height: 1.2; font-weight: 650; }
+  .chiffre span, .note, #etat { color: var(--texte-2); font-size: .875rem; }
+  @media (max-width: 720px) { .widget { grid-column: span 12; } .chiffre { grid-column: span 6; } }
+  .courbe { position: relative; height: 170px; touch-action: pan-y; }
+  .courbe svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .courbe text { fill: var(--texte-2); font-size: 12px; }
+  .bulle { position: absolute; top: 0; pointer-events: none; background: var(--texte); color: var(--carte); border-radius: 8px; padding: 4px 8px; font-size: .8125rem; white-space: nowrap; }
+  table { width: 100%; border-collapse: collapse; font-size: .9375rem; font-variant-numeric: tabular-nums; }
+  th { text-align: right; font-weight: 500; font-size: .8125rem; color: var(--texte-2); padding: 0 0 6px 12px; }
+  td { padding: 6px 0 6px 12px; text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; padding-left: 0; white-space: normal; overflow-wrap: anywhere; width: 60%; }
+  .barre { height: 8px; margin-top: 4px; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--serie); }
+  details { margin-top: 10px; } summary { cursor: pointer; color: var(--texte-2); font-size: .875rem; }
+  .defile { max-height: 220px; overflow: auto; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>🦊 Stats du site</h1>
+    <div class="periodes" role="group" aria-label="Période">
+      <button type="button" data-jours="7">7 j</button>
+      <button type="button" data-jours="30">30 j</button>
+      <button type="button" data-jours="90">90 j</button>
+      <button type="button" data-jours="365">1 an</button>
+    </div>
+  </header>
+  <p id="etat" role="status">Chargement…</p>
+  <div class="grille" id="grille"></div>
+</main>
+<script>
+const SVG = "http://www.w3.org/2000/svg";
+const NIVEAUX = { cp: "CP", ce1: "CE1", ce2: "CE2", cm1: "CM1", cm2: "CM2" };
+const SOURCES = { direct: "Accès direct", google: "Google", "autre-moteur": "Autre moteur", "reseaux-sociaux": "Réseaux sociaux", "autre-site": "Autre site" };
+const nombre = (n) => n.toLocaleString("fr-FR");
+const pourcent = (n) => (n === null ? "–" : `${n} %`);
+const dateCourte = (j) => new Date(`${j}T12:00:00Z`).toLocaleDateString("fr-FR", { day: "numeric", month: "short", timeZone: "UTC" });
+const grille = document.getElementById("grille");
+const etat = document.getElementById("etat");
+let jours = 30;
+let donnees = null;
+
+function el(nom, attrs = {}, ...enfants) {
+  const e = document.createElement(nom);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  e.append(...enfants);
+  return e;
+}
+function svg(nom, attrs = {}, texte) {
+  const e = document.createElementNS(SVG, nom);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (texte !== undefined) e.textContent = texte;
+  return e;
+}
+
+function tableau(entetes, lignes) {
+  return el("table", {},
+    el("thead", {}, el("tr", {}, ...entetes.map((t) => el("th", { scope: "col" }, t)))),
+    el("tbody", {}, ...lignes.map((l) => el("tr", {}, ...l.map((c) => el("td", {}, c))))));
+}
+
+function classement(titre, entetes, lignes, note) {
+  const max = Math.max(1, ...lignes.map((l) => l.valeur));
+  const w = el("section", { class: "widget" }, el("h2", {}, titre));
+  if (lignes.every((l) => l.valeur === 0 && !l.garder)) w.append(el("p", { class: "note" }, "Rien pour l'instant."));
+  else w.append(tableau(entetes, lignes.map((l) => {
+    const nom = el("div", {}, l.nom);
+    if (l.valeur > 0) nom.append(el("div", { class: "barre", style: `width:${(l.valeur / max) * 100}%` }));
+    return [nom, nombre(l.valeur), ...(l.suite || [])];
+  })));
+  if (note) w.append(el("p", { class: "note" }, note));
+  return w;
+}
+
+function echelle(max) {
+  if (max <= 4) return 4;
+  const p = 10 ** Math.floor(Math.log10(max));
+  return [1, 2, 4, 6, 8, 10].map((m) => m * p).find((v) => v >= max);
+}
+
+function dessinerCourbe(zone, points, champ, unite) {
+  const L = zone.clientWidth, H = zone.clientHeight, g = 40, d = 10, h = 10, b = 24;
+  const max = echelle(Math.max(...points.map((p) => p[champ])));
+  const x = (i) => g + (i / (points.length - 1)) * (L - g - d);
+  const y = (v) => H - b - (v / max) * (H - h - b);
+  const s = svg("svg", { viewBox: `0 0 ${L} ${H}`, role: "img", "aria-label": `${unite} par jour ; valeurs dans le tableau ci-dessous` });
+  for (const v of [0, max / 2, max]) {
+    s.append(svg("line", { x1: g, x2: L - d, y1: y(v), y2: y(v), stroke: "var(--trait)" }));
+    s.append(svg("text", { x: g - 8, y: y(v) + 4, "text-anchor": "end" }, nombre(v)));
+  }
+  s.append(svg("text", { x: g, y: H - 4 }, dateCourte(points[0].jour)));
+  s.append(svg("text", { x: L - d, y: H - 4, "text-anchor": "end" }, "aujourd'hui"));
+  const trace = points.map((p, i) => `${i ? "L" : "M"}${x(i)},${y(p[champ])}`).join("");
+  s.append(svg("path", { d: `${trace}L${x(points.length - 1)},${y(0)}L${x(0)},${y(0)}Z`, fill: "var(--serie)", opacity: .1 }));
+  s.append(svg("path", { d: trace, fill: "none", stroke: "var(--serie)", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+  const guide = svg("line", { y1: h, y2: H - b, stroke: "var(--texte-2)", visibility: "hidden" });
+  const point = svg("circle", { r: 5, fill: "var(--serie)", stroke: "var(--carte)", "stroke-width": 2 });
+  s.append(guide, point);
+  const bulle = el("div", { class: "bulle", hidden: "" });
+  const placer = (i) => { point.setAttribute("cx", x(i)); point.setAttribute("cy", y(points[i][champ])); };
+  const cacher = () => { placer(points.length - 1); guide.setAttribute("visibility", "hidden"); bulle.hidden = true; };
+  const montrer = (ev) => {
+    const pos = ev.clientX - zone.getBoundingClientRect().left;
+    const i = Math.min(points.length - 1, Math.max(0, Math.round(((pos - g) / (L - g - d)) * (points.length - 1))));
+    placer(i);
+    guide.setAttribute("x1", x(i)); guide.setAttribute("x2", x(i)); guide.setAttribute("visibility", "visible");
+    bulle.textContent = `${dateCourte(points[i].jour)} : ${nombre(points[i][champ])}`;
+    bulle.hidden = false;
+    bulle.style.left = `${Math.min(L - bulle.offsetWidth, Math.max(0, x(i) - bulle.offsetWidth / 2))}px`;
+  };
+  cacher();
+  zone.onpointermove = montrer; zone.onpointerdown = montrer; zone.onpointerleave = cacher;
+  zone.replaceChildren(s, bulle);
+}
+
+function widgetCourbe(titre, champ) {
+  const zone = el("div", { class: "courbe" });
+  const w = el("section", { class: "widget" }, el("h2", {}, titre), zone,
+    el("details", {}, el("summary", {}, "Voir les chiffres"),
+      el("div", { class: "defile" }, tableau(["Jour", titre.split(" ")[0]], [...donnees.parJour].reverse().map((p) => [dateCourte(p.jour), nombre(p[champ])])))));
+  return { w, dessiner: () => dessinerCourbe(zone, donnees.parJour, champ, titre) };
+}
+
+let courbes = [];
+function afficher() {
+  const t = donnees.totaux;
+  const chiffre = (nom, v) => el("section", { class: "widget chiffre" }, el("span", {}, nom), el("b", {}, v));
+  const v = widgetCourbe("Visites par jour", "visites");
+  const p = widgetCourbe("Parties par jour", "parties");
+  courbes = [v, p];
+  const simple = (l, noms = {}) => l.map((x) => ({ nom: noms[x.nom] || x.nom, valeur: x.total }));
+  grille.replaceChildren(
+    chiffre("Visites", nombre(t.visites)), chiffre("Parties jouées", nombre(t.parties)),
+    chiffre("Questions", nombre(t.questions)), chiffre("Réussite", pourcent(t.taux)),
+    v.w, p.w,
+    classement("Jeux les plus joués", ["Jeu", "Parties", "Réussite"], donnees.jeux.map((j) => ({ nom: j.nom, valeur: j.parties, garder: true, suite: [pourcent(j.taux)] }))),
+    classement("Par classe", ["Classe", "Parties", "Réussite"], donnees.niveaux.map((n) => ({ nom: NIVEAUX[n.niveau], valeur: n.parties, suite: [pourcent(n.taux)] })), `Indices demandés : ${nombre(t.indices)} · Duels : ${nombre(t.duels)}`),
+    classement("Pages les plus vues", ["Page", "Vues"], simple(donnees.pages, { "/": "Accueil et jeux" })),
+    classement("D'où viennent les visites", ["Source", "Visites"], simple(donnees.sources, SOURCES)),
+  );
+  courbes.forEach((c) => c.dessiner());
+}
+
+async function charger() {
+  const demande = jours;
+  document.querySelectorAll("[data-jours]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.jours) === jours)));
+  try {
+    const rep = await fetch(`${location.pathname}/donnees?jours=${demande}`);
+    if (!rep.ok) throw new Error(rep.status);
+    const recu = await rep.json();
+    if (demande !== jours) return;
+    donnees = recu;
+    if (!grille.querySelector("details[open]")) afficher();
+    etat.textContent = `Mis à jour à ${new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`;
+  } catch {
+    if (demande === jours) etat.textContent = "Impossible de charger les stats. Nouvel essai dans une minute.";
+  }
+}
+
+document.querySelectorAll("[data-jours]").forEach((b) => b.addEventListener("click", () => {
+  jours = Number(b.dataset.jours);
+  grille.querySelectorAll("details[open]").forEach((d) => { d.open = false; });
+  charger();
+}));
+let largeur = innerWidth;
+addEventListener("resize", () => {
+  if (innerWidth === largeur) return;
+  largeur = innerWidth;
+  courbes.forEach((c) => c.dessiner());
+});
+setInterval(() => { if (!document.hidden) charger(); }, 60_000);
+charger();
+</script>
+</body>
+</html>

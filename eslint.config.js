@@ -28,7 +28,7 @@ const esModules = {
 };
 
 const nodeTooling = {
-  files: ["playwright.config.js", "tests/**/*.js", "scripts/**/*.mjs"],
+  files: ["playwright.config.js", "tests/**/*.js", "scripts/**/*.mjs", "stats/**/*.mjs", "tests/**/*.mjs"],
   languageOptions: {
     ecmaVersion: 2022,
     sourceType: "module",

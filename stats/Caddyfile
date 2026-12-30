@@ -1,0 +1,3 @@
+stats.apprentissage-magique.fr {
+	reverse_proxy stats:8787
+}
