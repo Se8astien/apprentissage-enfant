@@ -1,7 +1,6 @@
 # Apprentissage Magique, servi par le Caddy commun de co-passion-next (deploy/caddy/sites/).
 # Gabarit écrit par « deploy/apprentissage.sh caddy ».
-# www n'est PAS redirigé : la progression des enfants est enregistrée par adresse, ceux de www la perdraient.
-__DOMAINE__, www.__DOMAINE__ {
+__DOMAINE__ {
 	encode zstd gzip
 
 	handle_path /stats/* {
@@ -16,4 +15,8 @@ __DOMAINE__, www.__DOMAINE__ {
 	}
 
 	header -Server
+}
+
+www.__DOMAINE__ {
+	redir https://__DOMAINE__{uri} permanent
 }

@@ -34,8 +34,8 @@ deploy/apprentissage.sh up
 Entre 1 et 3, les visiteurs déjà dirigés vers le VPS voient une erreur : enchaîner sans attendre.
 Garder Vercel quelques jours : remettre l'ancien DNS suffit pour revenir en arrière.
 
-`www` n'est pas redirigé, contrairement à Mur de mots : la progression des enfants est enregistrée par adresse,
-ceux qui jouent sur `www` perdraient la leur.
+`www` redirige vers l'adresse sans `www`, comme Mur de mots. La progression étant enregistrée par adresse, un enfant
+qui jouait sur `www` repart de zéro (choix assumé).
 
 ## 3. Voir les stats
 
