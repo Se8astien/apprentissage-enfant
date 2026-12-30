@@ -104,15 +104,7 @@
   <link rel="apple-touch-icon" href="favicon.svg" />
   <script>if(localStorage.getItem("theme-nuit")==="1")document.documentElement.setAttribute("data-theme","nuit");</script>
 
-  <!-- Google Analytics 4 — Consent Mode v2 (bloqué par défaut) -->
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', wait_for_update: 500 });
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="polices/fredoka.css" />
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="teacher-dashboard.css" />
   <link rel="stylesheet" href="mobile-optimization.css" />
@@ -893,16 +885,6 @@
 
     <div id="renard-reaction" class="renard-reaction" aria-hidden="true" hidden></div>
     <div id="confetti" class="confetti" aria-hidden="true"></div>
-  </div>
-  <div id="banner-rgpd" class="banner-rgpd" hidden role="dialog" aria-label="Gestion des cookies" aria-describedby="banner-rgpd-texte">
-    <p class="banner-rgpd-texte" id="banner-rgpd-texte">
-      🍪 Ce site utilise Google Analytics avec votre accord, et des compteurs anonymes sans cookie. « Refuser » arrête les deux.
-      <a href="politique-confidentialite.html" class="banner-rgpd-lien">En savoir plus</a>
-    </p>
-    <div class="banner-rgpd-btns">
-      <button type="button" id="btn-rgpd-refuser" class="btn-rgpd btn-rgpd-refuser">Refuser</button>
-      <button type="button" id="btn-rgpd-accepter" class="btn-rgpd btn-rgpd-accepter">Accepter</button>
-    </div>
   </div>
 
   <footer class="seo-footer">

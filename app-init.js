@@ -72,13 +72,7 @@ import {
 import { afficherIntroHistoire } from "./app-histoire.js";
 import { LISTE_IDS_JEUX, assurerLanceurDansMap } from "./games-registry.js";
 import { majEteWidget, jeuEteConseille } from "./app-ete.js";
-import {
-  track,
-  setAnalyticsConsent,
-  flushAnalyticsQueue,
-  chargerTagAnalytics,
-  CONSENT_KEY,
-} from "./app-analytics.js";
+import { track } from "./app-analytics.js";
 import { toggleSons, sonsActifs } from "./app-sons.js";
 import { initProfils, getProfils, basculerProfil, creerProfil, syncProfilActif } from "./app-profils.js";
 import { montrerParams } from "./app-params.js";
@@ -239,11 +233,6 @@ function montrerLandingPuisRouter() {
 }
 
 function brancherOnboardingUI() {
-  try {
-    const bnr0 = document.getElementById("banner-rgpd");
-    if (bnr0 && !stockageGet(CONSENT_KEY)) bnr0.hidden = false;
-  } catch { /* ignore */ }
-
   montrerEcranParId(idEcranOnboarding());
 
   ["btn-landing-cta", "btn-landing-cta-2"].forEach((id) => {
@@ -328,17 +317,6 @@ function brancherOnboardingUI() {
     routerVersEtape();
     setTimeout(() => afficherIntroHistoire(nom), 0);
     rafraichirUiComplete();
-  });
-
-  const bnr = document.getElementById("banner-rgpd");
-  uneFois(document.getElementById("btn-rgpd-accepter"), "click", () => {
-    setAnalyticsConsent("accepte");
-    chargerTagAnalytics();
-    if (bnr) bnr.hidden = true;
-  });
-  uneFois(document.getElementById("btn-rgpd-refuser"), "click", () => {
-    setAnalyticsConsent("refuse");
-    if (bnr) bnr.hidden = true;
   });
 
   function syncUiTheme(btn) {
@@ -966,19 +944,6 @@ if (btnProfilsHeader) {
   });
 }
 
-{
-  const consentSauve = stockageGet(CONSENT_KEY);
-  if (consentSauve) {
-    setAnalyticsConsent(consentSauve);
-    if (consentSauve === "accepte") chargerTagAnalytics();
-  }
-  window.addEventListener("storage", (ev) => {
-    if (ev.key !== CONSENT_KEY || !ev.newValue) return;
-    setAnalyticsConsent(ev.newValue);
-    if (ev.newValue === "accepte") chargerTagAnalytics();
-  });
-}
-
 // -- Parametres parents
 const btnParams = document.getElementById("btn-params");
 if (btnParams) btnParams.addEventListener("click", () => montrerParams(entrerMenu));
@@ -1114,7 +1079,6 @@ track("session_start", {
   difficulte: getDifficulte(),
   profil_count: profilsListe.length,
 });
-flushAnalyticsQueue();
 chargerQueteActive();
 initialiserArbresCompetences();
 initialiserAudio();

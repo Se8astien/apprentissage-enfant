@@ -3622,18 +3622,6 @@ body:has(#ecran-landing[hidden]) .seo-footer { display: none; }
 .btn-partager-menu:hover { background: rgba(224, 120, 86, 0.08); }
 .btn-partager-menu:active { transform: scale(0.98); }
 
-/* ── Bandeau RGPD ────────────────────────────────────────────────────────────── */
-.banner-rgpd { position:fixed; bottom:0; left:0; right:0; z-index:9999; background:#4a3f35; color:#fff; padding:1rem 1.2rem; display:flex; flex-wrap:wrap; align-items:center; gap:0.75rem; justify-content:space-between; box-shadow:0 -4px 20px rgba(0,0,0,0.2); }
-.banner-rgpd-texte { margin:0; font-size:0.82rem; line-height:1.5; flex:1; min-width:200px; }
-.banner-rgpd-lien { color:#f4a261; text-decoration:underline; }
-.banner-rgpd-btns { display:flex; gap:0.6rem; flex-shrink:0; }
-.btn-rgpd { border:none; border-radius:1.5rem; padding:0.5rem 1.2rem; font-size:0.82rem; font-weight:700; font-family:inherit; cursor:pointer; }
-.btn-rgpd-refuser { background:rgba(255,255,255,0.12); color:#fff; }
-.btn-rgpd-refuser:hover { background:rgba(255,255,255,0.22); }
-.btn-rgpd-accepter { background:var(--primaire); color:#fff; }
-.btn-rgpd-accepter:hover { background:var(--primaire-fonce); }
-
-
 /* ── Mode nuit ────────────────────────────────────────────────────────────────── */
 [data-theme="nuit"] { color-scheme: dark; }
 [data-theme="nuit"],

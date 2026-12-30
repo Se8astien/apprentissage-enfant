@@ -68,3 +68,20 @@ test("les pages SEO sont mesurées et la politique permet de refuser", async ({ 
   await page.waitForTimeout(300);
   expect(envois).toEqual([]);
 });
+
+test("aucune requête ne part vers Google et la police est servie par le site", async ({ page }) => {
+  const externes = [];
+  page.on("request", (r) => {
+    if (/google|gstatic/.test(new URL(r.url()).hostname)) externes.push(r.url());
+  });
+  await page.addInitScript(() => localStorage.setItem("rgpd-consent", "accepte"));
+  for (const chemin of ["/index.html", "/jeux-cm1-cm2.html", "/politique-confidentialite.html"]) {
+    await page.goto(chemin, { waitUntil: "networkidle" });
+    if (!chemin.includes("politique")) {
+      expect(await page.evaluate(async () => (await document.fonts.load("600 16px Fredoka", "Bonjour")).length)).toBe(1);
+    }
+  }
+  expect(externes).toEqual([]);
+  await page.goto("/index.html");
+  await expect(page.locator("#banner-rgpd")).toHaveCount(0);
+});

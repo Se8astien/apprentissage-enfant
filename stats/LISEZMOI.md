@@ -26,7 +26,26 @@ docker compose --profile https up -d --build
 docker compose up -d --build
 ```
 
-Pour Nginx, ajouter `proxy_set_header X-Forwarded-For $remote_addr;` et `access_log off;` dans le bloc `location`.
+Exemple Nginx (`/etc/nginx/sites-available/stats`), sans toucher aux autres sites :
+
+```nginx
+server {
+    listen 80;
+    server_name stats.apprentissage-magique.fr;
+    location / {
+        proxy_pass http://127.0.0.1:8787;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        access_log off;
+    }
+}
+```
+
+```bash
+sudo ln -s /etc/nginx/sites-available/stats /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
+sudo certbot --nginx -d stats.apprentissage-magique.fr
+```
 
 Vérifier : `curl https://stats.apprentissage-magique.fr/sante` répond `ok`.
 
