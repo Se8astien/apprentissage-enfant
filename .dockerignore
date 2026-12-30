@@ -4,3 +4,4 @@ test-results
 eslint.config.js
 playwright.config.js
 **/.env*
+deploy/env

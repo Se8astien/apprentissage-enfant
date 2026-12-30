@@ -4,4 +4,4 @@ test-results/
 .playwright/
 .vercel
 .env*
-/vps/sauvegardes
+/deploy/env/

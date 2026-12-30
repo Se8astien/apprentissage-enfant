@@ -1,0 +1,48 @@
+# Pile d'Apprentissage Magique sur le VPS commun (avec Mur de mots et les sites de co-passion-next).
+# Lancée par deploy/apprentissage.sh. Aucun port publié : le Caddy commun (co-passion-next, 80/443)
+# atteint ces services par le réseau Docker « co-passion-web », sous les noms apprentissage-*.
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+services:
+  web:
+    image: apprentissage-web:${TAG:-latest}
+    build:
+      context: ..
+      dockerfile: deploy/web.Dockerfile
+    restart: unless-stopped
+    logging: *logging
+    networks:
+      web:
+        aliases: ["apprentissage-web"]
+    healthcheck: &controle
+      test: ["CMD", "wget", "-qO/dev/null", "http://127.0.0.1:3000/"]
+      interval: 3s
+      timeout: 3s
+      retries: 5
+
+  stats:
+    image: apprentissage-stats:${TAG:-latest}
+    build: ../stats
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      STATS_SECRET: ${STATS_SECRET:?}
+      STATS_ORIGINES: https://${DOMAIN:?},https://www.${DOMAIN:?}
+    volumes:
+      - donnees:/donnees
+    networks:
+      web:
+        aliases: ["apprentissage-stats"]
+    healthcheck:
+      <<: *controle
+      test: ["CMD", "wget", "-qO/dev/null", "http://127.0.0.1:8787/sante"]
+
+networks:
+  web:
+    external: true
+    name: co-passion-web
+
+volumes:
+  donnees:

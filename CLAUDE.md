@@ -40,7 +40,7 @@ games-musique.js        ~120 lignes  — jeux musique/rythme (CP→CM2)
 seo-pages.css            ~90 lignes  — style partagé des landing pages SEO
 app-mesure.js            ~75 lignes  — compteurs anonymes envoyés à notre serveur (actif seulement sur apprentissage-magique.fr)
 stats/                               — serveur de stats Node + SQLite + widgets
-vps/                                 — mise en ligne du site et des stats avec Docker (voir vps/LISEZMOI.md)
+deploy/                              — mise en ligne sur le VPS commun, même modèle que mur-de-mots (voir docs/DEPLOIEMENT-VPS.md)
 ```
 
 ## État partagé (app-state.js)
