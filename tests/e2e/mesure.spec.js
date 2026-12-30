@@ -8,7 +8,7 @@ async function preparer(page, { consentement } = {}) {
   await page.route("**/app-mesure.js", (route) =>
     route.fulfill({
       contentType: "text/javascript",
-      body: readFileSync("app-mesure.js", "utf8").replace(/const STATS_URL = ".*?"/, `const STATS_URL = "${SERVEUR}"`),
+      body: readFileSync("app-mesure.js", "utf8").replace(/const STATS_URL = .*;/, `const STATS_URL = "${SERVEUR}";`),
     })
   );
   await page.route(`${SERVEUR}/**`, (route) => {

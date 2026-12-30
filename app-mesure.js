@@ -1,6 +1,6 @@
 // Compteurs anonymes envoyés à notre propre serveur (dossier stats/) : ni cookie, ni identifiant.
-// Vide = mesure désactivée. À renseigner une fois le serveur en ligne : "https://stats.apprentissage-magique.fr"
-const STATS_URL = "";
+// Actif seulement sur le vrai site : les tests, les aperçus et le développement ne faussent pas les chiffres.
+const STATS_URL = /^(www\.)?apprentissage-magique\.fr$/.test(location.hostname) ? "/stats" : "";
 const ENVOI_MS = 15_000;
 const LOT_MAX = 100;
 
