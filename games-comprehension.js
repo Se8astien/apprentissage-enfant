@@ -84,7 +84,7 @@ const TEXTES_CM1 = [
 const TEXTES_CM2 = [
   {
     titre: "L'Ami Oublié",
-    texte: "Julien et Marc sont meilleurs amis depuis 3 ans. Ils font tout ensemble. Un jour, Julien a une invitation pour une fête d'anniversaire. Il oublie d'inviter Marc. Marc l'apprend par quelqu'un d'autre. Il ne parle plus à Julien.",
+    texte: "Julien et Marc sont meilleurs amis depuis 3 ans. Ils font tout ensemble. Un jour, Julien organise sa fête d'anniversaire. Il oublie d'inviter Marc. Marc l'apprend par quelqu'un d'autre. Il ne parle plus à Julien.",
     emoji: "😢",
     questions: [
       { type: "qui", q: "Qui a oublié d'inviter Marc ?", opts: ["Julien", "Un copain", "Les parents"], bonne: "Julien" },
@@ -95,12 +95,12 @@ const TEXTES_CM2 = [
   },
   {
     titre: "Le Secret",
-    texte: "Lisa a entendu un secret sur sa meilleure amie Célia. Elle l'a promis à quelqu'un. Mais elle brûle de le dire à Célia. Elle pense que c'est important que Célia sache. Finalement, Lisa décide de ne rien dire.",
+    texte: "Lisa a entendu un secret sur sa meilleure amie Célia. Elle a promis de ne pas le répéter. Mais elle brûle de le dire à Célia. Elle pense que c'est important que Célia sache. Finalement, Lisa décide de ne rien dire.",
     emoji: "🤫",
     questions: [
       { type: "dilemme", q: "Pourquoi c'est difficile pour Lisa ?", opts: ["Elle veut protéger son amie ET respecter la confiance", "Elle est méchante", "Elle n'aime pas Célia"], bonne: "Elle veut protéger son amie ET respecter la confiance" },
-      { type: "critique", q: "Crois-tu que Lisa a bien décidé ? Pourquoi ?", opts: ["Oui, elle respecte sa promesse et fait confiance à Célia", "Non, elle devrait dire", "C'est pareil"], bonne: "Oui, elle respecte sa promesse et fait confiance à Célia" },
-      { type: "opinion", q: "Et toi, qu'aurais-tu fait ?", opts: ["Parler à Lisa sans trahir le secret", "Rien dire du tout", "Tout raconter"], bonne: "Parler à Lisa sans trahir le secret" },
+      { type: "critique", q: "Crois-tu que Lisa a bien décidé ? Pourquoi ?", opts: ["Oui, elle tient sa promesse", "Non, elle devrait dire", "C'est pareil"], bonne: "Oui, elle tient sa promesse" },
+      { type: "opinion", q: "Et toi, qu'aurais-tu fait ?", opts: ["Parler à Célia sans trahir le secret", "Rien dire du tout", "Tout raconter"], bonne: "Parler à Célia sans trahir le secret" },
     ]
   },
 ];
@@ -168,9 +168,9 @@ function afficherQuestionsProgressives(questions, index_courant) {
     recap.style.cssText = "background: #f0fff5; border-radius: 0.8rem; padding: 1rem; margin-top: 1rem; text-align: center;";
     recap.innerHTML = `
       <div style="font-size: 1.3rem; margin-bottom: 0.5rem;">🎉</div>
-      <strong>Excellent! Tu as bien compris le texte!</strong>
+      <strong>Excellent ! Tu as bien compris le texte !</strong>
       <p style="font-size: 0.9rem; color: #666; margin-top: 0.5rem;">
-        Tu as répondu aux questions. Continue à lire et comprendre!
+        Tu as répondu aux questions. Continue comme ça !
       </p>
     `;
     elQuestion.appendChild(recap);
@@ -202,7 +202,7 @@ function afficherQuestionsProgressives(questions, index_courant) {
   question_div.innerHTML = `
     <div style="font-size: 1rem; margin-bottom: 0.8rem; color: #2d3436;">
       <span style="font-size: 1.2rem; margin-right: 0.3rem;">${icone}</span>
-      <strong>Question ${index_courant + 1}/${questions.length}:</strong>
+      <strong>Question ${index_courant + 1}/${questions.length} :</strong>
       <div style="margin-top: 0.5rem; font-size: 0.95rem;">
         ${q}
       </div>
@@ -235,7 +235,7 @@ function afficherQuestionsProgressives(questions, index_courant) {
 
         const feedback = document.createElement("div");
         feedback.style.cssText = "color: #00b894; font-size: 0.9rem; margin-top: 0.5rem; padding: 0.5rem; background: #f0fff5; border-radius: 0.5rem;";
-        feedback.textContent = `✅ Correct! Tu as bien compris cette partie.`;
+        feedback.textContent = `✅ Bravo ! Tu as bien compris cette partie.`;
         question_div.appendChild(feedback);
 
         setTimeout(() => {
@@ -251,7 +251,7 @@ function afficherQuestionsProgressives(questions, index_courant) {
 
         const feedback = document.createElement("div");
         feedback.style.cssText = "color: #e17055; font-size: 0.9rem; margin-top: 0.5rem; padding: 0.5rem; background: #ffe5e0; border-radius: 0.5rem;";
-        feedback.textContent = `❌ Rellis le texte pour cette réponse. La bonne réponse est: "${bonne}"`;
+        feedback.textContent = `❌ Relis le texte. La bonne réponse est : "${bonne}"`;
         question_div.appendChild(feedback);
 
         // Réactiver les autres boutons
