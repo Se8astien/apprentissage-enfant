@@ -135,11 +135,6 @@ function montrerClasse() {
   if (!montrerEcranParId("ecran-classe")) return;
   const mascot = document.getElementById("classe-mascotte");
   if (mascot) mascot.innerHTML = svgRenard(getStade(lireEtoiles()), 80, {});
-  const diffChoix = document.getElementById("diff-choix");
-  if (diffChoix) diffChoix.hidden = true;
-  const btnRapide = document.getElementById("btn-classe-rapide");
-  if (btnRapide) btnRapide.hidden = true;
-  document.querySelectorAll(".btn-classe").forEach(b => b.classList.remove("selectionne"));
 }
 
 function menuActif() {
@@ -187,8 +182,37 @@ function _afficherRecompenseDifferee() {
   } catch { /* ignore */ }
 }
 
+// Un nouvel enfant joue d'abord ; il nomme son renard en revenant au menu.
+async function lancerPremierePartie(niveau) {
+  const jeu = niveau === "cp" || niveau === "ce1" ? "addition" : "multiplication";
+  if (!(await assurerLanceurDansMap(jeu, lanceurs))) {
+    montrerNommage();
+    return;
+  }
+  demarrerModeSession(5);
+  _enregistrerJeuRecent(jeu);
+  track("game_start", { game_name: jeu, niveau, difficulte: getDifficulte(), source: "premiere_partie" });
+  montrerJeu(jeu, lanceurs);
+}
+
+function nommerRenard(nom) {
+  sauverNomRenard(nom);
+  mettreAJourRenardHeader();
+  routerVersEtape();
+  setTimeout(() => afficherIntroHistoire(nom), 0);
+  rafraichirUiComplete();
+}
+
+function renardSansNom() {
+  return etapeCourante() === "nommage";
+}
+
 function entrerMenu() {
   montrerMenu();
+  if (renardSansNom()) {
+    montrerNommage();
+    return;
+  }
   afficherMissions();
   accueillirWeekEndSiMenu();
   afficherCalendrierMenu();
@@ -263,41 +287,15 @@ function brancherOnboardingUI() {
     });
   });
 
-  const bClasse = document.querySelectorAll(".btn-classe");
-  bClasse.forEach((btn) => {
+  document.querySelectorAll(".btn-classe").forEach((btn) => {
     uneFois(btn, "click", () => {
       const nv = btn.getAttribute("data-niveau");
       if (!nv) return;
       sauverNiveau(nv);
-      bClasse.forEach((b) => b.classList.toggle("selectionne", b === btn));
-      const diffEl = document.getElementById("diff-choix");
-      if (diffEl) {
-        diffEl.hidden = false;
-        try { diffEl.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch { /* ignore */ }
-      }
-      const btnRapide = document.getElementById("btn-classe-rapide");
-      if (btnRapide) btnRapide.hidden = false;
+      setDifficulte(1);
       rajusterJeuxParNiveau();
-    });
-  });
-
-  const btnClasseRapide = document.getElementById("btn-classe-rapide");
-  uneFois(btnClasseRapide, "click", () => {
-    const btnSel = document.querySelector(".btn-classe.selectionne");
-    const nv = btnSel ? btnSel.getAttribute("data-niveau") : null;
-    if (!nv) return;
-    sauverNiveau(nv);
-    setDifficulte(1);
-    rajusterJeuxParNiveau();
-    routerVersEtape();
-  });
-
-  document.querySelectorAll(".btn-diff").forEach((btn) => {
-    uneFois(btn, "click", () => {
-      let d = parseInt(btn.getAttribute("data-diff") || "1", 10);
-      if (Number.isNaN(d)) d = 1;
-      setDifficulte(Math.max(0, Math.min(2, d)));
-      routerVersEtape();
+      if (etapeCourante() === "nommage") lancerPremierePartie(nv);
+      else routerVersEtape();
     });
   });
 
@@ -318,16 +316,15 @@ function brancherOnboardingUI() {
     });
   });
 
+  document.querySelectorAll(".btn-nom-idee").forEach((btn) => {
+    uneFois(btn, "click", () => nommerRenard(btn.dataset.nom));
+  });
+
   const formNom = document.getElementById("nommage-form");
   uneFois(formNom, "submit", (ev) => {
     ev.preventDefault();
     const inp = document.getElementById("input-nom-renard");
-    const nom = ((inp && inp.value) || "").trim().slice(0, 12) || "Foxy";
-    sauverNomRenard(nom);
-    mettreAJourRenardHeader();
-    routerVersEtape();
-    setTimeout(() => afficherIntroHistoire(nom), 0);
-    rafraichirUiComplete();
+    nommerRenard(((inp && inp.value) || "").trim().slice(0, 12) || "Foxy");
   });
 
   function syncUiTheme(btn) {
@@ -488,15 +485,6 @@ function brancherOnboardingUI() {
       document.querySelectorAll(".jeux-cat").forEach((b) => b.classList.toggle("actif", b === btn));
       appliquerFiltreCats();
       if (btn.classList.contains("jeux-cat--tout")) window.scrollTo(0, 0);
-    });
-  });
-
-  document.querySelectorAll(".btn-genre-mini").forEach((btn) => {
-    uneFois(btn, "click", () => {
-      const g = btn.getAttribute("data-genre");
-      if (!g) return;
-      sauverGenre(g);
-      document.querySelectorAll(".btn-genre-mini").forEach((b) => b.classList.toggle("selectionne", b === btn));
     });
   });
 
@@ -768,6 +756,9 @@ majEtoilesMaitrise();
 rajusterJeuxParNiveau();
 majConseils();
 window.addEventListener("menu:synchronise", majConseils);
+window.addEventListener("menu:synchronise", () => {
+  queueMicrotask(() => { if (menuActif() && renardSansNom()) montrerNommage(); });
+});
 
 function _enregistrerJeuRecent(jeu) {
   try {

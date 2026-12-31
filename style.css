@@ -370,8 +370,8 @@ h1 {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1.5rem;
-  padding: 1.5rem 1rem;
+  gap: 0.8rem;
+  padding: 0.5rem 1rem;
 }
 
 .classe-titre {
@@ -381,7 +381,8 @@ h1 {
   color: var(--texte);
 }
 
-.classe-mascotte { width: 80px; height: 80px; }
+.classe-mascotte { width: 64px; height: 64px; }
+.classe-mascotte svg { width: 100%; height: 100%; }
 
 .classe-btns {
   display: flex;
@@ -394,8 +395,9 @@ h1 {
 
 .classe-btns-5 .btn-classe {
   max-width: 100%;
+  margin: 0;
   flex-direction: row;
-  padding: 1rem 1.25rem;
+  padding: 0.6rem 1.25rem;
   gap: 1rem;
   text-align: left;
 }
@@ -439,73 +441,9 @@ h1 {
 .btn-classe[data-niveau="cm2"].selectionne { box-shadow: 0 0 0 2px #f4a261, 0 6px 20px rgba(253,203,110,0.2); }
 
 .classe-emoji { font-size: 2.2rem; flex-shrink: 0; }
-.classe-nom { font-size: 1.15rem; font-weight: 800; color: var(--texte); }
-.classe-desc { font-size: 0.78rem; color: #888; }
+.classe-nom { font-size: 1.3rem; font-weight: 800; color: #4a3f35; }
+.classe-desc { font-size: 0.9rem; color: #666; }
 
-.btn-classe-rapide {
-  border: none;
-  border-radius: 999px;
-  min-height: 44px;
-  padding: 0.6rem 1rem;
-  font-family: inherit;
-  font-size: 0.92rem;
-  font-weight: 800;
-  color: #fff;
-  background: linear-gradient(135deg, #e07856, #8e7cff);
-  box-shadow: 0 6px 16px rgba(224, 120, 86, 0.28);
-  cursor: pointer;
-}
-
-.btn-classe-rapide:focus-visible {
-  outline: 3px solid rgba(224, 120, 86, 0.35);
-  outline-offset: 2px;
-}
-
-/* ── Sélecteur de difficulté (onboarding) ──────────────────────────────── */
-.diff-choix {
-  text-align: center;
-  animation: entree 0.25s ease-out;
-}
-
-.diff-titre {
-  font-size: 1.1rem;
-  font-weight: 700;
-  margin-bottom: 0.75rem;
-  color: var(--texte);
-}
-
-.diff-btns {
-  display: flex;
-  gap: 0.75rem;
-  justify-content: center;
-}
-
-.btn-diff {
-  flex: 1;
-  max-width: 100px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.85rem 0.4rem;
-  border: none;
-  border-radius: 1rem;
-  background: white;
-  box-shadow: 0 3px 12px var(--ombre);
-  cursor: pointer;
-  font-family: inherit;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-.btn-diff:hover, .btn-diff:focus-visible {
-  transform: translateY(-3px);
-  box-shadow: 0 6px 20px var(--ombre);
-  outline: none;
-}
-
-.btn-diff:active { transform: scale(0.97); }
-.diff-emoji { font-size: 1.6rem; }
-.diff-nom { font-size: 0.8rem; font-weight: 700; color: var(--texte); }
 
 /* ── Bouton Classe + popup ──────────────────────────────────────────────────── */
 .menu-hub {
@@ -1670,8 +1608,6 @@ h1 {
   .classe-btns-5 .btn-classe { padding: 0.75rem 0.9rem; gap: 0.65rem; }
   .classe-emoji { font-size: 1.7rem; }
   .classe-nom { font-size: 1rem; }
-  .diff-btns { gap: 0.4rem; }
-  .btn-diff { padding: 0.65rem 0.3rem; max-width: 80px; }
   .genre-btns { gap: 1rem; }
   .btn-genre { min-width: 6.5rem; padding: 0.75rem 1rem; }
   html { font-size: 14px; }
@@ -1823,11 +1759,21 @@ h1 {
   transition: transform 0.1s;
 }
 .btn-nommage:active { transform: scale(0.96); }
-.nommage-hint {
-  font-size: 0.8rem;
-  color: #aaa;
-  margin: 0;
+.nommage-idees { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; }
+.btn-nom-idee {
+  min-height: 56px;
+  padding: 0.6rem 1.2rem;
+  border: none;
+  border-radius: 1rem;
+  background: #fff3e0;
+  color: #4a3f35;
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-family: inherit;
+  box-shadow: 0 3px 0 #f4a261;
+  cursor: pointer;
 }
+.btn-nom-idee:active { transform: translateY(2px); box-shadow: 0 1px 0 #f4a261; }
 .sous-titre-retour {
   transition: opacity 0.5s;
 }
@@ -3292,6 +3238,7 @@ h1 {
 .histoire-intro-carte { max-width: 340px; }
 .histoire-intro-emoji { font-size: 2rem; margin: 0 0 0.2rem; letter-spacing: 0.2em; }
 .histoire-intro-texte { font-size: 0.92rem; color: #636e72; line-height: 1.6; margin: 0; }
+[data-theme="nuit"] .histoire-intro-texte { color: #d5d8e0; }
 .histoire-chapitre { border-top: 1px solid #f0f0f0; padding-top: 0.75rem; width: 100%; text-align: center; }
 .histoire-chapitre-emoji { font-size: 1.8rem; margin: 0 0 0.15rem; }
 .histoire-chapitre-titre { font-size: 0.88rem; font-weight: 700; color: var(--accent); margin: 0 0 0.25rem; }
@@ -6292,32 +6239,6 @@ body.mode-daltonisme .barre-progression { background: #1565c0; }
 [data-theme="nuit"] .jeux-cat-ico { color: #e8e8f0; }
 [data-theme="nuit"] .jeux-cat.actif .jeux-cat-ico { color: #f4a261; }
 
-/* ══ Genre optionnel sur l'écran classe ═════════════════════════════════════ */
-.genre-mini {
-  display: flex;
-  justify-content: center;
-  gap: 0.6rem;
-  margin-bottom: 0.9rem;
-}
-
-.btn-genre-mini {
-  padding: 0.5rem 1.2rem;
-  border: 2px solid transparent;
-  border-radius: 999px;
-  background: var(--carte);
-  box-shadow: 0 2px 8px var(--ombre);
-  font-family: inherit;
-  font-weight: 700;
-  font-size: 0.95rem;
-  cursor: pointer;
-  transition: transform 0.12s ease, border-color 0.15s ease;
-}
-.btn-genre-mini.selectionne {
-  border-color: var(--primaire);
-  background: linear-gradient(135deg, rgba(224, 120, 86, 0.1), rgba(244, 162, 97, 0.14));
-}
-.btn-genre-mini:active { transform: scale(0.93); }
-
 /* ══ Widget progrès ═════════════════════════════════════════════════════════ */
 .progres-widget {
   background: var(--carte);
@@ -6431,9 +6352,6 @@ body.mode-daltonisme .barre-progression { background: #1565c0; }
    et casserait la barre d'onglets fixed — on le neutralise sur le menu */
 #ecran-menu { transform: none !important; }
 
-.btn-genre-mini { color: #4a3f35; }
-[data-theme="nuit"] .btn-genre-mini { background: #2a2a3e; color: #e8e8f0; }
-[data-theme="nuit"] .btn-genre-mini.selectionne { color: #f4a261; }
 
 /* ══ Étoile volante vers le compteur ════════════════════════════════════════ */
 .etoile-volante {
