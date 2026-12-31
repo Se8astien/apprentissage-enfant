@@ -78,18 +78,7 @@ export async function lancerStrategieDoubles() {
     paire.a + (paire.a - 1),
   ].filter((v, i, arr) => arr.indexOf(v) === i && v > 0);
 
-  afficherChoix(melanger(props.slice(0, 3)), (val, btn) => {
-    const correct = Number(val) === bonne;
-    if (correct) {
-      apresReponse(val, btn, bonne);
-    } else {
-      const feedback = document.createElement("div");
-      feedback.style.cssText = "color: #e17055; font-size: 0.9rem; margin-top: 0.5rem;";
-      feedback.textContent = `Pas tout à fait. Double de ${paire.a} = ${bonne}. Mémorise ce double !`;
-      elQuestion.appendChild(feedback);
-      setTimeout(() => apresReponse(val, btn, bonne), 2000);
-    }
-  });
+  afficherChoix(melanger(props.slice(0, 3)), (val, btn) => apresReponse(val, btn, bonne));
 }
 
 // ============================================================================
@@ -252,12 +241,12 @@ export async function lancerStratégieMalo() {
   const diff = getDifficulte();
 
   // CE1: Doubles obligatoires
-  if (niveau === NIVEAU.cp || niveau === NIVEAU.ce1) {
+  if (niveau === NIVEAU.CP || niveau === NIVEAU.CE1) {
     return lancerStrategieDoubles();
   }
 
   // CE2: 50% doubles (révision) + 50% aller à 10
-  if (niveau === NIVEAU.ce2) {
+  if (niveau === NIVEAU.CE2) {
     const choix = Math.random() > 0.5 ? "doubles" : "aller10";
     if (choix === "doubles") {
       return lancerStrategieDoubles();
@@ -267,12 +256,12 @@ export async function lancerStratégieMalo() {
   }
 
   // CM1: Décomposition, compensation, sauts
-  if (niveau === NIVEAU.cm1) {
+  if (niveau === NIVEAU.CM1) {
     return lancerStrategieCompensation();
   }
 
   // CM2: Estimation + exact
-  if (niveau === NIVEAU.cm2) {
+  if (niveau === NIVEAU.CM2) {
     return lancerStrategieEstimation();
   }
 }

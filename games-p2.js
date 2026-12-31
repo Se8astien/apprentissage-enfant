@@ -1,27 +1,9 @@
 // games-p2.js — Phase 2 Games (7 experimental games)
 // VocabRéseaux, ProblèmesProgressifs, LectureExpress, HomophonesAvancés, PonctuationPuzzle, AmisDesmots, CompréhensionAudio
 
-import {
-  elTitre,
-  elQuestion,
-  elChoix,
-  getNiveauCourant,
-  getDifficulte,
-  estCE1,
-  estCE2,
-  estCM1,
-  estCM2,
-  estGrand,
-  getBonneReponse,
-  setBonneReponse,
-  getRepondu,
-  setRepondu,
-  melanger,
-  propositionsAvecBonne,
-  afficherChoix,
-} from "./app-state.js";
-
-import { apresReponse, apresReponseTexte } from "./app-nav.js";
+import { elTitre, elQuestion, getNiveauCourant, setBonneReponse, propositionsAvecBonne, afficherChoix, getDifficulte } from "./app-state.js";
+import { apresReponse } from "./app-nav.js";
+import { proposerMots } from "./games-outils.js";
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 function filtrerParNiveau(donnees, niveauActuel, mappingNiveaux) {
@@ -40,20 +22,6 @@ const NIVEAUX_CUMULES = {
 function tirerQuestion(donnees) {
   const possibles = filtrerParNiveau(donnees, getNiveauCourant(), NIVEAUX_CUMULES);
   return possibles[Math.floor(Math.random() * possibles.length)];
-}
-
-function proposerMots(bonne, fausses) {
-  setBonneReponse(bonne);
-  elChoix.innerHTML = "";
-  melanger([bonne, ...fausses]).forEach((mot) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "btn-choix";
-    btn.textContent = mot;
-    btn.dataset.valeur = mot;
-    btn.addEventListener("click", () => apresReponseTexte(mot, btn, bonne));
-    elChoix.appendChild(btn);
-  });
 }
 
 // ── 1. VOCABULAIRE RÉSEAUX (semantic fields) ────────────────────────────────
@@ -102,81 +70,49 @@ export function lancerVocabReseaux() {
 
 // ── 2. PROBLÈMES PROGRESSIFS (step-by-step problem solving) ─────────────────
 const PROBLEMES_DONNEES = [
-  // CP - Simple addition
-  { enonce: "Tom a 2 billes. Léa lui en donne 1. Combien a-t-il ?", reponse: 3, etapes: ["2 + 1 = ?"], niveau: "cp" },
-  { enonce: "Tu as 3 crayons. On t'en donne 2. Combien as-tu maintenant ?", reponse: 5, etapes: ["3 + 2 = ?"], niveau: "cp" },
-  // CE1 - Simple addition/soustraction
-  { enonce: "Alex a 4 carrés. Il en donne 1. Combien lui en reste-t-il ?", reponse: 3, etapes: ["4 - 1 = ?"], niveau: "ce1" },
-  { enonce: "Sophie a 5 stickers. Elle en reçoit 3. Combien en a-t-elle ?", reponse: 8, etapes: ["5 + 3 = ?"], niveau: "ce1" },
-  // CE2 - Addition/Soustraction simples
-  { enonce: "Marie a 5 pommes. Elle en mange 2. Combien lui en reste-t-il ?", reponse: 3, etapes: ["5 - 2 = ?"], niveau: "ce2" },
-  { enonce: "Tom a 3 billes. Son ami lui en donne 4. Combien en a-t-il maintenant ?", reponse: 7, etapes: ["3 + 4 = ?"], niveau: "ce2" },
-  { enonce: "Alice avait 8 crayons. Elle en donne 3 à son frère. Combien lui en reste-t-il ?", reponse: 5, etapes: ["8 - 3 = ?"], niveau: "ce2" },
-  { enonce: "Jules a 6 bonbons. Il en reçoit 4 de plus. Combien en a-t-il au total ?", reponse: 10, etapes: ["6 + 4 = ?"], niveau: "ce2" },
-  { enonce: "Léa avait 12 stickers. Elle en utilise 5. Combien en reste-t-il ?", reponse: 7, etapes: ["12 - 5 = ?"], niveau: "ce2" },
-  { enonce: "Paul a 9 billes rouges et 6 billes bleues. Combien en a-t-il au total ?", reponse: 15, etapes: ["9 + 6 = ?"], niveau: "ce2" },
-  { enonce: "Sarah avait 20 euros. Elle dépense 8 euros. Combien lui reste-t-il ?", reponse: 12, etapes: ["20 - 8 = ?"], niveau: "ce2" },
-  { enonce: "Martin collecte des timbres. Il en avait 15 et en reçoit 10. Combien en a-t-il ?", reponse: 25, etapes: ["15 + 10 = ?"], niveau: "ce2" },
-  // CM1 - Multiplication/Division
-  { enonce: "Lucie achète 2 stylos à 1€ chacun. Combien dépense-t-elle ?", reponse: 2, etapes: ["2 × 1 = ?"], niveau: "cm1" },
-  { enonce: "Il y a 12 gâteaux à partager entre 3 enfants. Combien chacun en reçoit-il ?", reponse: 4, etapes: ["12 ÷ 3 = ?"], niveau: "cm1" },
-  { enonce: "Chaque classe a 5 tables. Il y a 4 classes. Combien de tables au total ?", reponse: 20, etapes: ["4 × 5 = ?"], niveau: "cm1" },
-  { enonce: "Maman a 18 bonbons à distribuer à ses 2 enfants équitablement. Combien chacun reçoit-il ?", reponse: 9, etapes: ["18 ÷ 2 = ?"], niveau: "cm1" },
-  { enonce: "Pierre a 3 boîtes avec 8 œufs chacune. Combien d'œufs au total ?", reponse: 24, etapes: ["3 × 8 = ?"], niveau: "cm1" },
-  { enonce: "Un fermier a 30 poules à mettre dans 5 enclos. Combien par enclos ?", reponse: 6, etapes: ["30 ÷ 5 = ?"], niveau: "cm1" },
-  { enonce: "Sophie a 6 rangées de fleurs avec 7 fleurs par rangée. Combien au total ?", reponse: 42, etapes: ["6 × 7 = ?"], niveau: "cm1" },
-  { enonce: "Une école commande 48 cahiers pour 6 classes. Combien par classe ?", reponse: 8, etapes: ["48 ÷ 6 = ?"], niveau: "cm1" },
-  // CM2 - Multi-étapes
-  { enonce: "Papa a 20€. Il dépense 8€ pour un livre. Puis il gagne 5€. Combien a-t-il ?", reponse: 17, etapes: ["20 - 8 = 12", "12 + 5 = ?"], niveau: "cm2" },
-  { enonce: "Une confiserie a 30 chocolats. Elle en vend 12 le matin et 8 l'après-midi. Combien en reste-t-il ?", reponse: 10, etapes: ["12 + 8 = 20", "30 - 20 = ?"], niveau: "cm2" },
-  { enonce: "Thomas avait 15€. Il achète 2 livres à 3€ chacun. Combien lui reste-t-il ?", reponse: 9, etapes: ["2 × 3 = 6", "15 - 6 = ?"], niveau: "cm2" },
-  { enonce: "Une boulangerie a 4 plateaux avec 12 croissants chacun. Elle en vend 25. Combien reste-t-il ?", reponse: 23, etapes: ["4 × 12 = 48", "48 - 25 = ?"], niveau: "cm2" },
-  { enonce: "Luc a 36 images. Il en donne un quart à son ami. Combien lui en reste-t-il ?", reponse: 27, etapes: ["36 ÷ 4 = 9", "36 - 9 = ?"], niveau: "cm2" },
+  { enonce: "Tom a 2 billes. Léa lui en donne 3. Combien de billes a Tom ?", etapes: ["2 + 3 = ?"], reponse: 5, niveau: "cp" },
+  { enonce: "Tu as 3 crayons. On t'en donne 4. Combien de crayons as-tu ?", etapes: ["3 + 4 = ?"], reponse: 7, niveau: "cp" },
+  { enonce: "Il y a 6 oiseaux. 2 oiseaux s'envolent. Combien d'oiseaux restent ?", etapes: ["6 − 2 = ?"], reponse: 4, niveau: "cp" },
+  { enonce: "Zoé a 8 bonbons. Elle en mange 3. Combien de bonbons reste-t-il ?", etapes: ["8 − 3 = ?"], reponse: 5, niveau: "cp" },
+  { enonce: "Il y a 5 pommes rouges et 5 pommes vertes. Combien de pommes en tout ?", etapes: ["5 + 5 = ?"], reponse: 10, niveau: "cp" },
+  { enonce: "Alex a 24 images. Il en donne 6. Combien d'images lui reste-t-il ?", etapes: ["24 − 6 = ?"], reponse: 18, niveau: "ce1" },
+  { enonce: "Sophie a 35 perles. Elle en reçoit 12. Combien de perles a-t-elle ?", etapes: ["35 + 12 = ?"], reponse: 47, niveau: "ce1" },
+  { enonce: "Un livre a 50 pages. Nino en a lu 20. Combien de pages reste-t-il ?", etapes: ["50 − 20 = ?"], reponse: 30, niveau: "ce1" },
+  { enonce: "Il y a 4 paquets de 5 gâteaux. Combien de gâteaux en tout ?", etapes: ["4 × 5 = ?"], reponse: 20, niveau: "ce1" },
+  { enonce: "Un bus a 28 passagers. 9 personnes montent. Combien de passagers y a-t-il ?", etapes: ["28 + 9 = ?"], reponse: 37, niveau: "ce1" },
+  { enonce: "Paul a 145 timbres. Il en reçoit 38. Combien de timbres a-t-il ?", etapes: ["145 + 38 = ?"], reponse: 183, niveau: "ce2" },
+  { enonce: "Sarah a 60 €. Elle achète un jeu à 24 €. Combien d'euros lui reste-t-il ?", etapes: ["60 − 24 = ?"], reponse: 36, niveau: "ce2" },
+  { enonce: "Pierre a 6 boîtes de 8 œufs. Combien d'œufs a-t-il ?", etapes: ["6 × 8 = ?"], reponse: 48, niveau: "ce2" },
+  { enonce: "On partage 24 cartes entre 4 enfants. Combien de cartes a chaque enfant ?", etapes: ["24 ÷ 4 = ?"], reponse: 6, niveau: "ce2" },
+  { enonce: "Léa achète 3 cahiers à 2 € et une trousse à 7 €. Combien d'euros paie-t-elle ?", etapes: ["3 × 2 = 6", "6 + 7 = ?"], reponse: 13, niveau: "ce2" },
+  { enonce: "Une école achète 48 cahiers pour 6 classes. Combien de cahiers par classe ?", etapes: ["48 ÷ 6 = ?"], reponse: 8, niveau: "cm1" },
+  { enonce: "Papa a 50 €. Il achète 3 livres à 12 €. Combien d'euros lui reste-t-il ?", etapes: ["3 × 12 = 36", "50 − 36 = ?"], reponse: 14, niveau: "cm1" },
+  { enonce: "Un magasin a 120 ballons. Il en vend 45 le matin et 30 le soir. Combien de ballons reste-t-il ?", etapes: ["45 + 30 = 75", "120 − 75 = ?"], reponse: 45, niveau: "cm1" },
+  { enonce: "Un car a 14 rangées de 4 places. 50 places sont prises. Combien de places sont libres ?", etapes: ["14 × 4 = 56", "56 − 50 = ?"], reponse: 6, niveau: "cm1" },
+  { enonce: "On range 72 œufs dans des boîtes de 6. On vend 5 boîtes. Combien de boîtes reste-t-il ?", etapes: ["72 ÷ 6 = 12", "12 − 5 = ?"], reponse: 7, niveau: "cm1" },
+  { enonce: "Une boulangerie fait 14 plaques de 12 croissants. Elle en vend 125. Combien de croissants reste-t-il ?", etapes: ["14 × 12 = 168", "168 − 125 = ?"], reponse: 43, niveau: "cm2" },
+  { enonce: "Luc a 36 images. Il en donne un quart à son ami. Combien d'images lui reste-t-il ?", etapes: ["36 ÷ 4 = 9", "36 − 9 = ?"], reponse: 27, niveau: "cm2" },
+  { enonce: "Quatre amis paient 3 pizzas à 12 € en parts égales. Combien d'euros paie chacun ?", etapes: ["3 × 12 = 36", "36 ÷ 4 = ?"], reponse: 9, niveau: "cm2" },
+  { enonce: "Un vélo à 240 € est soldé : on enlève la moitié du prix. On ajoute un casque à 25 €. Quel est le prix total, en euros ?", etapes: ["240 ÷ 2 = 120", "120 + 25 = ?"], reponse: 145, niveau: "cm2" },
+  { enonce: "Un cycliste fait 18 km le matin et 24 km l'après-midi, pendant 3 jours. Combien de km fait-il en tout ?", etapes: ["18 + 24 = 42", "42 × 3 = ?"], reponse: 126, niveau: "cm2" },
 ];
 
-export function lancerProblèmesProgressifs() {
-  const diff = getDifficulte();
-  const niveau = getNiveauCourant();
-  const niveauFiltres = {
-    cp: ["cp"],
-    ce1: ["cp", "ce1"],
-    ce2: ["cp", "ce1", "ce2"],
-    cm1: ["cp", "ce1", "ce2", "cm1"],
-    cm2: ["cp", "ce1", "ce2", "cm1", "cm2"],
-  };
-  const donnees = filtrerParNiveau(PROBLEMES_DONNEES, niveau, niveauFiltres);
-  if (donnees.length === 0) { elQuestion.innerHTML = "<p>Pas encore de problèmes pour ce niveau.</p>"; return; }
-  const item = donnees[Math.floor(Math.random() * donnees.length)];
+const NIVEAU_SEUL = { cp: ["cp"], ce1: ["ce1"], ce2: ["ce2"], cm1: ["cm1"], cm2: ["cm2"] };
 
-  elTitre.textContent = "📊 Problèmes Progressifs";
-  const etapesHtml = item.etapes.map((e, i) => `<div style="padding:0.3rem;font-size:0.9rem;color:#666;">Étape ${i+1}: ${e}</div>`).join("");
+export function lancerProblèmesProgressifs() {
+  const donnees = filtrerParNiveau(PROBLEMES_DONNEES, getNiveauCourant(), NIVEAU_SEUL);
+  const item = donnees[Math.floor(Math.random() * donnees.length)];
+  const etapes = item.etapes.map((e, i) => `<div style="padding:0.2rem">Étape ${i + 1} : <strong>${e}</strong></div>`).join("");
+
+  elTitre.textContent = "📊 Problèmes progressifs";
   elQuestion.innerHTML = `
     <p><strong>${item.enonce}</strong></p>
-    <div style="background:#f5f5f5;padding:0.8rem;border-radius:0.5rem;margin-top:0.5rem;font-size:0.9rem;">
-      ${etapesHtml}
-    </div>
-    <p style="margin-top:0.8rem;font-weight:600;">Réponse:</p>
+    <div style="background:#f5f5f5;padding:0.6rem;border-radius:0.5rem;color:#444">${etapes}</div>
   `;
-
-  const reponse = String(item.reponse);
-  const input = document.createElement("input");
-  input.type = "number";
-  input.placeholder = "Tape ta réponse...";
-  input.style.cssText = "width:80px;padding:0.5rem;font-size:1.1rem;border:2px solid var(--primaire);border-radius:0.4rem;text-align:center;";
-
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "btn-choix";
-  btn.textContent = "✓ Vérifier";
-  btn.addEventListener("click", () => {
-    const valeur = String(parseInt(input.value) || "");
-    apresReponseTexte(valeur, btn, reponse);
-  });
-
-  elChoix.innerHTML = "";
-  elChoix.appendChild(input);
-  elChoix.appendChild(btn);
-  input.focus();
+  setBonneReponse(item.reponse);
+  const ecart = Math.max(4, Math.round(item.reponse / 5));
+  const props = propositionsAvecBonne(item.reponse, Math.max(0, item.reponse - ecart), item.reponse + ecart, 3);
+  afficherChoix(props, (val, btn) => apresReponse(val, btn, item.reponse));
 }
 
 // ── 3. LECTURE EXPRESS (speed reading + comprehension) ──────────────────────
@@ -185,18 +121,18 @@ const TEXTES_EXPRESS = [
   {
     texte: "Maman a un chat. Il s'appelle Minou. Minou aime jouer avec la balle.",
     questions: [
-      { q: "Qui a un chat?", reponses: ["Papa", "Maman", "Grand-mère"], bonne: "Maman" },
-      { q: "Comment s'appelle le chat?", reponses: ["Minou", "Félix", "Tigre"], bonne: "Minou" },
-      { q: "Avec quoi joue Minou?", reponses: ["la souris", "la balle", "la ficelle"], bonne: "la balle" },
+      { q: "Qui a un chat ?", reponses: ["Papa", "Maman", "Grand-mère"], bonne: "Maman" },
+      { q: "Comment s'appelle le chat ?", reponses: ["Minou", "Félix", "Tigre"], bonne: "Minou" },
+      { q: "Avec quoi joue Minou ?", reponses: ["la souris", "la balle", "la ficelle"], bonne: "la balle" },
     ],
     niveau: "cp",
   },
   {
     texte: "Tom est au parc. Il voit un oiseau bleu. L'oiseau vole très haut.",
     questions: [
-      { q: "Où est Tom?", reponses: ["à l'école", "au parc", "à la maison"], bonne: "au parc" },
-      { q: "Quelle couleur est l'oiseau?", reponses: ["rouge", "bleu", "jaune"], bonne: "bleu" },
-      { q: "Que fait l'oiseau?", reponses: ["il dort", "il vole", "il marche"], bonne: "il vole" },
+      { q: "Où est Tom ?", reponses: ["à l'école", "au parc", "à la maison"], bonne: "au parc" },
+      { q: "Quelle couleur est l'oiseau ?", reponses: ["rouge", "bleu", "jaune"], bonne: "bleu" },
+      { q: "Que fait l'oiseau ?", reponses: ["il dort", "il vole", "il marche"], bonne: "il vole" },
     ],
     niveau: "cp",
   },
@@ -204,46 +140,46 @@ const TEXTES_EXPRESS = [
   {
     texte: "Léo a un chien. Son chien s'appelle Bobo. Bobo aime courir dans le jardin. Le soir, Léo et Bobo jouent ensemble.",
     questions: [
-      { q: "Comment s'appelle le chien?", reponses: ["Léo", "Bobo", "Max"], bonne: "Bobo" },
-      { q: "Où aime courir Bobo?", reponses: ["à la plage", "dans le jardin", "en ville"], bonne: "dans le jardin" },
-      { q: "Que font Léo et Bobo le soir?", reponses: ["ils mangent", "ils jouent", "ils dorment"], bonne: "ils jouent" },
+      { q: "Comment s'appelle le chien ?", reponses: ["Léo", "Bobo", "Max"], bonne: "Bobo" },
+      { q: "Où Bobo aime-t-il courir ?", reponses: ["à la plage", "dans le jardin", "en ville"], bonne: "dans le jardin" },
+      { q: "Que font Léo et Bobo le soir ?", reponses: ["ils mangent", "ils jouent", "ils dorment"], bonne: "ils jouent" },
     ],
     niveau: "ce1",
   },
   {
     texte: "Clara adore les fleurs. Elle a un petit jardin avec des roses rouges et des tulipes jaunes. Chaque jour, elle arrose ses fleurs.",
     questions: [
-      { q: "Qu'aime Clara?", reponses: ["les livres", "les fleurs", "les jeux"], bonne: "les fleurs" },
-      { q: "Quelle couleur sont les roses?", reponses: ["jaunes", "rouges", "blanches"], bonne: "rouges" },
-      { q: "Que fait Clara chaque jour?", reponses: ["elle lit", "elle arrose ses fleurs", "elle joue"], bonne: "elle arrose ses fleurs" },
+      { q: "Qu'aime Clara ?", reponses: ["les livres", "les fleurs", "les jeux"], bonne: "les fleurs" },
+      { q: "Quelle couleur sont les roses ?", reponses: ["jaunes", "rouges", "blanches"], bonne: "rouges" },
+      { q: "Que fait Clara chaque jour ?", reponses: ["elle lit", "elle arrose ses fleurs", "elle joue"], bonne: "elle arrose ses fleurs" },
     ],
     niveau: "ce1",
   },
   // CE2
   {
-    texte: "Léa adore les chevaux. Chaque matin, elle va au stade équestre. Elle monte Tonnerre, un cheval noir et rapide. Aujourd'hui, Léa a participé à une course et elle a gagné!",
+    texte: "Léa adore les chevaux. Chaque matin, elle va au club de cheval. Elle monte Tonnerre, un cheval noir et rapide. Aujourd'hui, Léa a participé à une course et elle a gagné !",
     questions: [
-      { q: "Quel est le nom du cheval?", reponses: ["Tonnerre", "Léa", "Noir"], bonne: "Tonnerre" },
-      { q: "Où va Léa?", reponses: ["à l'école", "au stade équestre", "à la maison"], bonne: "au stade équestre" },
-      { q: "Qu'a fait Léa aujourd'hui?", reponses: ["elle a perdu", "elle a participé à une course et gagné", "elle a dormi"], bonne: "elle a participé à une course et gagné" },
+      { q: "Quel est le nom du cheval ?", reponses: ["Tonnerre", "Léa", "Noir"], bonne: "Tonnerre" },
+      { q: "Où va Léa ?", reponses: ["à l'école", "au club de cheval", "à la piscine"], bonne: "au club de cheval" },
+      { q: "Qu'a fait Léa aujourd'hui ?", reponses: ["elle a perdu", "elle a participé à une course et gagné", "elle a dormi"], bonne: "elle a participé à une course et gagné" },
     ],
     niveau: "ce2",
   },
   {
     texte: "Max est un petit garçon qui aime les jeux. Aujourd'hui, il a trouvé une balle rouge sous son lit. Il l'a lancée très haut et elle est tombée dans un buisson. Max a dû chercher longtemps avant de la retrouver.",
     questions: [
-      { q: "Qui est Max?", reponses: ["un chien", "un petit garçon", "un chat"], bonne: "un petit garçon" },
-      { q: "Quelle couleur était la balle?", reponses: ["bleue", "rouge", "verte"], bonne: "rouge" },
-      { q: "Où la balle est-elle tombée?", reponses: ["dans l'eau", "sous le lit", "dans un buisson"], bonne: "dans un buisson" },
+      { q: "Qui est Max ?", reponses: ["un chien", "un petit garçon", "un chat"], bonne: "un petit garçon" },
+      { q: "Quelle couleur était la balle ?", reponses: ["bleue", "rouge", "verte"], bonne: "rouge" },
+      { q: "Où la balle est-elle tombée ?", reponses: ["dans l'eau", "sous le lit", "dans un buisson"], bonne: "dans un buisson" },
     ],
     niveau: "ce2",
   },
   {
     texte: "Sarah mange une pomme dans le jardin. Elle voit un oiseau qui vole parmi les fleurs. L'oiseau chante une jolie chanson. Sarah sourit en écoutant.",
     questions: [
-      { q: "Où est Sarah?", reponses: ["à l'école", "dans le jardin", "à la maison"], bonne: "dans le jardin" },
-      { q: "Qu'est-ce que Sarah mange?", reponses: ["une banane", "une pomme", "une orange"], bonne: "une pomme" },
-      { q: "Que fait l'oiseau?", reponses: ["il dort", "il chante", "il mange"], bonne: "il chante" },
+      { q: "Où est Sarah ?", reponses: ["à l'école", "dans le jardin", "à la maison"], bonne: "dans le jardin" },
+      { q: "Qu'est-ce que Sarah mange ?", reponses: ["une banane", "une pomme", "une orange"], bonne: "une pomme" },
+      { q: "Que fait l'oiseau ?", reponses: ["il dort", "il chante", "il mange"], bonne: "il chante" },
     ],
     niveau: "ce2",
   },
@@ -251,78 +187,44 @@ const TEXTES_EXPRESS = [
   {
     texte: "Le renard roux longeait la forêt quand il aperçut une poule. Elle picorait près d'une barrière rouge. Le renard était affamé, mais la maison était trop proche. Il continua sa route.",
     questions: [
-      { q: "Quel animal le renard a-t-il vu?", reponses: ["un lapin", "une poule", "un canard"], bonne: "une poule" },
-      { q: "Pourquoi le renard n'a-t-il pas attaqué?", reponses: ["la poule était trop rapide", "la maison était proche", "il n'avait pas faim"], bonne: "la maison était proche" },
-      { q: "Quelle était la couleur de la barrière?", reponses: ["bleue", "verte", "rouge"], bonne: "rouge" },
+      { q: "Quel animal le renard a-t-il vu ?", reponses: ["un lapin", "une poule", "un canard"], bonne: "une poule" },
+      { q: "Pourquoi le renard n'a-t-il pas attaqué ?", reponses: ["la poule était trop rapide", "la maison était proche", "il n'avait pas faim"], bonne: "la maison était proche" },
+      { q: "Quelle était la couleur de la barrière ?", reponses: ["bleue", "verte", "rouge"], bonne: "rouge" },
     ],
     niveau: "cm1",
   },
   {
     texte: "Un jour, un jeune garçon nommé Hugo découvrit une vieille carte au grenier. La carte montrait un trésor caché près d'un rocher bleu. Hugo décida de partir en expédition avec son chien fidèle.",
     questions: [
-      { q: "Quel est le nom du garçon?", reponses: ["Henry", "Hugo", "Harry"], bonne: "Hugo" },
-      { q: "Où a-t-il trouvé la carte?", reponses: ["à la bibliothèque", "au grenier", "dans un magasin"], bonne: "au grenier" },
-      { q: "Quelle couleur était le rocher?", reponses: ["gris", "noir", "bleu"], bonne: "bleu" },
+      { q: "Quel est le nom du garçon ?", reponses: ["Henry", "Hugo", "Harry"], bonne: "Hugo" },
+      { q: "Où a-t-il trouvé la carte ?", reponses: ["à la bibliothèque", "au grenier", "dans un magasin"], bonne: "au grenier" },
+      { q: "Quelle couleur était le rocher ?", reponses: ["gris", "noir", "bleu"], bonne: "bleu" },
     ],
     niveau: "cm1",
   },
   {
     texte: "La bibliothèque municipale accueille chaque jour des centaines de visiteurs. Les enfants adorent la section jeunesse avec ses histoires colorées. Les adultes apprécient le calme pour lire ou travailler.",
     questions: [
-      { q: "Qui accueille la bibliothèque?", reponses: ["seulement les adultes", "seulement les enfants", "des centaines de visiteurs"], bonne: "des centaines de visiteurs" },
-      { q: "Qu'y a-t-il dans la section jeunesse?", reponses: ["des ordinateurs", "des histoires colorées", "des bureaux"], bonne: "des histoires colorées" },
-      { q: "Que font les adultes à la bibliothèque?", reponses: ["ils jouent", "ils lisent ou travaillent", "ils cuisinent"], bonne: "ils lisent ou travaillent" },
+      { q: "Qui vient à la bibliothèque ?", reponses: ["seulement les adultes", "seulement les enfants", "des centaines de visiteurs"], bonne: "des centaines de visiteurs" },
+      { q: "Qu'y a-t-il dans la section jeunesse ?", reponses: ["des ordinateurs", "des histoires colorées", "des bureaux"], bonne: "des histoires colorées" },
+      { q: "Que font les adultes à la bibliothèque ?", reponses: ["ils jouent", "ils lisent ou travaillent", "ils cuisinent"], bonne: "ils lisent ou travaillent" },
     ],
     niveau: "cm1",
   },
 ];
 
+function poserLecture(titre, item) {
+  const { q, reponses, bonne } = item.questions[Math.floor(Math.random() * item.questions.length)];
+  elTitre.textContent = titre;
+  elQuestion.innerHTML = `
+    <p style="background:#fff8e1;color:#2d3436;padding:0.8rem;border-radius:0.5rem;line-height:1.6;text-align:left">${item.texte}</p>
+    <p><strong>${q}</strong></p>
+  `;
+  proposerMots(bonne, reponses.filter((r) => r !== bonne));
+}
+
 export function lancerLectureExpress() {
-  const diff = getDifficulte();
-  const niveau = getNiveauCourant();
-  const niveauFiltres = {
-    cp: ["cp"],
-    ce1: ["cp", "ce1"],
-    ce2: ["cp", "ce1", "ce2"],
-    cm1: ["cp", "ce1", "ce2", "cm1"],
-  };
-  const donnees = filtrerParNiveau(TEXTES_EXPRESS, niveau, niveauFiltres);
-  if (donnees.length === 0) { elQuestion.innerHTML = "<p>Pas encore de textes pour ce niveau.</p>"; return; }
-  const item = donnees[Math.floor(Math.random() * donnees.length)];
-
-  let questionIndex = 0;
-
-  function afficherQuestion() {
-    if (questionIndex >= item.questions.length) return;
-    setRepondu(false);
-    const q = item.questions[questionIndex];
-    elQuestion.innerHTML = `
-      <p style="background:#fff3cd;padding:0.8rem;border-radius:0.5rem;margin-bottom:1rem;font-size:0.9rem;font-style:italic;">
-        "${item.texte}"
-      </p>
-      <p><strong>Question ${questionIndex + 1}/${item.questions.length}: ${q.q}</strong></p>
-    `;
-
-    setBonneReponse(q.reponses.indexOf(q.bonne));
-    elChoix.innerHTML = "";
-    q.reponses.forEach((rep, idx) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "btn-choix";
-      btn.textContent = rep;
-      btn.addEventListener("click", () => {
-        apresReponse(idx, btn, q.reponses.indexOf(q.bonne));
-        questionIndex++;
-        if (questionIndex < item.questions.length) {
-          setTimeout(afficherQuestion, 1200);
-        }
-      });
-      elChoix.appendChild(btn);
-    });
-  }
-
-  elTitre.textContent = "⚡ Lecture Express";
-  afficherQuestion();
+  poserLecture("⚡ Lecture Express", tirerQuestion(TEXTES_EXPRESS));
 }
 
 // ── 4. HOMOPHONES AVANCÉS (3-way homophones) ───────────────────────────────
@@ -440,126 +342,100 @@ export function lancerAmisDesmots() {
   proposerMots(item.bonne, item.fausses);
 }
 
-// ── 7. COMPRÉHENSION AUDIO (audio-based listening comprehension) ────────────
-const COMPREHENSION_AUDIO_DONNEES = [
-  // CP
-  { texte: "Bonjour, je m'appelle Sophie. J'aime jouer au football. Mon sport préféré c'est la natation. J'ai un chat noir qui s'appelle Minou.", questions: [
-    { q: "Comment s'appelle la fille?", bonnes: ["Sophie"] },
-    { q: "Quel est son sport préféré?", bonnes: ["natation", "la natation"] },
-    { q: "Quel est le nom de son chat?", bonnes: ["Minou"] },
-  ], niveau: "cp" },
-  { texte: "Mon nom est Marc. Je suis en classe de CP. J'aime les dinosaures et les fusées. Ma couleur préférée est le rouge.", questions: [
-    { q: "Comment s'appelle le garçon?", bonnes: ["Marc"] },
-    { q: "Qu'est-ce qu'il aime?", bonnes: ["dinosaures", "fusées"] },
-    { q: "Quelle est sa couleur préférée?", bonnes: ["rouge"] },
-  ], niveau: "cp" },
-  // CE1
-  { texte: "Hier, je suis allé au zoo avec mes parents. J'ai vu des lions, des tigres et des singes. Mon animal préféré était le panda géant. Il mangeait du bambou toute la journée.", questions: [
-    { q: "Où es-tu allé?", bonnes: ["au zoo", "zoo"] },
-    { q: "Avec qui?", bonnes: ["mes parents", "parents"] },
-    { q: "Quel était ton animal préféré?", bonnes: ["panda", "panda géant", "le panda"] },
-  ], niveau: "ce1" },
-  { texte: "Dimanche dernier, ma famille a pique-niqué près du lac. Nous avons mangé du fromage, du pain et des fruits. Ma petite sœur a joué avec un ballon rouge. Nous nous sommes bien amusés.", questions: [
-    { q: "Où la famille a-t-elle pique-niqué?", bonnes: ["près du lac", "lac"] },
-    { q: "Qu'ont-ils mangé?", bonnes: ["fromage", "pain", "fruits"] },
-    { q: "Avec quoi la petite sœur jouait-elle?", bonnes: ["ballon", "ballon rouge"] },
-  ], niveau: "ce1" },
-  // CE2
-  { texte: "Dans une petite école de montagne, les enfants apprennent à skier l'hiver. Ils étudient aussi les montagnes rocheuses et les animaux qui y vivent comme les chamois et les marmottes. Cette année, la classe va faire une excursion en raquettes.", questions: [
-    { q: "Où se trouve l'école?", bonnes: ["montagne", "en montagne"] },
-    { q: "Quel sport les enfants apprennent-ils?", bonnes: ["skier", "ski"] },
-    { q: "Quels animaux vivent en montagne?", bonnes: ["chamois", "marmottes"] },
-    { q: "Que feront les enfants cette année?", bonnes: ["excursion", "excursion en raquettes", "raquettes"] },
-  ], niveau: "ce2" },
-  { texte: "La bibliothèque de la ville est ouverte du lundi au samedi. Elle propose des milliers de livres, des ordinateurs et des salles de travail. Les enfants peuvent emprunter gratuitement trois livres à la fois. Beaucoup d'écoles organisent des visites guidées chaque mois.", questions: [
-    { q: "Combien de livres peut-on emprunter?", bonnes: ["trois", "3"] },
-    { q: "Quels jours la bibliothèque est-elle ouverte?", bonnes: ["lundi au samedi", "lundi", "samedi"] },
-    { q: "Qu'y a-t-il dans la bibliothèque?", bonnes: ["livres", "ordinateurs", "salles de travail"] },
-  ], niveau: "ce2" },
-  // CM1
-  { texte: "Le réchauffement climatique est un phénomène mondial. Les scientifiques expliquent qu'il est causé principalement par les activités humaines comme l'utilisation des énergies fossiles. La fonte des glaciers fait monter le niveau des mers. Des solutions existent : économiser l'énergie, planter des arbres et utiliser des énergies renouvelables.", questions: [
-    { q: "Qu'est-ce qui cause le réchauffement climatique?", bonnes: ["activités humaines", "énergies fossiles"] },
-    { q: "Quel est un effet du réchauffement?", bonnes: ["fonte des glaciers", "niveau des mers", "glaciers"] },
-    { q: "Citez une solution proposée.", bonnes: ["économiser", "arbres", "énergies renouvelables", "planter"] },
-  ], niveau: "cm1" },
-  { texte: "L'astronomie est la science qui étudie les étoiles et les planètes. Notre système solaire compte huit planètes autour du Soleil. La Terre est la troisième planète. La plus grande est Jupiter, et la plus petite est Mercure. On mesure les distances dans l'espace en années-lumière.", questions: [
-    { q: "Combien de planètes dans notre système solaire?", bonnes: ["huit", "8"] },
-    { q: "Quelle est la troisième planète?", bonnes: ["Terre", "la Terre"] },
-    { q: "Comment mesure-t-on les distances dans l'espace?", bonnes: ["années-lumière", "année-lumière"] },
-  ], niveau: "cm1" },
-  // CM2
-  { texte: "La Révolution française de 1789 a radicalement changé la société. Le peuple s'est soulevé contre la monarchie absolue du roi Louis XVI. La Déclaration des Droits de l'Homme et du Citoyen a été adoptée. Le principe de liberté, égalité et fraternité est devenu la devise de la France. La République a remplacé la royauté.", questions: [
-    { q: "En quelle année a eu lieu la Révolution française?", bonnes: ["1789"] },
-    { q: "Quel roi régnait?", bonnes: ["Louis XVI", "Louis 16"] },
-    { q: "Quelle est la devise de la France?", bonnes: ["liberté égalité fraternité", "liberté", "égalité", "fraternité"] },
-  ], niveau: "cm2" },
-  { texte: "Les mathématiciens de l'Antiquité ont posé les bases de notre savoir actuel. Pythagore a découvert un théorème sur les triangles rectangles. Euclide a défini les axiomes de la géométrie. Archimède a découvert le principe de la poussée dans les liquides. Leurs travaux sont encore utilisés aujourd'hui dans l'ingénierie et l'architecture.", questions: [
-    { q: "Qui a découvert le théorème sur les triangles rectangles?", bonnes: ["Pythagore"] },
-    { q: "Qu'a découvert Archimède?", bonnes: ["poussée", "liquides", "principe"] },
-    { q: "Dans quels domaines utilise-t-on ces travaux?", bonnes: ["ingénierie", "architecture"] },
-  ], niveau: "cm2" },
+// ── 7. COMPRÉHENSION (texte court, une question) ────────────
+const COMPREHENSION_DONNEES = [
+  {
+    texte: "Je m'appelle Sophie. J'aime nager à la piscine. J'ai un chat noir. Il s'appelle Minou.",
+    questions: [
+      { q: "Comment s'appelle la fille ?", reponses: ["Sophie", "Minou", "Marie"], bonne: "Sophie" },
+      { q: "Où Sophie aime-t-elle nager ?", reponses: ["à la piscine", "à la mer", "dans le lac"], bonne: "à la piscine" },
+      { q: "Comment est le chat ?", reponses: ["noir", "blanc", "gris"], bonne: "noir" },
+    ],
+    niveau: "cp",
+  },
+  {
+    texte: "Marc est en classe de CP. Il aime les dinosaures. Sa couleur préférée est le rouge.",
+    questions: [
+      { q: "En quelle classe est Marc ?", reponses: ["en CP", "en CE1", "en CM2"], bonne: "en CP" },
+      { q: "Qu'est-ce que Marc aime ?", reponses: ["les dinosaures", "les chevaux", "les voitures"], bonne: "les dinosaures" },
+      { q: "Quelle est sa couleur préférée ?", reponses: ["le rouge", "le bleu", "le vert"], bonne: "le rouge" },
+    ],
+    niveau: "cp",
+  },
+  {
+    texte: "Hier, je suis allé au zoo avec mes parents. J'ai vu des lions, des tigres et des singes. Mon animal préféré était le panda. Il mangeait du bambou.",
+    questions: [
+      { q: "Où l'enfant est-il allé ?", reponses: ["au zoo", "à la ferme", "au cirque"], bonne: "au zoo" },
+      { q: "Avec qui est-il allé au zoo ?", reponses: ["avec ses parents", "avec sa classe", "avec son cousin"], bonne: "avec ses parents" },
+      { q: "Que mangeait le panda ?", reponses: ["du bambou", "du poisson", "des bananes"], bonne: "du bambou" },
+    ],
+    niveau: "ce1",
+  },
+  {
+    texte: "Dimanche, ma famille a pique-niqué près du lac. Nous avons mangé du fromage, du pain et des fruits. Ma petite sœur a joué avec un ballon rouge.",
+    questions: [
+      { q: "Où la famille a-t-elle pique-niqué ?", reponses: ["près du lac", "dans la forêt", "à la plage"], bonne: "près du lac" },
+      { q: "Qu'ont-ils mangé ?", reponses: ["du fromage et du pain", "des pizzas", "des crêpes"], bonne: "du fromage et du pain" },
+      { q: "Avec quoi la petite sœur a-t-elle joué ?", reponses: ["un ballon", "une corde", "une poupée"], bonne: "un ballon" },
+    ],
+    niveau: "ce1",
+  },
+  {
+    texte: "Dans une école de montagne, les enfants apprennent à skier l'hiver. Ils étudient aussi les animaux qui y vivent, comme les chamois et les marmottes. Cette année, la classe va marcher dans la neige avec des raquettes.",
+    questions: [
+      { q: "Où se trouve l'école ?", reponses: ["à la montagne", "à la mer", "en ville"], bonne: "à la montagne" },
+      { q: "Que font les enfants l'hiver ?", reponses: ["ils apprennent à skier", "ils apprennent à nager", "ils font du vélo"], bonne: "ils apprennent à skier" },
+      { q: "Quel animal vit à la montagne ?", reponses: ["la marmotte", "le dauphin", "le lion"], bonne: "la marmotte" },
+    ],
+    niveau: "ce2",
+  },
+  {
+    texte: "La bibliothèque est ouverte du lundi au samedi. On y trouve des livres et des ordinateurs. Les enfants peuvent emprunter trois livres à la fois. C'est gratuit.",
+    questions: [
+      { q: "Combien de livres un enfant peut-il emprunter ?", reponses: ["trois", "deux", "dix"], bonne: "trois" },
+      { q: "Quel jour la bibliothèque est-elle fermée ?", reponses: ["le dimanche", "le lundi", "le samedi"], bonne: "le dimanche" },
+      { q: "Combien coûte l'emprunt ?", reponses: ["rien du tout", "trois euros", "un euro par livre"], bonne: "rien du tout" },
+    ],
+    niveau: "ce2",
+  },
+  {
+    texte: "La Terre se réchauffe. Les scientifiques expliquent que c'est surtout à cause des activités humaines, comme brûler du pétrole ou du charbon. Les glaciers fondent et la mer monte. Pour agir, on peut économiser l'énergie et planter des arbres.",
+    questions: [
+      { q: "Quelle est la cause principale du réchauffement ?", reponses: ["les activités humaines", "les volcans", "les marées"], bonne: "les activités humaines" },
+      { q: "Que se passe-t-il quand les glaciers fondent ?", reponses: ["la mer monte", "la mer disparaît", "il y a plus d'arbres"], bonne: "la mer monte" },
+      { q: "Que peut-on faire pour agir ?", reponses: ["économiser l'énergie", "brûler du charbon", "couper des arbres"], bonne: "économiser l'énergie" },
+    ],
+    niveau: "cm1",
+  },
+  {
+    texte: "Notre système solaire compte huit planètes autour du Soleil. La Terre est la troisième en partant du Soleil. La plus grande est Jupiter. La plus petite est Mercure.",
+    questions: [
+      { q: "Combien y a-t-il de planètes ?", reponses: ["huit", "sept", "neuf"], bonne: "huit" },
+      { q: "Quelle est la plus grande planète ?", reponses: ["Jupiter", "Mercure", "la Terre"], bonne: "Jupiter" },
+      { q: "Quelle place a la Terre en partant du Soleil ?", reponses: ["la troisième", "la première", "la huitième"], bonne: "la troisième" },
+    ],
+    niveau: "cm1",
+  },
+  {
+    texte: "En 1789, le peuple français se révolte contre le roi Louis XVI. C'est la Révolution française. La même année, un texte important est écrit : la Déclaration des droits de l'homme et du citoyen. Trois ans plus tard, la République remplace la royauté.",
+    questions: [
+      { q: "En quelle année commence la Révolution française ?", reponses: ["1789", "1815", "1492"], bonne: "1789" },
+      { q: "Quel roi régnait alors ?", reponses: ["Louis XVI", "Louis XIV", "François Ier"], bonne: "Louis XVI" },
+      { q: "Quand la République arrive-t-elle ?", reponses: ["trois ans plus tard", "la même année", "cent ans plus tard"], bonne: "trois ans plus tard" },
+    ],
+    niveau: "cm2",
+  },
+  {
+    texte: "Dans l'Antiquité, des savants grecs ont fait de grandes découvertes. Archimède a compris pourquoi les objets flottent dans l'eau. Euclide a écrit un célèbre livre de géométrie. Aujourd'hui, les architectes utilisent encore leurs idées.",
+    questions: [
+      { q: "Qui a compris pourquoi les objets flottent ?", reponses: ["Archimède", "Euclide", "Pythagore"], bonne: "Archimède" },
+      { q: "De quoi parle le livre d'Euclide ?", reponses: ["de géométrie", "de cuisine", "de voyages"], bonne: "de géométrie" },
+      { q: "Qui utilise encore leurs idées ?", reponses: ["les architectes", "les boulangers", "personne"], bonne: "les architectes" },
+    ],
+    niveau: "cm2",
+  },
 ];
 
 export function lancerComprehensionAudio() {
-  const niveau = getNiveauCourant();
-  const niveauFiltres = {
-    cp: ["cp"],
-    ce1: ["cp", "ce1"],
-    ce2: ["cp", "ce1", "ce2"],
-    cm1: ["cp", "ce1", "ce2", "cm1"],
-    cm2: ["cp", "ce1", "ce2", "cm1", "cm2"],
-  };
-  const niveauxActifs = niveauFiltres[niveau] || ["cp"];
-  const donnees = COMPREHENSION_AUDIO_DONNEES.filter(c => niveauxActifs.includes(c.niveau));
-
-  if (donnees.length === 0) {
-    elQuestion.innerHTML = "<p>Pas encore de compréhension pour ce niveau.</p>";
-    return;
-  }
-
-  const item = donnees[Math.floor(Math.random() * donnees.length)];
-  let questionIndex = 0;
-
-  function afficherQuestion() {
-    if (questionIndex >= item.questions.length) return;
-    setRepondu(false);
-    const q = item.questions[questionIndex];
-
-    elTitre.textContent = "🎧 Compréhension";
-    elQuestion.innerHTML = `
-      <p style="background:#e3f2fd;padding:0.8rem;border-radius:0.5rem;margin-bottom:1rem;font-size:0.95rem;line-height:1.5;">
-        <strong>📖 Lis ce texte :</strong><br/>
-        ${item.texte}
-      </p>
-      <p style="margin-top:0.5rem;"><strong>Question ${questionIndex + 1}/${item.questions.length} : ${q.q}</strong></p>
-    `;
-
-    const input = document.createElement("input");
-    input.type = "text";
-    input.placeholder = "Tape ta réponse...";
-    input.style.cssText = "width:100%;padding:0.6rem;font-size:1rem;border:2px solid var(--primaire);border-radius:0.4rem;margin-bottom:0.5rem;font-family:inherit;";
-
-    const bonnesLower = q.bonnes.map(b => b.toLowerCase());
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "btn-choix";
-    btn.textContent = "✓ Vérifier";
-    btn.addEventListener("click", () => {
-      if (getRepondu()) return;
-      const reponse = input.value.toLowerCase().trim();
-      const bonne = bonnesLower.some(b => reponse.includes(b));
-      apresReponseTexte(bonne ? "bon" : "mauvais", btn, "bon");
-      questionIndex++;
-      if (questionIndex < item.questions.length) {
-        setTimeout(afficherQuestion, 1400);
-      }
-    });
-
-    elChoix.innerHTML = "";
-    elChoix.appendChild(input);
-    elChoix.appendChild(btn);
-    input.focus();
-  }
-
-  afficherQuestion();
+  poserLecture("📖 Compréhension", tirerQuestion(COMPREHENSION_DONNEES));
 }

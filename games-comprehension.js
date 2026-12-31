@@ -2,24 +2,8 @@
 // Niveaux: CE2 (qui/quoi) → CM1 (pourquoi/comment) → CM2 (inférence/critique)
 // Pédagogie: apprendre à poser les BONNES questions pour comprendre
 
-import {
-  elTitre,
-  elQuestion,
-  elChoix,
-  setBonneReponse,
-  getBonneReponse,
-  estCE2,
-  estCM1,
-  estCM2,
-  estGrand,
-  melanger,
-  afficherChoix,
-  getDifficulte,
-  getNiveauCourant,
-  NIVEAU,
-} from "./app-state.js";
-
-import { apresReponse } from "./app-nav.js";
+import { elTitre, elQuestion, getNiveauCourant, NIVEAU } from "./app-state.js";
+import { proposerMots, tirer } from "./games-outils.js";
 
 // ============================================================================
 // TEXTES PAR NIVEAU (avec images emoji pour contexte)
@@ -33,7 +17,7 @@ const TEXTES_CE2 = [
     questions: [
       { type: "qui", q: "Qui a construit la cabane ?", opts: ["Léo", "Un copain", "Papa"], bonne: "Léo" },
       { type: "quoi", q: "Où est la cabane ?", opts: ["Dans un chêne", "En bas de l'arbre", "Sur le toit"], bonne: "Dans un chêne" },
-      { type: "quoi", q: "Qu'est-ce que les copains font dans la cabane ?", opts: ["Jouent à des jeux", "Dorment", "Mangent du gâteau"], bonne: "Jouent à des jeux" },
+      { type: "quoi", q: "Que font les copains dans la cabane ?", opts: ["Ils jouent", "Ils dorment", "Ils mangent du gâteau"], bonne: "Ils jouent" },
     ]
   },
   {
@@ -53,7 +37,7 @@ const TEXTES_CE2 = [
     questions: [
       { type: "qui", q: "Quel est le nom du chat ?", opts: ["Minou", "Félix", "Tom"], bonne: "Minou" },
       { type: "quoi", q: "De quelle couleur est le chat ?", opts: ["Noir", "Gris", "Blanc"], bonne: "Noir" },
-      { type: "quoi", q: "Avec quoi le chat aime jouer ?", opts: ["Une balle rouge", "Une corde", "Une souris"], bonne: "Une balle rouge" },
+      { type: "quoi", q: "Avec quoi le chat aime-t-il jouer ?", opts: ["Une balle rouge", "Une corde", "Une souris"], bonne: "Une balle rouge" },
     ]
   },
 ];
@@ -65,7 +49,7 @@ const TEXTES_CM1 = [
     emoji: "🐝",
     questions: [
       { type: "qui", q: "Qui a peur des abeilles ?", opts: ["Marine", "Maman", "Papa"], bonne: "Marine" },
-      { type: "pourquoi", q: "Pourquoi Marine ne peut pas jouer dehors ?", opts: ["Elle a peur des abeilles et il y a des fleurs", "Elle est malade", "Elle n'aime pas dehors"], bonne: "Elle a peur des abeilles et il y a des fleurs" },
+      { type: "pourquoi", q: "Pourquoi Marine ne peut-elle pas jouer dehors ?", opts: ["Elle a peur des abeilles et il y a des fleurs", "Elle est malade", "Elle n'aime pas dehors"], bonne: "Elle a peur des abeilles et il y a des fleurs" },
       { type: "comment", q: "Qu'aurait pu faire maman pour aider Marine ?", opts: ["Mettre les fleurs ailleurs", "Ignorer sa peur", "Lui acheter plus de fleurs"], bonne: "Mettre les fleurs ailleurs" },
     ]
   },
@@ -75,7 +59,7 @@ const TEXTES_CM1 = [
     emoji: "🚴",
     questions: [
       { type: "qui", q: "Qui a eu un accident ?", opts: ["Thomas", "L'école", "Un caillou"], bonne: "Thomas" },
-      { type: "pourquoi", q: "Pourquoi Thomas est tombé ?", opts: ["Il était pressé et n'a pas vu le caillou", "Il était malade", "La route était mouillée"], bonne: "Il était pressé et n'a pas vu le caillou" },
+      { type: "pourquoi", q: "Pourquoi Thomas est-il tombé ?", opts: ["Il était pressé et n'a pas vu le caillou", "Il était malade", "La route était mouillée"], bonne: "Il était pressé et n'a pas vu le caillou" },
       { type: "lecon", q: "Quelle leçon Thomas devrait apprendre ?", opts: ["Regarder la route en pédalant", "Ne jamais aller à l'école", "Aller plus vite"], bonne: "Regarder la route en pédalant" },
     ]
   },
@@ -89,7 +73,7 @@ const TEXTES_CM2 = [
     questions: [
       { type: "qui", q: "Qui a oublié d'inviter Marc ?", opts: ["Julien", "Un copain", "Les parents"], bonne: "Julien" },
       { type: "emotion", q: "Comment se sent probablement Marc ?", opts: ["Triste et blessé", "Heureux", "Indifférent"], bonne: "Triste et blessé" },
-      { type: "critique", q: "Crois-tu que Julien a bien agi ? Pourquoi ?", opts: ["Non, il a oublié son meilleur ami", "Oui, c'est normal", "C'est pas grave"], bonne: "Non, il a oublié son meilleur ami" },
+      { type: "critique", q: "Julien a-t-il bien agi ?", opts: ["Non, il a oublié son meilleur ami", "Oui, c'est normal", "Ce n'est pas grave"], bonne: "Non, il a oublié son meilleur ami" },
       { type: "solution", q: "Que devrait faire Julien pour arranger les choses ?", opts: ["S'excuser sincèrement à Marc", "Continuer comme si de rien n'était", "Inviter Marc la prochaine fois"], bonne: "S'excuser sincèrement à Marc" },
     ]
   },
@@ -98,9 +82,8 @@ const TEXTES_CM2 = [
     texte: "Lisa a entendu un secret sur sa meilleure amie Célia. Elle a promis de ne pas le répéter. Mais elle brûle de le dire à Célia. Elle pense que c'est important que Célia sache. Finalement, Lisa décide de ne rien dire.",
     emoji: "🤫",
     questions: [
-      { type: "dilemme", q: "Pourquoi c'est difficile pour Lisa ?", opts: ["Elle veut protéger son amie ET respecter la confiance", "Elle est méchante", "Elle n'aime pas Célia"], bonne: "Elle veut protéger son amie ET respecter la confiance" },
-      { type: "critique", q: "Crois-tu que Lisa a bien décidé ? Pourquoi ?", opts: ["Oui, elle tient sa promesse", "Non, elle devrait dire", "C'est pareil"], bonne: "Oui, elle tient sa promesse" },
-      { type: "opinion", q: "Et toi, qu'aurais-tu fait ?", opts: ["Parler à Célia sans trahir le secret", "Rien dire du tout", "Tout raconter"], bonne: "Parler à Célia sans trahir le secret" },
+      { type: "dilemme", q: "Pourquoi est-ce difficile pour Lisa ?", opts: ["Elle veut protéger son amie ET respecter la confiance", "Elle est méchante", "Elle n'aime pas Célia"], bonne: "Elle veut protéger son amie ET respecter la confiance" },
+      { type: "critique", q: "Que décide Lisa à la fin ?", opts: ["Elle ne dit rien", "Elle raconte tout", "Elle écrit une lettre"], bonne: "Elle ne dit rien" },
     ]
   },
 ];
@@ -111,15 +94,14 @@ const TEXTES_CM2 = [
 
 export async function lancerComprendreTexte() {
   const niveau = getNiveauCourant();
-  const diff = getDifficulte();
 
   let ensemble_textes;
 
-  if (niveau === NIVEAU.ce2) {
+  if (niveau === NIVEAU.CE2) {
     ensemble_textes = TEXTES_CE2;
-  } else if (niveau === NIVEAU.cm1) {
+  } else if (niveau === NIVEAU.CM1) {
     ensemble_textes = TEXTES_CM1;
-  } else if (niveau === NIVEAU.cm2) {
+  } else if (niveau === NIVEAU.CM2) {
     ensemble_textes = TEXTES_CM2;
   } else {
     // CP/CE1: pas encore niveau compréhension
@@ -130,145 +112,19 @@ export async function lancerComprendreTexte() {
   const texte_courant = ensemble_textes[Math.floor(Math.random() * ensemble_textes.length)];
 
   // Afficher le texte avec emoji contexte
-  afficherTexteAvecQuestions(texte_courant, niveau);
+  afficherTexteAvecQuestions(texte_courant);
 }
 
-function afficherTexteAvecQuestions(texte_obj, niveau) {
-  const { titre, texte, emoji, questions } = texte_obj;
-
-  // Afficher le titre + texte
+function afficherTexteAvecQuestions({ titre, texte, emoji, questions }) {
+  const { q, opts, bonne } = tirer(questions);
   elTitre.textContent = `📖 ${titre}`;
-
-  // Générer HTML pour le texte avec double-clic pour relire
-  const texte_html = `
-    <div style="background: #fbfbff; border-radius: 0.8rem; padding: 1rem; margin-bottom: 1rem; border-left: 4px solid #6c5ce7;">
-      <div style="font-size: 2.5rem; text-align: center; margin-bottom: 0.8rem;">${emoji}</div>
-      <div style="font-size: 1rem; line-height: 1.8; color: #2d3436; margin-bottom: 0.5rem;">
-        <strong>${titre}</strong>
-      </div>
-      <p style="font-size: 0.95rem; line-height: 1.7; color: #2d3436; margin: 0;">
-        ${texte}
-      </p>
-      <p style="font-size: 0.8rem; color: #999; margin-top: 0.5rem; cursor: help;" title="Double-clic pour relire lentement">
-        💡 Lis bien le texte. Tu vas répondre à des questions.
-      </p>
+  elQuestion.innerHTML = `
+    <div style="background:#fbfbff;border-radius:0.8rem;padding:0.8rem;margin-bottom:0.8rem;border-left:4px solid #6c5ce7;text-align:left">
+      <p style="font-size:1rem;line-height:1.6;color:#2d3436;margin:0">${emoji} ${texte}</p>
     </div>
+    <p><strong>${q}</strong></p>
   `;
-
-  elQuestion.innerHTML = texte_html;
-
-  // Ajouter les questions une à une
-  afficherQuestionsProgressives(questions, 0);
-}
-
-function afficherQuestionsProgressives(questions, index_courant) {
-  if (index_courant >= questions.length) {
-    // Toutes les questions répondues
-    const recap = document.createElement("div");
-    recap.style.cssText = "background: #f0fff5; border-radius: 0.8rem; padding: 1rem; margin-top: 1rem; text-align: center;";
-    recap.innerHTML = `
-      <div style="font-size: 1.3rem; margin-bottom: 0.5rem;">🎉</div>
-      <strong>Excellent ! Tu as bien compris le texte !</strong>
-      <p style="font-size: 0.9rem; color: #666; margin-top: 0.5rem;">
-        Tu as répondu aux questions. Continue comme ça !
-      </p>
-    `;
-    elQuestion.appendChild(recap);
-    return;
-  }
-
-  const question = questions[index_courant];
-  const { type, q, opts, bonne } = question;
-
-  // Icône par type de question
-  const icones = {
-    qui: "👤",
-    quoi: "🤔",
-    pourquoi: "❓",
-    comment: "💭",
-    emotion: "😊",
-    critique: "⚖️",
-    dilemme: "🎯",
-    solution: "✨",
-    opinion: "💬",
-    lecon: "📚",
-  };
-
-  const icone = icones[type] || "❓";
-
-  // Afficher la question
-  const question_div = document.createElement("div");
-  question_div.style.cssText = "background: #fbfbff; border-radius: 0.8rem; padding: 1rem; margin-top: 1rem; border-left: 4px solid #00b894;";
-  question_div.innerHTML = `
-    <div style="font-size: 1rem; margin-bottom: 0.8rem; color: #2d3436;">
-      <span style="font-size: 1.2rem; margin-right: 0.3rem;">${icone}</span>
-      <strong>Question ${index_courant + 1}/${questions.length} :</strong>
-      <div style="margin-top: 0.5rem; font-size: 0.95rem;">
-        ${q}
-      </div>
-    </div>
-  `;
-
-  elQuestion.appendChild(question_div);
-
-  // Afficher les choix
-  setBonneReponse(bonne);
-
-  const choix_div = document.createElement("div");
-  choix_div.style.cssText = "display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.8rem;";
-
-  opts.forEach((opt) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "btn-choix";
-    btn.textContent = opt;
-    btn.style.cssText = "text-align: left; min-height: 2.8rem;";
-    btn.dataset.valeur = opt;
-
-    btn.addEventListener("click", () => {
-      const correct = opt === bonne;
-
-      if (correct) {
-        // Bonne réponse → question suivante
-        btn.style.background = "#00b894";
-        btn.style.color = "#fff";
-
-        const feedback = document.createElement("div");
-        feedback.style.cssText = "color: #00b894; font-size: 0.9rem; margin-top: 0.5rem; padding: 0.5rem; background: #f0fff5; border-radius: 0.5rem;";
-        feedback.textContent = `✅ Bravo ! Tu as bien compris cette partie.`;
-        question_div.appendChild(feedback);
-
-        setTimeout(() => {
-          // Nettoyer et afficher prochaine question
-          question_div.remove();
-          choix_div.remove();
-          afficherQuestionsProgressives(questions, index_courant + 1);
-        }, 1500);
-      } else {
-        // Mauvaise réponse → feedback et réessai
-        btn.style.background = "#e17055";
-        btn.style.color = "#fff";
-
-        const feedback = document.createElement("div");
-        feedback.style.cssText = "color: #e17055; font-size: 0.9rem; margin-top: 0.5rem; padding: 0.5rem; background: #ffe5e0; border-radius: 0.5rem;";
-        feedback.textContent = `❌ Relis le texte. La bonne réponse est : "${bonne}"`;
-        question_div.appendChild(feedback);
-
-        // Réactiver les autres boutons
-        setTimeout(() => {
-          Array.from(choix_div.querySelectorAll("button")).forEach((b) => {
-            b.disabled = false;
-            b.style.background = "";
-            b.style.color = "";
-          });
-        }, 2000);
-      }
-    });
-
-    choix_div.appendChild(btn);
-  });
-
-  elQuestion.appendChild(choix_div);
+  proposerMots(bonne, opts.filter((o) => o !== bonne));
 }
 
 // ============================================================================
@@ -276,17 +132,16 @@ function afficherQuestionsProgressives(questions, index_courant) {
 // ============================================================================
 
 export async function lancerComprendreTexteCE2() {
-  const niveau = getNiveauCourant();
   const texte_courant = TEXTES_CE2[Math.floor(Math.random() * TEXTES_CE2.length)];
-  afficherTexteAvecQuestions(texte_courant, NIVEAU.ce2);
+  afficherTexteAvecQuestions(texte_courant);
 }
 
 export async function lancerComprendreTexteCM1() {
   const texte_courant = TEXTES_CM1[Math.floor(Math.random() * TEXTES_CM1.length)];
-  afficherTexteAvecQuestions(texte_courant, NIVEAU.cm1);
+  afficherTexteAvecQuestions(texte_courant);
 }
 
 export async function lancerComprendreTexteCM2() {
   const texte_courant = TEXTES_CM2[Math.floor(Math.random() * TEXTES_CM2.length)];
-  afficherTexteAvecQuestions(texte_courant, NIVEAU.cm2);
+  afficherTexteAvecQuestions(texte_courant);
 }

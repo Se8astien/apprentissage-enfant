@@ -240,12 +240,12 @@ export function lancerFractions() {
   const pool = estCE2()
     ? [
         { n: 1, d: 2 }, { n: 1, d: 4 }, { n: 3, d: 4 },
-        { n: 1, d: 3 }, { n: 2, d: 3 }, { n: 2, d: 4 },
+        { n: 1, d: 3 }, { n: 2, d: 3 },
         { n: 1, d: 5 }, { n: 2, d: 5 }, { n: 3, d: 5 }, { n: 4, d: 5 },
         { n: 1, d: 6 }, { n: 5, d: 6 },
       ]
     : estCE1()
-    ? [{ n: 1, d: 2 }, { n: 1, d: 4 }, { n: 3, d: 4 }, { n: 1, d: 3 }, { n: 2, d: 3 }, { n: 2, d: 4 }]
+    ? [{ n: 1, d: 2 }, { n: 1, d: 4 }, { n: 3, d: 4 }, { n: 1, d: 3 }, { n: 2, d: 3 }]
     : [{ n: 1, d: 2 }, { n: 1, d: 4 }, { n: 3, d: 4 }];
   const bonne = pool[Math.floor(Math.random() * pool.length)];
   setBonneReponse(bonne.n * 10 + bonne.d);
@@ -256,7 +256,7 @@ export function lancerFractions() {
 
   const fausses = melanger(pool.filter((f) => f.n !== bonne.n || f.d !== bonne.d)).slice(0, 3);
   while (fausses.length < 3) {
-    const extras = [{ n: 2, d: 4 }, { n: 1, d: 6 }, { n: 2, d: 6 }];
+    const extras = [{ n: 1, d: 3 }, { n: 1, d: 6 }];
     const e = extras.find((x) => (x.n * 10 + x.d) !== getBonneReponse() && !fausses.find((f) => f.n === x.n && f.d === x.d));
     if (e) fausses.push(e); else break;
   }
@@ -267,8 +267,8 @@ export function lancerFractions() {
     const val = f.n * 10 + f.d;
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "btn-choix btn-forme";
-    b.innerHTML = svgFraction(f.n, f.d, 75);
+    b.className = "btn-choix";
+    b.textContent = `${f.n}/${f.d}`;
     b.dataset.valeur = String(val);
     b.addEventListener("click", () => apresReponse(val, b, getBonneReponse()));
     elChoix.appendChild(b);
@@ -281,18 +281,11 @@ function svgDemiFigure(type, taille, gauche) {
   const g = gauche ? -1 : 1;
   let shape = "";
   if (type === 0) {
-    const pts = [];
-    for (let i = 0; i < 5; i++) {
-      const a = (i / 5) * 2 * Math.PI - Math.PI / 2;
-      pts.push(`${(cx + r * Math.cos(a) * g).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`);
-      const a2 = a + Math.PI / 5;
-      pts.push(`${(cx + r * 0.42 * Math.cos(a2) * g).toFixed(2)},${(cy + r * 0.42 * Math.sin(a2)).toFixed(2)}`);
-    }
-    shape = `<polygon points="${pts.join(" ")}" fill="#fdcb6e"/>`;
+    shape = `<rect x="${cx - 3}" y="${cy - r}" width="6" height="${r * 2}" fill="#636e72"/>
+      <polygon points="${cx},${cy - r} ${cx + r * g},${cy - r * 0.55} ${cx},${cy - r * 0.1}" fill="#fdcb6e"/>`;
   } else if (type === 1) {
-    const bw = r * 1.4;
-    shape = `<rect x="${Math.min(cx, cx - r * 0.7 * g)}" y="${cy}" width="${bw}" height="${r * 0.85}" fill="#00cec9"/>
-      <polygon points="${cx},${cy - r * 0.6} ${cx - r * 0.8 * g},${cy} ${cx + r * 0.8 * g},${cy}" fill="#fd79a8"/>`;
+    const u = r * 0.6 * g;
+    shape = `<polygon points="${cx},${cy + r} ${cx},${cy - r * 0.9} ${cx + u * 0.5},${cy - r * 0.9} ${cx + u * 0.5},${cy - r * 0.2} ${cx + u},${cy - r * 0.2} ${cx + u},${cy + r * 0.4} ${cx + u * 1.6},${cy + r * 0.4} ${cx + u * 1.6},${cy + r}" fill="#00cec9"/>`;
   } else if (type === 2) {
     const pts1 = `${cx},${cy} ${cx + r * 0.85 * g},${cy - r * 0.65} ${cx + r * 0.4 * g},${cy + r * 0.3}`;
     const pts2 = `${cx},${cy} ${cx + r * 0.85 * g},${cy + r * 0.65} ${cx + r * 0.4 * g},${cy - r * 0.3}`;
@@ -463,17 +456,21 @@ export function lancerPerimetre() {
   const diff = getDifficulte();
 
   if (estCM2()) {
-    // CM2 : aire rectangle (l × L), résultat en cm²
-    const l = 2 + Math.floor(Math.random() * [10, 20, 30][diff]);
-    const L = 2 + Math.floor(Math.random() * [10, 20, 30][diff]);
-    const aire = l * L;
-    setBonneReponse(aire);
+    const largeur = 2 + Math.floor(Math.random() * [8, 15, 25][diff]);
+    const longueur = largeur + 1 + Math.floor(Math.random() * [8, 15, 25][diff]);
+    const tour = 2 * (largeur + longueur);
+    setBonneReponse(largeur);
     elQuestion.innerHTML = `<div class="perimetre-question">
-      <p>Calcule l'<strong>aire</strong> de ce rectangle (en cm²).</p>
-      ${svgPerimetre("rectangle", L, l)}
-    </div>` +
-      `<p style="font-size:0.78rem;color:#888;margin-top:0.4rem">💡 Aire = longueur × largeur</p>`;
-    const props = propositionsAvecBonne(aire, Math.max(1, aire - Math.max(10, aire / 3)), aire + Math.max(10, aire / 3), 3);
+      <p>Le <strong>périmètre</strong> d'un rectangle est <strong>${tour} cm</strong>.<br>
+      Sa longueur est <strong>${longueur} cm</strong>.<br>Combien mesure sa <strong>largeur</strong> (en cm)&nbsp;?</p>
+      <svg width="220" height="120" viewBox="0 0 220 120" style="font-family:Fredoka,sans-serif">
+        <rect x="20" y="28" width="160" height="80" fill="#f0eeff" stroke="#6c5ce7" stroke-width="3"/>
+        <text x="100" y="18" text-anchor="middle" font-size="15" font-weight="700" fill="#5344c7">${longueur} cm</text>
+        <text x="190" y="73" font-size="18" font-weight="700" fill="#c0226a">?</text>
+      </svg>
+      <p style="font-size:0.85rem">💡 Longueur + largeur = la moitié du périmètre</p>
+    </div>`;
+    const props = propositionsAvecBonne(largeur, Math.max(1, largeur - 5), largeur + 6, 3);
     afficherChoix(props, (val, btn) => apresReponse(val, btn, getBonneReponse()));
     return;
   }
@@ -484,7 +481,7 @@ export function lancerPerimetre() {
     let a = 2 + Math.floor(Math.random() * maxT);
     let b, c;
     do { b = 2 + Math.floor(Math.random() * maxT); } while (b === a);
-    do { c = 2 + Math.floor(Math.random() * maxT); } while (c === a || c === b);
+    do { c = Math.abs(a - b) + 1 + Math.floor(Math.random() * (2 * Math.min(a, b) - 1)); } while (c === a || c === b);
     const perimetre = a + b + c;
     setBonneReponse(perimetre);
     const W = 260, H = 190, cx = W / 2, cy = H / 2 + 10;
@@ -598,17 +595,10 @@ function svgPolygoneAngles(polyType, taille) {
     shape = `<polygon points="${p1x},${p1y} ${p2x},${p2y} ${p3x},${p3y}" fill="#f0eeff" stroke="#6c5ce7" stroke-width="2.5"/>`;
     // no right angle marks
   } else {
-    // L-shape with 2 right angles visible at the outer corners
-    const lx = cx - r * 0.8, ly = cy - r * 0.8;
-    const lw = r * 1.6, lh = r * 1.6, sw = r * 0.65, sh = r * 0.65;
-    const pts = [
-      `${lx},${ly}`, `${lx+lw},${ly}`, `${lx+lw},${ly+sh}`,
-      `${lx+sw},${ly+sh}`, `${lx+sw},${ly+lh}`, `${lx},${ly+lh}`,
-    ].join(" ");
-    shape = `<polygon points="${pts}" fill="#f0eeff" stroke="#6c5ce7" stroke-width="2.5"/>`;
-    // 2 outer right angle marks
-    marks += `<path d="M${lx+sqSz},${ly} L${lx+sqSz},${ly+sqSz} L${lx},${ly+sqSz}" fill="none" stroke="#e17055" stroke-width="1.5"/>`;
-    marks += `<path d="M${lx},${ly+lh-sqSz} L${lx+sqSz},${ly+lh-sqSz} L${lx+sqSz},${ly+lh}" fill="none" stroke="#e17055" stroke-width="1.5"/>`;
+    const gx = cx - r * 0.9, hy = cy - r * 0.6, by = cy + r * 0.6;
+    shape = `<polygon points="${gx},${hy} ${cx + r * 0.2},${hy} ${cx + r * 0.9},${by} ${gx},${by}" fill="#f0eeff" stroke="#6c5ce7" stroke-width="2.5"/>`;
+    marks += `<path d="M${gx + sqSz},${hy} L${gx + sqSz},${hy + sqSz} L${gx},${hy + sqSz}" fill="none" stroke="#e17055" stroke-width="1.5"/>`;
+    marks += `<path d="M${gx},${by - sqSz} L${gx + sqSz},${by - sqSz} L${gx + sqSz},${by}" fill="none" stroke="#e17055" stroke-width="1.5"/>`;
   }
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${shape}${marks}</svg>`;
 }
@@ -658,12 +648,12 @@ export function lancerAngles() {
   if (estCE2()) {
     if (Math.random() < 0.40) {
       // CE2 variant : "Combien d'angles droits dans ce polygone ?"
-      const polyTypes = ["rectangle", "triangle", "lshape"];
+      const polyTypes = ["rectangle", "triangle", "trapeze"];
       const polyType = polyTypes[Math.floor(Math.random() * polyTypes.length)];
-      const anglesMap = { rectangle: 4, triangle: 0, lshape: 2 };
+      const anglesMap = { rectangle: 4, triangle: 0, trapeze: 2 };
       bonneVal = anglesMap[polyType];
       setBonneReponse(bonneVal);
-      const nomFig = polyType === "lshape" ? "cette figure en L" : (polyType === "rectangle" ? "ce rectangle" : "ce triangle");
+      const nomFig = polyType === "trapeze" ? "ce trapèze" : (polyType === "rectangle" ? "ce rectangle" : "ce triangle");
       elQuestion.innerHTML =
         `<p style="font-size:0.82rem;margin:0 0 0.35rem">Combien d'<strong>angles droits</strong> dans ${nomFig} ?</p>` +
         `<div class="angle-question">${svgPolygoneAngles(polyType, 160)}</div>`;
@@ -755,9 +745,9 @@ export function lancerAires() {
 
   if (estCM2()) {
     // CM2 : aire triangle (base × hauteur / 2)
-    const base = 2 + Math.floor(Math.random() * [8, 14, 20][diff]);
+    const base = 2 * (1 + Math.floor(Math.random() * [4, 7, 10][diff]));
     const hauteur = 2 + Math.floor(Math.random() * [8, 14, 20][diff]);
-    const aire = Math.round(base * hauteur / 2);
+    const aire = base * hauteur / 2;
     setBonneReponse(aire);
     const W = 260, H = 190;
     const cx = W / 2, cy = H / 2;
@@ -828,7 +818,8 @@ export function lancerCourseFractions() {
     `${num + facteur}/${denom * facteur}`,
   ];
   essais.forEach((f) => {
-    if (f !== bonne && !fausses.includes(f)) fausses.push(f);
+    const [n, d] = f.split("/").map(Number);
+    if (n * denom !== num * d && !fausses.includes(f)) fausses.push(f);
   });
   while (fausses.length < 3) {
     const n = 1 + Math.floor(Math.random() * (denom * facteur));

@@ -102,7 +102,7 @@ const PAR_JEU = {
   fractions: {
     cp: "Moitié quart (visuel)",
     ce1: "Lecture de fractions",
-    ce2: "½ ¼ sur figures",
+    ce2: "Lire une fraction",
     cm1: "Comparer des fractions",
     cm2: "Fractions équivalentes",
   },
@@ -118,7 +118,7 @@ const PAR_JEU = {
     ce1: "Compter les côtés",
     ce2: "Périmètre rectangles",
     cm1: "Formes différentes",
-    cm2: "Périmètre et problèmes",
+    cm2: "Trouver la largeur",
   },
   angles: {
     cp: "Droit pas droit",
@@ -478,11 +478,11 @@ const PAR_JEU = {
     cm2: "Enchaînements de notes",
   },
   tempoSprint: {
-    cp: "Reconnaître lent/rapide",
-    ce1: "Catégoriser le tempo",
-    ce2: "Lire les BPM simples",
-    cm1: "Comparer des tempos",
-    cm2: "Tempo précis et rapide",
+    cp: "Lent, moyen ou rapide ?",
+    ce1: "Lent, moyen ou rapide ?",
+    ce2: "Lent, moyen ou rapide ?",
+    cm1: "Lent, moyen ou rapide ?",
+    cm2: "Lent, moyen ou rapide ?",
   },
   sequence: {
     cp: "3 pictos puis action",

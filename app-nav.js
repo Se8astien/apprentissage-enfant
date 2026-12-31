@@ -719,7 +719,7 @@ function rappelErreur(jeu) {
     lectureTexte: "Astuce : retourne chercher l'information dans le texte 📖",
     grammaire: "Astuce : repère d'abord le verbe 🧠",
     homophones: "Astuce : remplace le petit mot pour vérifier 📝",
-    synonymes: "Astuce : cherche un mot qui veut dire presque pareil 🔁",
+    synonymes: "Astuce : relis la question. On cherche le même sens, ou le contraire ? 🔁",
     conjugaison: "Astuce : repère la personne puis le temps ✍️",
     anglais: "Astuce : regarde l'image et dis le mot à voix basse 🇬🇧",
     traduction: "Astuce : pense au mot anglais déjà vu 🔤",

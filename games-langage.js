@@ -1,7 +1,4 @@
-// games-langage.js — lancerSyllabes, lancerLecture, lancerAnglaisMots, lancerTraduction,
-//                   lancerSons, lancerGrammaire, lancerLecturePhrase, lancerPhraseMobile,
-//                   lancerLectureTexte, lancerAllemandMots, lancerTraductionAllemand,
-//                   lancerEspagnolMots, lancerTraductionEspagnol
+// Jeux de français et de lecture (les langues étrangères sont dans games-langues.js)
 
 import {
   elTitre,
@@ -18,18 +15,21 @@ import {
 } from "./app-state.js";
 
 import { apresReponse, apresReponseTexte } from "./app-nav.js";
+import { proposerMots, tirer } from "./games-outils.js";
 
 const PHRASES_DETECTIVE = [
-  { phrase: "Les chat joue dans le jardin.", bonne: "Le chat joue dans le jardin." },
-  { phrase: "Nous mangeons des pomme.", bonne: "Nous mangeons des pommes." },
-  { phrase: "Il sont content de gagner.", bonne: "Ils sont contents de gagner." },
-  { phrase: "Tu a fini ton exercice.", bonne: "Tu as fini ton exercice." },
-  { phrase: "Les enfant lisent une histoire.", bonne: "Les enfants lisent une histoire." },
-  { phrase: "Elle chantent très bien.", bonne: "Elle chante très bien." },
-  { phrase: "On n'oublie pas c'est affaires.", bonne: "On n'oublie pas ses affaires." },
-  { phrase: "Demain nous irons au parc avec mes ami.", bonne: "Demain nous irons au parc avec mes amis." },
-  { phrase: "Le renard et malin.", bonne: "Le renard est malin." },
-  { phrase: "Ces mon livre préféré.", bonne: "C'est mon livre préféré." },
+  { bonne: "Le chat joue dans le jardin.", fausses: ["Les chat joue dans le jardin.", "Le chat jouent dans le jardin."] },
+  { bonne: "Nous mangeons des pommes.", fausses: ["Nous mangeons des pomme.", "Nous mangeont des pommes."] },
+  { bonne: "Ils sont contents de gagner.", fausses: ["Il sont contents de gagner.", "Ils sont content de gagner."] },
+  { bonne: "Tu as fini ton exercice.", fausses: ["Tu a fini ton exercice.", "Tu as fini tes exercice."] },
+  { bonne: "Les enfants lisent une histoire.", fausses: ["Les enfant lisent une histoire.", "Les enfants lit une histoire."] },
+  { bonne: "Elle chante très bien.", fausses: ["Elle chantent très bien.", "Elle chantes très bien."] },
+  { bonne: "On n'oublie pas ses affaires.", fausses: ["On n'oublie pas c'est affaires.", "On n'oublie pas ses affaire."] },
+  { bonne: "Demain, nous irons au parc avec mes amis.", fausses: ["Demain, nous irons au parc avec mes ami.", "Demain, nous iront au parc avec mes amis."] },
+  { bonne: "Le renard est malin.", fausses: ["Le renard et malin.", "Le renard est malins."] },
+  { bonne: "C'est mon livre préféré.", fausses: ["Ces mon livre préféré.", "C'est mon livre préférée."] },
+  { bonne: "Les fleurs sont jolies.", fausses: ["Les fleurs son jolies.", "Les fleurs sont jolie."] },
+  { bonne: "Où vas-tu ce matin ?", fausses: ["Ou vas-tu ce matin ?", "Où va-tu ce matin ?"] },
 ];
 
 const ATELIER_ACCORDS = [
@@ -44,90 +44,87 @@ const ATELIER_ACCORDS = [
 ];
 
 const CONJ_MISSION_CE1 = [
-  { phrase: "Hier, nous ___ au parc.", bonne: "sommes allés", fausses: ["va au parc", "allons au parc", "irai au parc"] },
+  { phrase: "Hier, nous ___ au parc.", bonne: "sommes allés", fausses: ["irons", "allez", "vont"] },
   { phrase: "Demain, tu ___ ton poème.", bonne: "réciteras", fausses: ["récites", "récitais", "récite"] },
   { phrase: "Chaque matin, je ___ mes dents.", bonne: "brosse", fausses: ["brosses", "brossait", "brossera"] },
   { phrase: "Vous ___ très vite en récréation.", bonne: "courez", fausses: ["court", "courons", "couraient"] },
 ];
 
 const CONJ_MISSION_CE2 = [
-  { phrase: "Si nous avons du temps, nous ___ un jeu.", bonne: "ferons", fausses: ["faisons", "faisait", "fait"] },
+  { phrase: "Si nous avons du temps, nous ___ un jeu.", bonne: "ferons", fausses: ["ferions", "faisait", "ferez"] },
   { phrase: "La semaine dernière, elle ___ sa leçon.", bonne: "apprenait", fausses: ["apprendra", "apprend", "appris"] },
-  { phrase: "Tous les soirs, ils ___ leurs affaires.", bonne: "rangent", fausses: ["range", "rangeront", "rangeaient"] },
-  { phrase: "Tu ___ ton dessin avant le goûter.", bonne: "finiras", fausses: ["finis", "finissait", "finir"] },
+  { phrase: "Tous les soirs, ils ___ leurs affaires.", bonne: "rangent", fausses: ["range", "ranges", "rangez"] },
+  { phrase: "Demain, tu ___ ton dessin.", bonne: "finiras", fausses: ["finissais", "finira", "finir"] },
 ];
 
 const CONJ_MISSION_CM = [
-  { phrase: "Quand vous aurez fini, vous ___ vos résultats.", bonne: "noterez", fausses: ["notez", "notiez", "noter"] },
+  { phrase: "Quand vous aurez fini, vous ___ vos résultats.", bonne: "noterez", fausses: ["notiez", "noteriez", "noter"] },
   { phrase: "Pendant que je lisais, ils ___ en silence.", bonne: "écrivaient", fausses: ["écrivent", "écriront", "écrire"] },
-  { phrase: "Si tu veux progresser, tu ___ chaque jour.", bonne: "réviseras", fausses: ["révises", "révisais", "réviser"] },
+  { phrase: "Si tu veux progresser, tu ___ chaque jour.", bonne: "réviseras", fausses: ["réviserais", "révisais", "réviser"] },
   { phrase: "Nous ___ déjà la réponse quand tu es arrivé.", bonne: "savions", fausses: ["savons", "saurons", "savent"] },
 ];
 
 const MOTS_JUNGLE = [
   { indice: "🐘 Grand animal avec une trompe", bonne: "éléphant", fausses: ["girafe", "rhinocéros", "hippopotame"] },
   { indice: "🦜 Oiseau qui répète des mots", bonne: "perroquet", fausses: ["toucan", "hibou", "pigeon"] },
-  { indice: "🐒 Animal qui grimpe aux arbres", bonne: "singe", fausses: ["koala", "panda", "kangourou"] },
+  { indice: "🐒 Il se balance de branche en branche et aime les bananes", bonne: "singe", fausses: ["zèbre", "éléphant", "crocodile"] },
   { indice: "🐍 Reptile qui rampe", bonne: "serpent", fausses: ["lézard", "crocodile", "tortue"] },
   { indice: "🦁 Roi des animaux", bonne: "lion", fausses: ["tigre", "panthère", "guépard"] },
   { indice: "🦓 Animal rayé noir et blanc", bonne: "zèbre", fausses: ["cheval", "girafe", "âne"] },
-  { indice: "🐊 Reptile avec de grandes dents", bonne: "crocodile", fausses: ["alligator", "lézard", "iguane"] },
+  { indice: "🐊 Reptile avec de grandes dents, qui vit dans l'eau", bonne: "crocodile", fausses: ["lion", "serpent", "perroquet"] },
   { indice: "🦋 Insecte coloré qui vole", bonne: "papillon", fausses: ["abeille", "guêpe", "libellule"] },
 ];
 
 // ── Syllabes ──────────────────────────────────────────────────────────────────
 const MOTS_SYLLABES_CP = [
-  { mot: "maison",  parties: ["mai", "son"] },
-  { mot: "lapin",   parties: ["la", "pin"] },
-  { mot: "chapeau", parties: ["cha", "peau"] },
-  { mot: "robot",   parties: ["ro", "bot"] },
-  { mot: "vélo",    parties: ["vé", "lo"] },
-  { mot: "ballon",  parties: ["bal", "lon"] },
-  { mot: "sapin",   parties: ["sa", "pin"] },
-  { mot: "bateau",  parties: ["ba", "teau"] },
-  { mot: "soleil",  parties: ["so", "leil"] },
-  { mot: "chaton",  parties: ["cha", "ton"] },
-  { mot: "mouton",  parties: ["mou", "ton"] },
-  { mot: "matin",   parties: ["ma", "tin"] },
-  { mot: "pomme",   parties: ["pom", "me"] },
-  { mot: "nuage",   parties: ["nu", "age"] },
-  { mot: "tigre",   parties: ["ti", "gre"] },
+  { mot: "maison", emoji: "🏠", parties: ["mai", "son"] },
+  { mot: "lapin", emoji: "🐰", parties: ["la", "pin"] },
+  { mot: "chapeau", emoji: "🎩", parties: ["cha", "peau"] },
+  { mot: "robot", emoji: "🤖", parties: ["ro", "bot"] },
+  { mot: "vélo", emoji: "🚲", parties: ["vé", "lo"] },
+  { mot: "ballon", emoji: "⚽", parties: ["bal", "lon"] },
+  { mot: "sapin", emoji: "🎄", parties: ["sa", "pin"] },
+  { mot: "bateau", emoji: "⛵", parties: ["ba", "teau"] },
+  { mot: "soleil", emoji: "☀️", parties: ["so", "leil"] },
+  { mot: "mouton", emoji: "🐑", parties: ["mou", "ton"] },
+  { mot: "matin", emoji: "🌅", parties: ["ma", "tin"] },
+  { mot: "pomme", emoji: "🍎", parties: ["pom", "me"] },
+  { mot: "nuage", emoji: "☁️", parties: ["nu", "age"] },
+  { mot: "tigre", emoji: "🐯", parties: ["ti", "gre"] },
+  { mot: "gâteau", emoji: "🍰", parties: ["gâ", "teau"] },
 ];
 
 const MOTS_SYLLABES_CE1 = [
-  { mot: "papillon",   parties: ["pa", "pil", "lon"] },
-  { mot: "chocolat",   parties: ["cho", "co", "lat"] },
-  { mot: "tomate",     parties: ["to", "ma", "te"] },
-  { mot: "biberon",    parties: ["bi", "be", "ron"] },
-  { mot: "camion",     parties: ["ca", "mi", "on"] },
-  { mot: "princesse",  parties: ["prin", "ces", "se"] },
-  { mot: "dinosaure",  parties: ["di", "no", "saure"] },
-  { mot: "araignée",   parties: ["a", "rai", "gnée"] },
-  { mot: "éléphant",   parties: ["é", "lé", "phant"] },
-  { mot: "domino",     parties: ["do", "mi", "no"] },
-  { mot: "girafe",     parties: ["gi", "ra", "fe"] },
-  { mot: "tortue",     parties: ["tor", "tue"] },
-  { mot: "ananas",     parties: ["a", "na", "nas"] },
-  { mot: "carotte",    parties: ["ca", "rot", "te"] },
-  { mot: "licorne",    parties: ["li", "cor", "ne"] },
+  { mot: "papillon", emoji: "🦋", parties: ["pa", "pil", "lon"] },
+  { mot: "chocolat", emoji: "🍫", parties: ["cho", "co", "lat"] },
+  { mot: "tomate", emoji: "🍅", parties: ["to", "ma", "te"] },
+  { mot: "biberon", emoji: "🍼", parties: ["bi", "be", "ron"] },
+  { mot: "camion", emoji: "🚚", parties: ["ca", "mion"] },
+  { mot: "princesse", emoji: "👸", parties: ["prin", "ces", "se"] },
+  { mot: "dinosaure", emoji: "🦕", parties: ["di", "no", "sau", "re"] },
+  { mot: "araignée", emoji: "🕷️", parties: ["a", "rai", "gnée"] },
+  { mot: "éléphant", emoji: "🐘", parties: ["é", "lé", "phant"] },
+  { mot: "kimono", emoji: "👘", parties: ["ki", "mo", "no"] },
+  { mot: "girafe", emoji: "🦒", parties: ["gi", "ra", "fe"] },
+  { mot: "tortue", emoji: "🐢", parties: ["tor", "tue"] },
+  { mot: "ananas", emoji: "🍍", parties: ["a", "na", "nas"] },
+  { mot: "carotte", emoji: "🥕", parties: ["ca", "rot", "te"] },
+  { mot: "licorne", emoji: "🦄", parties: ["li", "cor", "ne"] },
 ];
 
 const MOTS_SYLLABES_CE2 = [
-  { mot: "bibliothèque",   parties: ["bi","blio","thèque"] },
-  { mot: "anniversaire",   parties: ["an","ni","ver","saire"] },
-  { mot: "médicament",     parties: ["mé","di","ca","ment"] },
-  { mot: "hippopotame",    parties: ["hip","po","po","tame"] },
-  { mot: "calculatrice",   parties: ["cal","cu","la","trice"] },
-  { mot: "extraordinaire", parties: ["ex","tra","or","di","naire"] },
-  { mot: "aquarium",       parties: ["a","qua","ri","um"] },
-  { mot: "photographie",   parties: ["pho","to","gra","phie"] },
-  { mot: "thermomètre",    parties: ["ther","mo","mètre"] },
-  { mot: "gymnaste",       parties: ["gym","naste"] },
-  { mot: "végétarien",     parties: ["vé","gé","ta","rien"] },
-  { mot: "dictionnaire",   parties: ["dic","tion","naire"] },
-  { mot: "élémentaire",    parties: ["é","lé","men","taire"] },
-  { mot: "capitalisme",    parties: ["ca","pi","ta","lis","me"] },
-  { mot: "archéologie",    parties: ["ar","ché","o","lo","gie"] },
+  { mot: "bibliothèque", emoji: "📚", parties: ["bi", "blio", "thè", "que"] },
+  { mot: "anniversaire", emoji: "🎂", parties: ["an", "ni", "ver", "sai", "re"] },
+  { mot: "médicament", emoji: "💊", parties: ["mé", "di", "ca", "ment"] },
+  { mot: "hippopotame", emoji: "🦛", parties: ["hip", "po", "po", "ta", "me"] },
+  { mot: "calculatrice", emoji: "🧮", parties: ["cal", "cu", "la", "tri", "ce"] },
+  { mot: "hélicoptère", emoji: "🚁", parties: ["hé", "li", "cop", "tè", "re"] },
+  { mot: "aquarium", emoji: "🐠", parties: ["a", "qua", "rium"] },
+  { mot: "photographie", emoji: "📷", parties: ["pho", "to", "gra", "phie"] },
+  { mot: "thermomètre", emoji: "🌡️", parties: ["ther", "mo", "mè", "tre"] },
+  { mot: "gymnaste", emoji: "🤸", parties: ["gym", "nas", "te"] },
+  { mot: "dictionnaire", emoji: "📖", parties: ["dic", "tion", "nai", "re"] },
+  { mot: "élémentaire", emoji: "🏫", parties: ["é", "lé", "men", "tai", "re"] },
 ];
 
 export function lancerSyllabes() {
@@ -145,11 +142,11 @@ export function lancerSyllabes() {
   ).join('<span style="opacity:0.4;margin:0 1px">·</span>');
 
   elQuestion.innerHTML =
-    "<p>Quelle syllabe manque ?</p>" +
+    `<p>Quelle syllabe manque ? <span style="font-size:2.2rem">${item.emoji}</span></p>` +
     `<p style="font-size:1.7rem;font-weight:700;color:var(--primaire);letter-spacing:0.04em;margin-top:0.5rem">${affiche}</p>`;
 
   const toutesListes = [...MOTS_SYLLABES_CP, ...MOTS_SYLLABES_CE1, ...MOTS_SYLLABES_CE2];
-  const piscine = toutesListes.flatMap((m) => m.parties).filter((s) => s !== syllabeCachee);
+  const piscine = [...new Set(toutesListes.flatMap((m) => m.parties))].filter((s) => s !== syllabeCachee);
   const distracteurs = melanger(piscine).slice(0, 3);
   const options = melanger([syllabeCachee, ...distracteurs]);
   setBonneReponse(options.indexOf(syllabeCachee));
@@ -168,17 +165,12 @@ export function lancerSyllabes() {
 
 export function lancerDetectiveErreurs() {
   elTitre.textContent = "🕵️ Détective des erreurs";
-  const diff = getDifficulte();
   const item = PHRASES_DETECTIVE[Math.floor(Math.random() * PHRASES_DETECTIVE.length)];
-  const banque = melanger(PHRASES_DETECTIVE.map((x) => x.bonne).filter((x) => x !== item.bonne));
-  const fausses = banque.slice(0, diff >= 2 ? 3 : 2);
-  while (fausses.length < 3) fausses.push(banque[Math.floor(Math.random() * banque.length)] || item.bonne);
-  const options = melanger([item.bonne, ...fausses.slice(0, 3)]);
+  const options = melanger([item.bonne, ...item.fausses]);
   setBonneReponse(item.bonne);
 
   elQuestion.innerHTML =
-    "<p style='font-size:0.92rem;margin-bottom:0.35rem'>Trouve la phrase bien écrite :</p>" +
-    `<p style="font-size:1.1rem;font-weight:700;color:var(--primaire);margin:0">${item.phrase}</p>`;
+    "<p>Une seule phrase est bien écrite. Laquelle ?</p>";
 
   elChoix.innerHTML = "";
   options.forEach((texte) => {
@@ -270,7 +262,7 @@ export function lancerMotsJungle() {
 const MOTS_IMAGES_CP = [
   { emoji: "🐱", mot: "chat",       fausses: ["chien", "lapin", "ours"] },
   { emoji: "🐶", mot: "chien",      fausses: ["chat", "loup", "renard"] },
-  { emoji: "🐰", mot: "lapin",      fausses: ["souris", "chat", "lièvre"] },
+  { emoji: "🐰", mot: "lapin",      fausses: ["souris", "chat", "loup"] },
   { emoji: "🍎", mot: "pomme",      fausses: ["poire", "cerise", "orange"] },
   { emoji: "🌸", mot: "fleur",      fausses: ["arbre", "feuille", "fruit"] },
   { emoji: "🏠", mot: "maison",     fausses: ["château", "école", "garage"] },
@@ -279,9 +271,9 @@ const MOTS_IMAGES_CP = [
   { emoji: "🐟", mot: "poisson",    fausses: ["requin", "crabe", "baleine"] },
   { emoji: "🚂", mot: "train",      fausses: ["bus", "avion", "bateau"] },
   { emoji: "🦁", mot: "lion",       fausses: ["tigre", "ours", "loup"] },
-  { emoji: "🐸", mot: "grenouille", fausses: ["crapaud", "lézard", "serpent"] },
+  { emoji: "🐸", mot: "grenouille", fausses: ["canard", "lézard", "serpent"] },
   { emoji: "🌈", mot: "arc-en-ciel",fausses: ["nuage", "soleil", "pluie"] },
-  { emoji: "🎈", mot: "ballon",     fausses: ["bulle", "boule", "balle"] },
+  { emoji: "🎈", mot: "ballon",     fausses: ["bulle", "bateau", "bouton"] },
   { emoji: "🍓", mot: "fraise",     fausses: ["cerise", "tomate", "pomme"] },
 ];
 
@@ -290,13 +282,13 @@ const MOTS_IMAGES_CE1 = [
   { emoji: "🐘", mot: "éléphant",  fausses: ["hippopotame", "rhinocéros", "girafe"] },
   { emoji: "🚀", mot: "fusée",     fausses: ["avion", "hélicoptère", "satellite"] },
   { emoji: "🦊", mot: "renard",    fausses: ["loup", "chacal", "coyote"] },
-  { emoji: "🐊", mot: "crocodile", fausses: ["alligator", "lézard", "iguane"] },
+  { emoji: "🐊", mot: "crocodile", fausses: ["tortue", "lézard", "requin"] },
   { emoji: "🌋", mot: "volcan",    fausses: ["montagne", "colline", "falaise"] },
   { emoji: "🐙", mot: "pieuvre",   fausses: ["méduse", "calmar", "crabe"] },
   { emoji: "🦒", mot: "girafe",    fausses: ["zèbre", "éléphant", "chameau"] },
   { emoji: "🌵", mot: "cactus",    fausses: ["palmier", "bambou", "arbuste"] },
   { emoji: "🦜", mot: "perroquet", fausses: ["toucan", "flamant", "pélican"] },
-  { emoji: "🐉", mot: "dragon",    fausses: ["dinosaure", "monstre", "serpent"] },
+  { emoji: "🐉", mot: "dragon",    fausses: ["dauphin", "lion", "serpent"] },
   { emoji: "🏔️", mot: "montagne",  fausses: ["colline", "falaise", "volcan"] },
 ];
 
@@ -341,381 +333,73 @@ export function lancerLecture() {
   });
 }
 
-// ── Anglais mots ──────────────────────────────────────────────────────────────
-const ANGLAIS_IMAGES_CP = [
-  { emoji: "🐱", mot: "cat",     fausses: ["dog", "bird", "fish"] },
-  { emoji: "🐶", mot: "dog",     fausses: ["cat", "cow", "pig"] },
-  { emoji: "🏠", mot: "house",   fausses: ["school", "car", "tree"] },
-  { emoji: "🌳", mot: "tree",    fausses: ["flower", "grass", "leaf"] },
-  { emoji: "⭐", mot: "star",    fausses: ["moon", "sun", "cloud"] },
-  { emoji: "🌙", mot: "moon",    fausses: ["star", "sun", "sky"] },
-  { emoji: "🍎", mot: "apple",   fausses: ["orange", "banana", "pear"] },
-  { emoji: "🎈", mot: "balloon", fausses: ["ball", "bubble", "kite"] },
-  { emoji: "📚", mot: "book",    fausses: ["pen", "bag", "desk"] },
-  { emoji: "🚗", mot: "car",     fausses: ["bus", "bike", "boat"] },
-  { emoji: "🌸", mot: "flower",  fausses: ["tree", "leaf", "plant"] },
-  { emoji: "🐟", mot: "fish",    fausses: ["bird", "frog", "crab"] },
-  { emoji: "☀️", mot: "sun",     fausses: ["moon", "star", "cloud"] },
-  { emoji: "🍰", mot: "cake",    fausses: ["pie", "bread", "sweet"] },
-  { emoji: "🐸", mot: "frog",    fausses: ["fish", "snake", "duck"] },
-];
-
-const ANGLAIS_IMAGES_CE1 = [
-  { emoji: "🦋", mot: "butterfly", fausses: ["dragonfly", "ladybug", "bee"] },
-  { emoji: "🐘", mot: "elephant",  fausses: ["hippo", "rhino", "giraffe"] },
-  { emoji: "🚀", mot: "rocket",    fausses: ["plane", "ship", "balloon"] },
-  { emoji: "🌋", mot: "volcano",   fausses: ["mountain", "hill", "island"] },
-  { emoji: "🦊", mot: "fox",       fausses: ["wolf", "bear", "deer"] },
-  { emoji: "🌵", mot: "cactus",    fausses: ["palm", "bamboo", "bush"] },
-  { emoji: "🦜", mot: "parrot",    fausses: ["eagle", "owl", "swan"] },
-  { emoji: "🍕", mot: "pizza",     fausses: ["pasta", "burger", "salad"] },
-  { emoji: "🌈", mot: "rainbow",   fausses: ["thunder", "storm", "cloud"] },
-  { emoji: "🎸", mot: "guitar",    fausses: ["piano", "violin", "drum"] },
-  { emoji: "🐙", mot: "octopus",   fausses: ["jellyfish", "squid", "crab"] },
-  { emoji: "🦒", mot: "giraffe",   fausses: ["zebra", "elephant", "camel"] },
-  { emoji: "👁️", mot: "eye",       fausses: ["ear", "nose", "mouth"] },
-  { emoji: "👂", mot: "ear",       fausses: ["eye", "nose", "hand"] },
-  { emoji: "✏️", mot: "pencil",    fausses: ["pen", "ruler", "eraser"] },
-  { emoji: "📐", mot: "ruler",     fausses: ["pencil", "scissors", "book"] },
-  { emoji: "🎒", mot: "backpack",  fausses: ["bag", "suitcase", "purse"] },
-  { emoji: "🖍️", mot: "crayon",    fausses: ["pen", "pencil", "marker"] },
-];
-
-const ANGLAIS_IMAGES_CE2 = [
-  { emoji: "🌍", mot: "world",       fausses: ["country","earth","globe"] },
-  { emoji: "🏔️", mot: "mountain",    fausses: ["hill","volcano","cliff"] },
-  { emoji: "🌊", mot: "ocean",       fausses: ["sea","lake","river"] },
-  { emoji: "🏙️", mot: "city",        fausses: ["town","village","capital"] },
-  { emoji: "✈️", mot: "airplane",    fausses: ["helicopter","rocket","balloon"] },
-  { emoji: "🌿", mot: "plant",       fausses: ["tree","flower","grass"] },
-  { emoji: "🔬", mot: "microscope",  fausses: ["telescope","binoculars","camera"] },
-  { emoji: "📱", mot: "phone",       fausses: ["computer","tablet","screen"] },
-  { emoji: "💡", mot: "light",       fausses: ["lamp","candle","fire"] },
-  { emoji: "🌡️", mot: "temperature", fausses: ["weather","heat","cold"] },
-  { emoji: "🚂", mot: "train",       fausses: ["metro","tram","cable car"] },
-  { emoji: "🎭", mot: "theatre",     fausses: ["cinema","concert","show"] },
-];
-
-const ANGLAIS_IMAGES_CM1 = [
-  { emoji: "🔭", mot: "telescope",    fausses: ["microscope","binoculars","camera"] },
-  { emoji: "🗺️", mot: "map",          fausses: ["plan","atlas","chart"] },
-  { emoji: "⚡", mot: "lightning",    fausses: ["thunder","storm","electricity"] },
-  { emoji: "🏛️", mot: "museum",       fausses: ["library","gallery","monument"] },
-  { emoji: "🧲", mot: "magnet",       fausses: ["battery","wire","metal"] },
-  { emoji: "📖", mot: "dictionary",   fausses: ["encyclopedia","grammar","textbook"] },
-  { emoji: "🧪", mot: "experiment",   fausses: ["research","test","study"] },
-  { emoji: "🌐", mot: "internet",     fausses: ["computer","network","website"] },
-  { emoji: "🌋", mot: "volcano",      fausses: ["mountain","crater","lava"] },
-  { emoji: "🧭", mot: "compass",      fausses: ["direction","north","map"] },
-  { emoji: "🏗️", mot: "construction", fausses: ["building","factory","bridge"] },
-  { emoji: "🦠", mot: "virus",        fausses: ["bacteria","germ","disease"] },
-];
-
-const ANGLAIS_IMAGES_CM2 = [
-  { emoji: "⚖️", mot: "justice",      fausses: ["freedom","law","equality"] },
-  { emoji: "🌍", mot: "environment",  fausses: ["nature","climate","planet"] },
-  { emoji: "🧬", mot: "biology",      fausses: ["chemistry","physics","science"] },
-  { emoji: "🏛️", mot: "civilization", fausses: ["culture","empire","society"] },
-  { emoji: "📊", mot: "graph",        fausses: ["chart","table","diagram"] },
-  { emoji: "🔋", mot: "energy",       fausses: ["power","force","fuel"] },
-  { emoji: "🤝", mot: "cooperation",  fausses: ["agreement","alliance","friendship"] },
-  { emoji: "📜", mot: "constitution", fausses: ["law","charter","treaty"] },
-  { emoji: "🔬", mot: "laboratory",   fausses: ["research","science","study"] },
-  { emoji: "💊", mot: "medicine",     fausses: ["drug","treatment","health"] },
-  { emoji: "🌾", mot: "agriculture",  fausses: ["farming","harvest","crop"] },
-  { emoji: "🌡️", mot: "climate",      fausses: ["weather","temperature","atmosphere"] },
-];
-
-export function lancerAnglaisMots() {
-  elTitre.textContent = "🇬🇧 English";
-  const liste = estCM2() ? ANGLAIS_IMAGES_CM2 : estCM1() ? ANGLAIS_IMAGES_CM1 : estCE2() ? ANGLAIS_IMAGES_CE2 : estCE1() ? ANGLAIS_IMAGES_CE1 : ANGLAIS_IMAGES_CP;
-  const item = liste[Math.floor(Math.random() * liste.length)];
-
-  elQuestion.innerHTML =
-    "<p style='font-size:0.95rem;margin-bottom:0.25rem'>What is this in English?</p>" +
-    `<span style="font-size:4.5rem;line-height:1.2;display:block">${item.emoji}</span>`;
-
-  const fausses = melanger(item.fausses).slice(0, 3);
-  const options = melanger([item.mot, ...fausses]);
-  setBonneReponse(options.indexOf(item.mot));
-
-  elChoix.innerHTML = "";
-  options.forEach((mot, idx) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "btn-choix";
-    b.style.fontSize = "1rem";
-    b.textContent = mot;
-    b.dataset.valeur = String(idx);
-    b.addEventListener("click", () => apresReponse(idx, b, getBonneReponse()));
-    elChoix.appendChild(b);
-  });
-}
-
-// ── Traduction ────────────────────────────────────────────────────────────────
-const TRAD_CP = [
-  { fr: "chat",    en: "cat",    fausses: ["dog", "bird", "fish"] },
-  { fr: "chien",   en: "dog",    fausses: ["cat", "cow", "pig"] },
-  { fr: "rouge",   en: "red",    fausses: ["blue", "green", "yellow"] },
-  { fr: "bleu",    en: "blue",   fausses: ["red", "green", "pink"] },
-  { fr: "un",      en: "one",    fausses: ["two", "three", "four"] },
-  { fr: "deux",    en: "two",    fausses: ["one", "three", "five"] },
-  { fr: "grand",   en: "big",    fausses: ["small", "tall", "old"] },
-  { fr: "petit",   en: "small",  fausses: ["big", "tall", "young"] },
-  { fr: "maison",  en: "house",  fausses: ["school", "park", "shop"] },
-  { fr: "livre",   en: "book",   fausses: ["pen", "bag", "desk"] },
-  { fr: "ami",     en: "friend", fausses: ["family", "teacher", "baby"] },
-  { fr: "eau",     en: "water",  fausses: ["milk", "juice", "tea"] },
-  { fr: "soleil",  en: "sun",    fausses: ["moon", "star", "cloud"] },
-  { fr: "pomme",   en: "apple",  fausses: ["pear", "orange", "grape"] },
-  { fr: "trois",   en: "three",  fausses: ["one", "two", "four"] },
-  { fr: "quatre",  en: "four",   fausses: ["two", "three", "five"] },
-  { fr: "cinq",    en: "five",   fausses: ["four", "six", "seven"] },
-  { fr: "jaune",   en: "yellow", fausses: ["red", "blue", "green"] },
-  { fr: "vert",    en: "green",  fausses: ["yellow", "blue", "red"] },
-  { fr: "table",   en: "table",  fausses: ["chair", "bed", "desk"] },
-  { fr: "voiture", en: "car",    fausses: ["bus", "bike", "boat"] },
-];
-
-const TRAD_CE1 = [
-  { fr: "école",    en: "school",    fausses: ["house", "park", "church"] },
-  { fr: "famille",  en: "family",    fausses: ["friend", "teacher", "team"] },
-  { fr: "heureux",  en: "happy",     fausses: ["sad", "angry", "tired"] },
-  { fr: "rapide",   en: "fast",      fausses: ["slow", "big", "loud"] },
-  { fr: "beau",     en: "beautiful", fausses: ["ugly", "strange", "plain"] },
-  { fr: "manger",   en: "to eat",    fausses: ["to drink", "to sleep", "to run"] },
-  { fr: "jouer",    en: "to play",   fausses: ["to eat", "to sleep", "to read"] },
-  { fr: "courir",   en: "to run",    fausses: ["to jump", "to walk", "to swim"] },
-  { fr: "dormir",   en: "to sleep",  fausses: ["to eat", "to run", "to dream"] },
-  { fr: "pays",     en: "country",   fausses: ["city", "town", "village"] },
-  { fr: "mer",      en: "sea",       fausses: ["lake", "river", "pond"] },
-  { fr: "fleur",    en: "flower",    fausses: ["tree", "leaf", "grass"] },
-  { fr: "tête",     en: "head",      fausses: ["hand", "foot", "arm"] },
-  { fr: "main",     en: "hand",      fausses: ["foot", "arm", "finger"] },
-  { fr: "pied",     en: "foot",      fausses: ["leg", "hand", "knee"] },
-  { fr: "nez",      en: "nose",      fausses: ["mouth", "ear", "eye"] },
-  { fr: "règle",    en: "ruler",     fausses: ["pencil", "eraser", "book"] },
-  { fr: "crayon",   en: "pencil",    fausses: ["pen", "ruler", "crayon"] },
-  { fr: "gomme",    en: "eraser",    fausses: ["pencil", "ruler", "pen"] },
-  { fr: "orange",   en: "orange",    fausses: ["red", "purple", "pink"] },
-  { fr: "violet",   en: "purple",    fausses: ["pink", "blue", "grey"] },
-  { fr: "long",     en: "long",      fausses: ["short", "wide", "tall"] },
-  { fr: "chaud",    en: "hot",       fausses: ["cold", "warm", "cool"] },
-];
-
-const TRAD_CE2 = [
-  { fr: "courir",        en: "to run",      fausses: ["to jump","to walk","to swim"] },
-  { fr: "nager",         en: "to swim",     fausses: ["to run","to fly","to dive"] },
-  { fr: "chanter",       en: "to sing",     fausses: ["to dance","to play","to listen"] },
-  { fr: "écrire",        en: "to write",    fausses: ["to read","to draw","to copy"] },
-  { fr: "lire",          en: "to read",     fausses: ["to write","to study","to learn"] },
-  { fr: "difficile",     en: "difficult",   fausses: ["easy","simple","hard"] },
-  { fr: "facile",        en: "easy",        fausses: ["difficult","hard","simple"] },
-  { fr: "important",     en: "important",   fausses: ["useful","necessary","serious"] },
-  { fr: "différent",     en: "different",   fausses: ["similar","same","equal"] },
-  { fr: "mathématiques", en: "maths",       fausses: ["science","history","art"] },
-  { fr: "histoire",      en: "history",     fausses: ["geography","science","language"] },
-  { fr: "géographie",    en: "geography",   fausses: ["history","science","maths"] },
-  { fr: "musique",       en: "music",       fausses: ["art","dance","drama"] },
-  { fr: "dessin",        en: "art",         fausses: ["music","drama","craft"] },
-  { fr: "sciences",      en: "science",     fausses: ["maths","history","geography"] },
-  { fr: "pays",          en: "country",     fausses: ["city","town","region"] },
-  { fr: "montagne",      en: "mountain",    fausses: ["hill","volcano","cliff"] },
-  { fr: "forêt",         en: "forest",      fausses: ["jungle","park","garden"] },
-  { fr: "rivière",       en: "river",       fausses: ["lake","sea","stream"] },
-  { fr: "magnifique",    en: "magnificent", fausses: ["beautiful","wonderful","great"] },
-];
-
-const TRAD_CM1 = [
-  { fr: "gouvernement",  en: "government",  fausses: ["country","republic","state"] },
-  { fr: "environnement", en: "environment", fausses: ["nature","climate","planet"] },
-  { fr: "expérience",    en: "experiment",  fausses: ["research","test","study"] },
-  { fr: "découverte",    en: "discovery",   fausses: ["invention","finding","research"] },
-  { fr: "électricité",   en: "electricity", fausses: ["energy","power","current"] },
-  { fr: "température",   en: "temperature", fausses: ["weather","heat","degree"] },
-  { fr: "volcan",        en: "volcano",     fausses: ["mountain","crater","eruption"] },
-  { fr: "boussole",      en: "compass",     fausses: ["direction","north","map"] },
-  { fr: "construction",  en: "construction",fausses: ["building","work","project"] },
-  { fr: "expédition",    en: "expedition",  fausses: ["journey","trip","voyage"] },
-  { fr: "laboratoire",   en: "laboratory",  fausses: ["research","science","study"] },
-  { fr: "territoire",    en: "territory",   fausses: ["land","region","area"] },
-  { fr: "population",    en: "population",  fausses: ["people","society","community"] },
-  { fr: "ressource",     en: "resource",    fausses: ["material","supply","asset"] },
-  { fr: "catastrophe",   en: "disaster",    fausses: ["accident","crisis","emergency"] },
-];
-
-const TRAD_CM2 = [
-  { fr: "civilisation",  en: "civilization",  fausses: ["culture","empire","society"] },
-  { fr: "proportionnel", en: "proportional",  fausses: ["equal","similar","related"] },
-  { fr: "constitution",  en: "constitution",  fausses: ["law","charter","treaty"] },
-  { fr: "agriculture",   en: "agriculture",   fausses: ["farming","harvest","crop"] },
-  { fr: "coopération",   en: "cooperation",   fausses: ["agreement","alliance","friendship"] },
-  { fr: "biologie",      en: "biology",       fausses: ["chemistry","physics","science"] },
-  { fr: "révolution",    en: "revolution",    fausses: ["rebellion","change","movement"] },
-  { fr: "démocratie",    en: "democracy",     fausses: ["republic","freedom","politics"] },
-  { fr: "atmosphère",    en: "atmosphere",    fausses: ["air","sky","climate"] },
-  { fr: "continent",     en: "continent",     fausses: ["country","island","peninsula"] },
-  { fr: "patrimoine",    en: "heritage",      fausses: ["culture","history","tradition"] },
-  { fr: "électeur",      en: "voter",         fausses: ["citizen","candidate","deputy"] },
-  { fr: "superficie",    en: "area",          fausses: ["surface","space","size"] },
-  { fr: "reproduction",  en: "reproduction",  fausses: ["growth","evolution","biology"] },
-  { fr: "photosynthèse", en: "photosynthesis",fausses: ["biology","growth","oxygen"] },
-];
-
-export function lancerTraduction() {
-  elTitre.textContent = "🇬🇧 Traduction";
-  const diff = getDifficulte();
-  let liste;
-  if (estCM2()) {
-    liste = diff === 0 ? TRAD_CM2.slice(0, 10) : diff === 1 ? TRAD_CM2 : [...TRAD_CM1, ...TRAD_CM2];
-  } else if (estCM1()) {
-    liste = diff === 0 ? TRAD_CM1.slice(0, 10) : diff === 1 ? TRAD_CM1 : [...TRAD_CM1, ...TRAD_CM2.slice(0, 8)];
-  } else if (estCE2()) {
-    liste = diff === 0 ? TRAD_CE2.slice(0, 10) : diff === 1 ? TRAD_CE2 : [...TRAD_CE1, ...TRAD_CE2];
-  } else if (estCE1()) {
-    liste = diff === 0 ? TRAD_CE1.slice(0, 10) : diff === 1 ? TRAD_CE1 : [...TRAD_CE1, ...TRAD_CE2.slice(0, 8)];
-  } else {
-    liste = diff === 0 ? TRAD_CP.slice(0, 10) : diff === 1 ? TRAD_CP : [...TRAD_CP, ...TRAD_CE1.slice(0, 8)];
-  }
-  const item = liste[Math.floor(Math.random() * liste.length)];
-
-  elQuestion.innerHTML =
-    "<p style='font-size:0.9rem;margin-bottom:0.4rem'>Comment dit-on en anglais ?</p>" +
-    `<p style="font-size:2.2rem;font-weight:700;color:var(--primaire);margin:0">${item.fr}</p>`;
-
-  const fausses = melanger(item.fausses).slice(0, 3);
-  const options = melanger([item.en, ...fausses]);
-  setBonneReponse(options.indexOf(item.en));
-
-  elChoix.innerHTML = "";
-  options.forEach((mot, idx) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "btn-choix";
-    b.style.fontSize = "1rem";
-    b.textContent = mot;
-    b.dataset.valeur = String(idx);
-    b.addEventListener("click", () => apresReponse(idx, b, getBonneReponse()));
-    elChoix.appendChild(b);
-  });
-}
-
 // ── Sons (phonétique Montessori) ──────────────────────────────────────────────
 const MOTS_SONS_CP = [
-  { mot: "POMME",  emoji: "🍎",  initial: "P",  final: "M" },
-  { mot: "BATEAU", emoji: "⛵",  initial: "B",  final: "O" },
-  { mot: "CHAT",   emoji: "🐱",  initial: "CH", final: "A" },
-  { mot: "DENT",   emoji: "🦷",  initial: "D",  final: "AN" },
-  { mot: "FLEUR",  emoji: "🌸",  initial: "F",  final: "EU" },
-  { mot: "GIRAFE", emoji: "🦒",  initial: "G",  final: "F" },
-  { mot: "HIBOU",  emoji: "🦉",  initial: "H",  final: "OU" },
-  { mot: "LIVRE",  emoji: "📚",  initial: "L",  final: "R" },
-  { mot: "MAISON", emoji: "🏠",  initial: "M",  final: "ON" },
-  { mot: "NUAGE",  emoji: "☁️",  initial: "N",  final: "J" },
-  { mot: "OISEAU", emoji: "🐦",  initial: "OI", final: "O" },
-  { mot: "PLUIE",  emoji: "🌧️", initial: "P",  final: "I" },
-  { mot: "RENARD", emoji: "🦊",  initial: "R",  final: "D" },
-  { mot: "SOLEIL", emoji: "☀️",  initial: "S",  final: "L" },
-  { mot: "TABLE",  emoji: "🪑",  initial: "T",  final: "L" },
-  { mot: "VACHE",  emoji: "🐄",  initial: "V",  final: "SH" },
+  { mot: "POMME", emoji: "🍎", initial: "P", final: "M" },
+  { mot: "BATEAU", emoji: "⛵", initial: "B", final: "O" },
+  { mot: "CHAT", emoji: "🐱", initial: "CH", final: "A" },
+  { mot: "DENT", emoji: "🦷", initial: "D", final: "AN" },
+  { mot: "FLEUR", emoji: "🌸", initial: "F", final: "R" },
+  { mot: "LAPIN", emoji: "🐰", initial: "L", final: "IN" },
+  { mot: "LIVRE", emoji: "📖", initial: "L", final: "R" },
+  { mot: "MAISON", emoji: "🏠", initial: "M", final: "ON" },
+  { mot: "OISEAU", emoji: "🐦", initial: "OI", final: "O" },
+  { mot: "PLUIE", emoji: "🌧️", initial: "P", final: "I" },
+  { mot: "RENARD", emoji: "🦊", initial: "R", final: "R" },
+  { mot: "SAPIN", emoji: "🎄", initial: "S", final: "IN" },
+  { mot: "TOMATE", emoji: "🍅", initial: "T", final: "T" },
+  { mot: "VACHE", emoji: "🐄", initial: "V", final: "CH" },
+  { mot: "MOUTON", emoji: "🐑", initial: "M", final: "ON" },
+  { mot: "VÉLO", emoji: "🚲", initial: "V", final: "O" },
 ];
 
 const SONS_CE1 = [
-  { mot: "BOUCHE",  emoji: "👄", son: "OU", position: "milieu" },
-  { mot: "LAPIN",   emoji: "🐰", son: "IN", position: "fin" },
-  { mot: "BANANE",  emoji: "🍌", son: "AN", position: "milieu" },
-  { mot: "CITRON",  emoji: "🍋", son: "ON", position: "fin" },
-  { mot: "BLEU",    emoji: "🔵", son: "EU", position: "fin" },
-  { mot: "CANARD",  emoji: "🦆", son: "AN", position: "milieu" },
-  { mot: "FENÊTRE", emoji: "🪟", son: "EU", position: "milieu" },
-  { mot: "JARDIN",  emoji: "🌱", son: "IN", position: "fin" },
-  { mot: "MOUTON",  emoji: "🐑", son: "OU", position: "milieu" },
-  { mot: "PINGOUIN",emoji: "🐧", son: "IN", position: "milieu" },
+  { mot: "BOUCHE", emoji: "👄", son: "OU", fausses: ["ON", "AN", "OI"] },
+  { mot: "LAPIN", emoji: "🐰", son: "IN", fausses: ["OU", "ON", "OI"] },
+  { mot: "MOUTON", emoji: "🐑", son: "ON", fausses: ["IN", "AN", "OI"] },
+  { mot: "ORANGE", emoji: "🍊", son: "AN", fausses: ["ON", "IN", "OU"] },
+  { mot: "CITRON", emoji: "🍋", son: "ON", fausses: ["OU", "AN", "OI"] },
+  { mot: "BLEU", emoji: "🔵", son: "EU", fausses: ["OU", "ON", "OI"] },
+  { mot: "MAISON", emoji: "🏠", son: "ON", fausses: ["IN", "OU", "AN"] },
+  { mot: "POISSON", emoji: "🐟", son: "OI", fausses: ["OU", "IN", "AN"] },
+  { mot: "JARDIN", emoji: "🌱", son: "IN", fausses: ["ON", "OU", "OI"] },
+  { mot: "ÉLÉPHANT", emoji: "🐘", son: "AN", fausses: ["ON", "IN", "OU"] },
+  { mot: "HIBOU", emoji: "🦉", son: "OU", fausses: ["ON", "OI", "AN"] },
+  { mot: "ÉTOILE", emoji: "⭐", son: "OI", fausses: ["OU", "ON", "IN"] },
 ];
 
 const SONS_CE2 = [
-  { mot: "CAILLOU",   emoji: "🪨", son: "AIL",   position: "milieu" },
-  { mot: "GENOU",     emoji: "🦵", son: "OU",    position: "fin" },
-  { mot: "TABLEAU",   emoji: "🖼️", son: "EAU",   position: "fin" },
-  { mot: "GRENOUILLE",emoji: "🐸", son: "OUIL",  position: "milieu" },
-  { mot: "PAILLE",    emoji: "🌾", son: "AILLE", position: "milieu" },
-  { mot: "BOUTEILLE", emoji: "🍼", son: "EILLE", position: "fin" },
-  { mot: "FEUILLE",   emoji: "🍃", son: "EUIL",  position: "fin" },
-  { mot: "SOLEIL",    emoji: "☀️", son: "EIL",   position: "fin" },
-  { mot: "OISEAU",    emoji: "🐦", son: "EAU",   position: "fin" },
-  { mot: "CHAPEAU",   emoji: "🎩", son: "EAU",   position: "fin" },
+  { mot: "MÉDAILLE", emoji: "🏅", son: "AILLE", fausses: ["EILLE", "EUILLE", "OUILLE"] },
+  { mot: "GRENOUILLE", emoji: "🐸", son: "OUILLE", fausses: ["AILLE", "EILLE", "EUILLE"] },
+  { mot: "ABEILLE", emoji: "🐝", son: "EILLE", fausses: ["AILLE", "EUILLE", "OUILLE"] },
+  { mot: "FEUILLE", emoji: "🍃", son: "EUILLE", fausses: ["EILLE", "AILLE", "OUILLE"] },
+  { mot: "BOUTEILLE", emoji: "🍾", son: "EILLE", fausses: ["AILLE", "EUILLE", "OUILLE"] },
+  { mot: "CITROUILLE", emoji: "🎃", son: "OUILLE", fausses: ["AILLE", "EUILLE", "EILLE"] },
 ];
 
-const POOL_SONS_CP = ["A","B","CH","D","E","F","G","H","I","J","L","M","N","O","OI","OU","P","R","S","T","V","AN","EU","SH"];
-const POOL_SONS_CE1 = ["OU","IN","AN","ON","EU","AI","OI","UN","EN"];
-const POOL_SONS_CE2 = ["EAU","AIL","OUIL","AILLE","EILLE","EUIL","EIL","OU","AN","IN"];
+const POOL_SONS_CP = ["A", "B", "CH", "D", "F", "I", "L", "M", "O", "OU", "P", "R", "S", "T", "V", "AN", "ON", "IN"];
+
+function poserSon(consigne, item, bonne, fausses) {
+  elQuestion.innerHTML =
+    `<p style="font-size:0.9rem;margin-bottom:0.3rem">${consigne}</p>` +
+    `<span style="font-size:4rem;line-height:1.2;display:block">${item.emoji}</span>` +
+    `<p style="font-size:1.8rem;font-weight:700;color:var(--primaire);letter-spacing:0.05em">${item.mot}</p>`;
+  proposerMots(bonne, fausses);
+}
 
 export function lancerSons() {
   elTitre.textContent = "🔤 Les sons";
-  const diff = getDifficulte();
-
-  if (estCE2()) {
-    const item = SONS_CE2[Math.floor(Math.random() * SONS_CE2.length)];
-    const bonne = item.son;
-    setBonneReponse(bonne);
-    elQuestion.innerHTML =
-      `<p style="font-size:0.9rem;margin-bottom:0.3rem">Quel son entends-tu dans ce mot ?</p>` +
-      `<span style="font-size:4rem;line-height:1.2;display:block">${item.emoji}</span>` +
-      `<p style="font-size:1.8rem;font-weight:700;color:var(--primaire);letter-spacing:0.05em">${item.mot}</p>`;
-    const distracteurs = melanger(POOL_SONS_CE2.filter(s => s !== bonne)).slice(0, 3);
-    const options = melanger([bonne, ...distracteurs]);
-    elChoix.innerHTML = "";
-    options.forEach(son => {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "btn-choix"; b.style.fontSize = "1.1rem";
-      b.textContent = son; b.dataset.valeur = son;
-      b.addEventListener("click", () => apresReponseTexte(son, b, getBonneReponse()));
-      elChoix.appendChild(b);
-    });
+  if (estCE2() || estCE1()) {
+    const item = tirer(estCE2() ? SONS_CE2 : SONS_CE1);
+    poserSon("Quel son entends-tu dans ce mot ?", item, item.son, item.fausses);
     return;
   }
-
-  if (estCE1()) {
-    const item = SONS_CE1[Math.floor(Math.random() * SONS_CE1.length)];
-    const bonne = item.son;
-    setBonneReponse(bonne);
-    elQuestion.innerHTML =
-      `<p style="font-size:0.9rem;margin-bottom:0.3rem">Quel son entends-tu dans ce mot ?</p>` +
-      `<span style="font-size:4rem;line-height:1.2;display:block">${item.emoji}</span>` +
-      `<p style="font-size:1.8rem;font-weight:700;color:var(--primaire);letter-spacing:0.05em">${item.mot}</p>`;
-    const distracteurs = melanger(POOL_SONS_CE1.filter(s => s !== bonne)).slice(0, 3);
-    const options = melanger([bonne, ...distracteurs]);
-    elChoix.innerHTML = "";
-    options.forEach(son => {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "btn-choix"; b.style.fontSize = "1.1rem";
-      b.textContent = son; b.dataset.valeur = son;
-      b.addEventListener("click", () => apresReponseTexte(son, b, getBonneReponse()));
-      elChoix.appendChild(b);
-    });
-    return;
-  }
-
-  // CP
-  const item = MOTS_SONS_CP[Math.floor(Math.random() * MOTS_SONS_CP.length)];
-  const demanderFinal = diff >= 1 && Math.random() < 0.5;
+  const item = tirer(MOTS_SONS_CP);
+  const demanderFinal = getDifficulte() >= 1 && Math.random() < 0.5;
   const bonne = demanderFinal ? item.final : item.initial;
-  const posLabel = demanderFinal ? "à la <strong>fin</strong>" : "au <strong>début</strong>";
-  setBonneReponse(bonne);
-  elQuestion.innerHTML =
-    `<p style="font-size:0.9rem;margin-bottom:0.3rem">Quel son entends-tu ${posLabel} de ce mot ?</p>` +
-    `<span style="font-size:4rem;line-height:1.2;display:block">${item.emoji}</span>` +
-    `<p style="font-size:1.8rem;font-weight:700;color:var(--primaire);letter-spacing:0.05em">${item.mot}</p>`;
-  const distracteurs = melanger(POOL_SONS_CP.filter(s => s !== bonne)).slice(0, 3);
-  const options = melanger([bonne, ...distracteurs]);
-  elChoix.innerHTML = "";
-  options.forEach(son => {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "btn-choix"; b.style.fontSize = "1.1rem";
-    b.textContent = son; b.dataset.valeur = son;
-    b.addEventListener("click", () => apresReponseTexte(son, b, getBonneReponse()));
-    elChoix.appendChild(b);
-  });
+  const position = demanderFinal ? "à la <strong>fin</strong>" : "au <strong>début</strong>";
+  const fausses = melanger(POOL_SONS_CP.filter((son) => son !== bonne && !item.mot.startsWith(son))).slice(0, 3);
+  poserSon(`Quel son entends-tu ${position} de ce mot ?`, item, bonne, fausses);
 }
 
 // ── Grammaire Montessori ──────────────────────────────────────────────────────
@@ -733,7 +417,7 @@ const PHRASES_GRAMMAIRE = [
   { phrase: "La **grande** maison blanche.", mot: "grande", nature: "adjectif" },
   { phrase: "**Mon** renard est roux.", mot: "Mon", nature: "determinant" },
   { phrase: "Le **papillon** vole.", mot: "papillon", nature: "nom" },
-  { phrase: "Les **jolis** fleurs parfumées.", mot: "jolis", nature: "adjectif" },
+  { phrase: "Les **jolies** fleurs parfumées.", mot: "jolies", nature: "adjectif" },
   { phrase: "**Ta** sœur chante bien.", mot: "Ta", nature: "determinant" },
   { phrase: "Les oiseaux **chantent** le matin.", mot: "chantent", nature: "verbe" },
   { phrase: "Une **grosse** tortue marche.", mot: "grosse", nature: "adjectif" },
@@ -765,7 +449,14 @@ const PHRASES_CM2 = [
   { phrase: "Il **lui** parle tous les jours.", mot: "lui", nature: "coi" },
   { phrase: "Nous **les** voyons souvent.", mot: "les", nature: "cod" },
   { phrase: "Elle **leur** écrit une lettre.", mot: "leur", nature: "coi" },
-  { phrase: "Tu **me** donnes ce livre.", mot: "me", nature: "cod" },
+  { phrase: "Tu **me** donnes ce livre.", mot: "me", nature: "coi" },
+  { phrase: "Je **te** regarde.", mot: "te", nature: "cod" },
+  { phrase: "Marie **nous** appelle.", mot: "nous", nature: "cod" },
+  { phrase: "Paul **nous** répond.", mot: "nous", nature: "coi" },
+  { phrase: "Léa mange **une pomme**.", mot: "une pomme", nature: "cod" },
+  { phrase: "Tom parle **à sa sœur**.", mot: "à sa sœur", nature: "coi" },
+  { phrase: "Nous regardons **un film**.", mot: "un film", nature: "cod" },
+  { phrase: "Elle téléphone **à son ami**.", mot: "à son ami", nature: "coi" },
   { phrase: "Il **y** pense souvent.", mot: "y", nature: "coi" },
 ];
 
@@ -852,9 +543,9 @@ export function lancerGrammaire() {
 // ── Lecture de phrases (phrase → image) ──────────────────────────────────────
 const SCENES_CP = [
   { emoji: "🐱😴", phrase: "Le chat dort.", fausses: ["Le chien mange.", "La fille court.", "Le lapin saute."] },
-  { emoji: "🐶🏃", phrase: "Le chien court.", fausses: ["Le chat dort.", "La fille mange.", "Le chien saute."] },
+  { emoji: "🐶🏃", phrase: "Le chien court.", fausses: ["Le chat dort.", "La fille mange.", "Le chien dort."] },
   { emoji: "👧🍎", phrase: "La fille mange une pomme.", fausses: ["Le garçon boit.", "La fille dort.", "Le chat mange."] },
-  { emoji: "☀️🌧️", phrase: "Il fait beau et chaud.", fausses: ["Il pleut beaucoup.", "Il neige dehors.", "Il fait froid."] },
+  { emoji: "☀️😎", phrase: "Il fait beau et chaud.", fausses: ["Il pleut beaucoup.", "Il neige dehors.", "Il fait froid."] },
   { emoji: "🐸🌿", phrase: "La grenouille saute dans l'herbe.", fausses: ["Le canard nage.", "Le lapin court.", "La grenouille dort."] },
   { emoji: "🎈🎉", phrase: "C'est une fête joyeuse.", fausses: ["Il fait froid.", "La fille pleure.", "Le chat miaule."] },
   { emoji: "📚✏️", phrase: "L'enfant lit et écrit.", fausses: ["L'enfant dort.", "Le chien joue.", "L'enfant mange."] },
@@ -906,7 +597,7 @@ const PHRASES_TROU_CP = [
   { avant: "Le chat", trou: "mange", apres: "du poisson.", fausses: ["court", "dort", "saute"] },
   { avant: "La fille", trou: "dessine", apres: "une maison.", fausses: ["mange", "dort", "court"] },
   { avant: "Le soleil", trou: "brille", apres: "dans le ciel.", fausses: ["tombe", "mange", "court"] },
-  { avant: "Le chien", trou: "aboie", apres: "très fort.", fausses: ["miaule", "chante", "dort"] },
+  { avant: "Le chien", trou: "aboie", apres: "très fort.", fausses: ["miaule", "chante", "vole"] },
   { avant: "Les enfants", trou: "jouent", apres: "dans le jardin.", fausses: ["volent", "nagent", "aboient"] },
   { avant: "Le lapin", trou: "saute", apres: "dans l'herbe.", fausses: ["nage", "vole", "miaule"] },
   { avant: "La petite fille", trou: "pleure", apres: "car elle est triste.", fausses: ["rit", "chante", "court"] },
@@ -916,25 +607,25 @@ const PHRASES_TROU_CP = [
 const PHRASES_TROU_CE1 = [
   { avant: "Le boulanger", trou: "prépare", apres: "du pain délicieux.", fausses: ["boit", "dessine", "écoute"] },
   { avant: "Les élèves écoutent", trou: "attentivement", apres: "la maîtresse.", fausses: ["salement", "méchamment", "lourdement"] },
-  { avant: "La tortue marche", trou: "lentement", apres: "dans le jardin.", fausses: ["vite", "souvent", "haut"] },
+  { avant: "La tortue marche", trou: "lentement", apres: "dans le jardin.", fausses: ["lent", "lente", "lenteur"] },
   { avant: "Le vent", trou: "souffle", apres: "sur les arbres.", fausses: ["mange", "lit", "nage"] },
-  { avant: "Chaque matin, le coq", trou: "chante", apres: "pour réveiller la ferme.", fausses: ["dort", "mange", "court"] },
+  { avant: "Chaque matin, le coq", trou: "chante", apres: "pour réveiller la ferme.", fausses: ["dort", "lit", "nage"] },
   { avant: "La rivière", trou: "coule", apres: "dans la vallée.", fausses: ["vole", "marche", "chante"] },
-  { avant: "Les étoiles", trou: "brillent", apres: "dans la nuit noire.", fausses: ["tombent", "disparaissent", "tournent"] },
-  { avant: "La bibliothèque est remplie de", trou: "livres", apres: "passionnants.", fausses: ["jeux", "jouets", "images"] },
+  { avant: "Les étoiles", trou: "brillent", apres: "dans la nuit noire.", fausses: ["aboient", "mangent", "nagent"] },
+  { avant: "La bibliothèque est remplie de", trou: "livres", apres: "passionnants.", fausses: ["nuages", "poissons", "fourchettes"] },
 ];
 
 const PHRASES_TROU_CE2 = [
-  { avant: "Les chercheurs ont", trou: "découvert", apres: "une nouvelle espèce d'insecte.", fausses: ["inventé", "mangé", "oublié"] },
+  { avant: "Les chercheurs ont", trou: "découvert", apres: "une nouvelle espèce d'insecte.", fausses: ["repassé", "cuisiné", "colorié"] },
   { avant: "La cathédrale a été", trou: "construite", apres: "au Moyen Âge.", fausses: ["mangée", "plantée", "cuisinée"] },
   { avant: "Le photographe a", trou: "immortalisé", apres: "ce magnifique coucher de soleil.", fausses: ["mangé", "conduit", "planté"] },
-  { avant: "Les astronautes", trou: "flottent", apres: "en apesanteur dans la station.", fausses: ["creusent", "nagent", "pédalent"] },
-  { avant: "Les abeilles", trou: "pollinisent", apres: "les fleurs en récoltant le nectar.", fausses: ["mangent", "protègent", "coupent"] },
+  { avant: "Les astronautes", trou: "flottent", apres: "en apesanteur dans la station.", fausses: ["aboient", "fleurissent", "rouillent"] },
+  { avant: "Les abeilles", trou: "pollinisent", apres: "les fleurs en récoltant le nectar.", fausses: ["repassent", "conduisent", "chantent"] },
 ];
 
 export function lancerPhraseMobile() {
   elTitre.textContent = "📝 Phrase mobile";
-  const liste = estCE2() ? PHRASES_TROU_CE2 : estCE1() ? PHRASES_TROU_CE1 : PHRASES_TROU_CP;
+  const liste = estCM2() || estCM1() || estCE2() ? PHRASES_TROU_CE2 : estCE1() ? PHRASES_TROU_CE1 : PHRASES_TROU_CP;
   const item = liste[Math.floor(Math.random() * liste.length)];
 
   setBonneReponse(item.trou);
@@ -994,7 +685,7 @@ const TEXTES_CE1 = [
 
 const TEXTES_CE2 = [
   {
-    texte: "Les dauphins sont des mammifères marins très intelligents. Ils communiquent entre eux grâce à des sifflements. Ils vivent en groupes appelés « bancs ».",
+    texte: "Les dauphins sont des mammifères marins très intelligents. Ils communiquent entre eux grâce à des sifflements. Ils vivent en groupe.",
     question: "Comment les dauphins communiquent-ils ?",
     bonne: "Par des sifflements",
     fausses: ["Par des cris", "Par des gestes", "Par des couleurs"],
@@ -1034,27 +725,27 @@ const TEXTES_CM1 = [
   },
   {
     texte: "Au Moyen Âge, les chevaliers portaient une armure en métal pour se protéger au combat. Cette armure pouvait peser jusqu'à 25 kg. Les chevaliers devaient s'entraîner de nombreuses années pour manier leur épée et monter à cheval. La plupart des châteaux étaient entourés de douves remplies d'eau.",
-    question: "Que peut peser une armure de chevalier ?",
+    question: "Combien pouvait peser une armure de chevalier ?",
     bonne: "Jusqu'à 25 kg",
     fausses: ["Jusqu'à 10 kg", "Jusqu'à 50 kg", "Jusqu'à 5 kg"],
   },
   {
-    texte: "Le système solaire comprend le Soleil et huit planètes. La Terre est la troisième planète à partir du Soleil. Elle est la seule planète connue à abriter la vie. Sa surface est couverte à 71% par des océans. La Lune est le seul satellite naturel de la Terre.",
+    texte: "Le système solaire comprend le Soleil et huit planètes. La Terre est la troisième planète à partir du Soleil. Elle est la seule planète connue à abriter la vie. Sa surface est couverte à 71 % par des océans. La Lune est le seul satellite naturel de la Terre.",
     question: "Quelle proportion de la Terre est couverte par les océans ?",
-    bonne: "71%",
-    fausses: ["50%", "85%", "60%"],
+    bonne: "71 %",
+    fausses: ["50 %", "85 %", "60 %"],
   },
   {
     texte: "La migration des oiseaux est un phénomène remarquable. Chaque automne, des millions d'oiseaux quittent nos régions pour passer l'hiver dans des pays plus chauds. Ils utilisent les étoiles, le Soleil et le champ magnétique terrestre pour s'orienter. Au printemps, ils reviennent pour se reproduire.",
     question: "Pourquoi les oiseaux migrent-ils en automne ?",
     bonne: "Pour passer l'hiver dans des pays plus chauds",
-    fausses: ["Pour chercher de la nourriture", "Pour se reproduire", "Pour fuir les prédateurs"],
+    fausses: ["Pour voir du pays", "Pour se reproduire", "Pour fuir les renards"],
   },
   {
     texte: "La photosynthèse est le processus par lequel les plantes fabriquent leur propre nourriture. Elles utilisent la lumière solaire, le dioxyde de carbone de l'air et l'eau du sol. En retour, elles produisent de l'oxygène. C'est pourquoi les forêts sont si importantes pour notre planète.",
     question: "Que produisent les plantes grâce à la photosynthèse ?",
     bonne: "De l'oxygène",
-    fausses: ["Du CO₂", "De l'eau", "Du sucre uniquement"],
+    fausses: ["Du CO₂", "De l'eau", "Du vent"],
   },
 ];
 
@@ -1120,38 +811,38 @@ const CONJ_CE1 = [
 ];
 
 const CONJ_CE2 = [
-  { phrase: "Demain, elle ___ (partir) en voyage.", bonne: "partira", fausses: ["part", "est partie", "partait"] },
-  { phrase: "Hier, nous ___ (manger) une pizza.", bonne: "avons mangé", fausses: ["mangeons", "mangerons", "mangions"] },
-  { phrase: "L'année prochaine, ils ___ (visiter) Paris.", bonne: "visiteront", fausses: ["visitent", "ont visité", "visitaient"] },
-  { phrase: "Ce matin, tu ___ (finir) tes devoirs.", bonne: "as fini", fausses: ["finis", "finiras", "finissais"] },
-  { phrase: "Aujourd'hui, je ___ (lire) un livre.", bonne: "lis", fausses: ["lirai", "ai lu", "lisais"] },
-  { phrase: "La semaine prochaine, vous ___ (venir) chez moi.", bonne: "viendrez", fausses: ["venez", "êtes venus", "veniez"] },
-  { phrase: "Hier soir, il ___ (regarder) un film.", bonne: "a regardé", fausses: ["regarde", "regardera", "regardait"] },
-  { phrase: "Bientôt, les oiseaux ___ (revenir) du Sud.", bonne: "reviendront", fausses: ["reviennent", "sont revenus", "revenaient"] },
-  { phrase: "La semaine dernière, elles ___ (chanter) sur scène.", bonne: "ont chanté", fausses: ["chantent", "chanteront", "chantaient"] },
+  { phrase: "Demain, elle ___ (partir) en voyage.", bonne: "partira", fausses: ["partait", "est partie", "partirons"] },
+  { phrase: "Hier, nous ___ (manger) une pizza.", bonne: "avons mangé", fausses: ["mangeons", "mangerons", "avez mangé"] },
+  { phrase: "L'année prochaine, ils ___ (visiter) Paris.", bonne: "visiteront", fausses: ["visitera", "ont visité", "visitaient"] },
+  { phrase: "Hier, tu ___ (finir) tes devoirs.", bonne: "as fini", fausses: ["finis", "finiras", "a fini"] },
+  { phrase: "En ce moment, je ___ (lire) un livre.", bonne: "lis", fausses: ["lirai", "lit", "lisais"] },
+  { phrase: "La semaine prochaine, vous ___ (venir) chez moi.", bonne: "viendrez", fausses: ["viendront", "êtes venus", "veniez"] },
+  { phrase: "Hier soir, il ___ (regarder) un film.", bonne: "a regardé", fausses: ["regarde", "regardera", "ont regardé"] },
+  { phrase: "Bientôt, les oiseaux ___ (revenir) du Sud.", bonne: "reviendront", fausses: ["reviendra", "sont revenus", "revenaient"] },
+  { phrase: "La semaine dernière, elles ___ (chanter) sur scène.", bonne: "ont chanté", fausses: ["chantent", "chanteront", "a chanté"] },
   { phrase: "Dans un an, je ___ (avoir) 10 ans.", bonne: "aurai", fausses: ["ai", "avais", "aie"] },
 ];
 
 const CONJ_CM1 = [
-  { phrase: "Hier, il ___ (manger) une pomme.", bonne: "a mangé",   fausses: ["mange", "mangera", "mangeait"] },
-  { phrase: "Nous ___ (jouer) au foot hier.", bonne: "avons joué",   fausses: ["jouons", "jouerons", "jouions"] },
-  { phrase: "Elles ___ (chanter) une chanson.", bonne: "chantent",   fausses: ["ont chanté", "chanteront", "chantaient"] },
-  { phrase: "Tu ___ (finir) tes devoirs ?",  bonne: "as fini",       fausses: ["finis", "finiras", "finissais"] },
+  { phrase: "Hier, il ___ (manger) une pomme.", bonne: "a mangé", fausses: ["mange", "mangera", "ont mangé"] },
+  { phrase: "Nous ___ (jouer) au foot hier.", bonne: "avons joué",   fausses: ["jouons", "jouerons", "avez joué"] },
+  { phrase: "En ce moment, elles ___ (chanter) une chanson.", bonne: "chantent", fausses: ["chante", "chanteront", "chantaient"] },
+  { phrase: "Hier soir, tu ___ (finir) tes devoirs.", bonne: "as fini", fausses: ["finis", "finiras", "a fini"] },
   { phrase: "Je ___ (avoir) faim maintenant.", bonne: "ai",          fausses: ["avais", "aurai", "aie"] },
-  { phrase: "Il ___ (être) malade hier.",    bonne: "a été",          fausses: ["est", "sera", "était"] },
-  { phrase: "Ils ___ (partir) tôt ce matin.", bonne: "sont partis",  fausses: ["partent", "partiront", "partaient"] },
-  { phrase: "Vous ___ (travailler) bien.",   bonne: "travaillez",     fausses: ["avez travaillé", "travaillerez", "travailliez"] },
+  { phrase: "Hier, il ___ (être) malade.", bonne: "était", fausses: ["est", "sera", "étais"] },
+  { phrase: "Hier, ils ___ (partir) très tôt.", bonne: "sont partis", fausses: ["partent", "partiront", "est parti"] },
+  { phrase: "En ce moment, vous ___ (travailler) bien.", bonne: "travaillez", fausses: ["travaille", "travaillerez", "travailliez"] },
 ];
 
 const CONJ_CM2 = [
   { phrase: "Si j'avais le temps, je ___ (voyager).", bonne: "voyagerais", fausses: ["voyage", "voyagerai", "voyageais"] },
-  { phrase: "L'année prochaine, ils ___ (partir) en vacances.", bonne: "partiront", fausses: ["partent", "partaient", "partiraient"] },
+  { phrase: "L'année prochaine, ils ___ (partir) en vacances.", bonne: "partiront", fausses: ["partira", "partaient", "partiraient"] },
   { phrase: "Quand j'___ (être) petit, j'aimais les bonbons.", bonne: "étais", fausses: ["suis", "serai", "serais"] },
   { phrase: "Si tu ___ (vouloir), tu pourrais réussir.", bonne: "voulais", fausses: ["veux", "voudras", "voudrais"] },
-  { phrase: "Demain, nous ___ (finir) ce projet.", bonne: "finirons", fausses: ["finissons", "finissions", "finirions"] },
+  { phrase: "Demain, nous ___ (finir) ce projet.", bonne: "finirons", fausses: ["finirez", "finissions", "finirions"] },
   { phrase: "Autrefois, les gens ___ (vivre) sans électricité.", bonne: "vivaient", fausses: ["vivent", "vivront", "vivraient"] },
   { phrase: "Si elle était là, elle ___ (aider) tout le monde.", bonne: "aiderait", fausses: ["aide", "aidera", "aidait"] },
-  { phrase: "Vous ___ (choisir) votre métier quand vous serez grands.", bonne: "choisirez", fausses: ["choisissez", "choisiriez", "choisissiez"] },
+  { phrase: "Vous ___ (choisir) votre métier quand vous serez grands.", bonne: "choisirez", fausses: ["choisiront", "choisiriez", "choisissiez"] },
 ];
 
 export function lancerConjugaison() {
@@ -1208,11 +899,11 @@ const HOMOPHONES_CM1 = [
 ];
 
 const HOMOPHONES_CM2 = [
-  { phrase: "___ élèves sont très sérieux.", bonne: "Ces", fausse: "Ses" },
-  { phrase: "Il range ___ affaires dans son sac.", bonne: "ses", fausse: "ces" },
-  { phrase: "___ livres sont passionnants.", bonne: "Ces", fausse: "Ses" },
-  { phrase: "La fille aime ___ amis.", bonne: "ses", fausse: "ces" },
-  { phrase: "Ils donnent ___ avis franchement.", bonne: "leur", fausse: "leurs" },
+  { phrase: "Regarde ___ nuages, là-haut !", bonne: "ces", fausse: "ses" },
+  { phrase: "Paul lave ___ propres mains.", bonne: "ses", fausse: "ces" },
+  { phrase: "Tu vois ___ oiseaux, là-bas ?", bonne: "ces", fausse: "ses" },
+  { phrase: "Léa joue avec ___ propres jouets.", bonne: "ses", fausse: "ces" },
+  { phrase: "Ils aiment ___ maîtresse.", bonne: "leur", fausse: "leurs" },
   { phrase: "Elles rangent ___ affaires.", bonne: "leurs", fausse: "leur" },
   { phrase: "Il ___ a dit bonjour.", bonne: "leur", fausse: "leurs" },
   { phrase: "Les enfants prennent ___ goûters.", bonne: "leurs", fausse: "leur" },
@@ -1244,1019 +935,65 @@ export function lancerHomophones() {
 
 // ── lancerSynonymes ───────────────────────────────────────────────────────────
 const SYNONYMES_CE1 = [
-  { mot: "rapide", syn: "vite",     ant: "lent" },
-  { mot: "grand",  syn: "immense",  ant: "petit" },
-  { mot: "beau",   syn: "joli",     ant: "laid" },
-  { mot: "content",syn: "heureux",  ant: "triste" },
-  { mot: "chaud",  syn: "brûlant",  ant: "froid" },
-  { mot: "fort",   syn: "puissant", ant: "faible" },
-  { mot: "propre", syn: "net",      ant: "sale" },
-  { mot: "vieux",  syn: "ancien",   ant: "neuf" },
+  { mot: "rapide", syn: "vif", ant: "lent", theme: "vitesse" },
+  { mot: "grand", syn: "immense", ant: "petit", theme: "taille" },
+  { mot: "beau", syn: "joli", ant: "laid", theme: "beauté" },
+  { mot: "content", syn: "heureux", ant: "triste", theme: "joie" },
+  { mot: "chaud", syn: "brûlant", ant: "froid", theme: "chaleur" },
+  { mot: "fort", syn: "puissant", ant: "faible", theme: "force" },
+  { mot: "vieux", syn: "âgé", ant: "jeune", theme: "âge" },
+  { mot: "drôle", syn: "amusant", ant: "ennuyeux", theme: "humour" },
 ];
 
 const SYNONYMES_CE2 = [
-  { mot: "courageux",  syn: "brave",     ant: "peureux" },
-  { mot: "difficile",  syn: "compliqué", ant: "facile" },
-  { mot: "tranquille", syn: "calme",     ant: "agité" },
-  { mot: "intelligent",syn: "malin",     ant: "bête" },
-  { mot: "généreux",   syn: "gentil",    ant: "avare" },
-  { mot: "bizarre",    syn: "étrange",   ant: "normal" },
-  { mot: "joyeux",     syn: "gai",       ant: "triste" },
-  { mot: "énorme",     syn: "gigantesque",ant: "minuscule" },
+  { mot: "courageux", syn: "brave", ant: "peureux", theme: "courage" },
+  { mot: "difficile", syn: "compliqué", ant: "facile", theme: "effort" },
+  { mot: "tranquille", syn: "calme", ant: "agité", theme: "calme" },
+  { mot: "intelligent", syn: "malin", ant: "bête", theme: "esprit" },
+  { mot: "bizarre", syn: "étrange", ant: "normal", theme: "étrange" },
+  { mot: "joyeux", syn: "gai", ant: "malheureux", theme: "joie" },
+  { mot: "énorme", syn: "gigantesque", ant: "minuscule", theme: "taille" },
+  { mot: "casser", syn: "briser", ant: "réparer", theme: "casse" },
 ];
 
 const SYNONYMES_CM1 = [
-  { mot: "minuscule",  syn: "infime",     ant: "immense" },
-  { mot: "furieux",    syn: "enragé",     ant: "calme" },
-  { mot: "lumineux",   syn: "brillant",   ant: "sombre" },
-  { mot: "précis",     syn: "exact",      ant: "approximatif" },
-  { mot: "courageux",  syn: "intrépide",  ant: "peureux" },
-  { mot: "agréable",   syn: "plaisant",   ant: "désagréable" },
+  { mot: "minuscule", syn: "infime", ant: "colossal", theme: "taille" },
+  { mot: "furieux", syn: "enragé", ant: "apaisé", theme: "calme" },
+  { mot: "lumineux", syn: "brillant", ant: "sombre", theme: "lumière" },
+  { mot: "précis", syn: "exact", ant: "approximatif", theme: "précision" },
+  { mot: "agréable", syn: "plaisant", ant: "désagréable", theme: "plaisir" },
+  { mot: "solide", syn: "résistant", ant: "fragile", theme: "force" },
 ];
 
 const SYNONYMES_CM2 = [
-  { mot: "bénéfique",  syn: "favorable",  ant: "nuisible" },
-  { mot: "abondant",   syn: "copieux",    ant: "rare" },
-  { mot: "délicat",    syn: "subtil",     ant: "grossier" },
-  { mot: "audacieux",  syn: "intrépide",  ant: "timide" },
-  { mot: "perspicace", syn: "clairvoyant",ant: "naïf" },
+  { mot: "bénéfique", syn: "favorable", ant: "nuisible", theme: "bien" },
+  { mot: "abondant", syn: "copieux", ant: "rare", theme: "quantité" },
+  { mot: "audacieux", syn: "intrépide", ant: "timide", theme: "courage" },
+  { mot: "perspicace", syn: "clairvoyant", ant: "naïf", theme: "esprit" },
+  { mot: "bavard", syn: "loquace", ant: "silencieux", theme: "parole" },
+  { mot: "célèbre", syn: "illustre", ant: "inconnu", theme: "gloire" },
 ];
 
 export function lancerSynonymes() {
   elTitre.textContent = "🔁 Synonymes";
   let pool;
-  if (estCM2()) pool = [...SYNONYMES_CE1, ...SYNONYMES_CE2, ...SYNONYMES_CM1, ...SYNONYMES_CM2];
-  else if (estCM1()) pool = [...SYNONYMES_CE1, ...SYNONYMES_CE2, ...SYNONYMES_CM1];
+  if (estCM2()) pool = [...SYNONYMES_CM1, ...SYNONYMES_CM2];
+  else if (estCM1()) pool = [...SYNONYMES_CE2, ...SYNONYMES_CM1];
   else if (estCE2()) pool = [...SYNONYMES_CE1, ...SYNONYMES_CE2];
   else pool = SYNONYMES_CE1;
 
-  const item = pool[Math.floor(Math.random() * pool.length)];
+  const item = tirer(pool);
   const demanderSynonyme = Math.random() < 0.5;
   const bonne = demanderSynonyme ? item.syn : item.ant;
-  const typeLabel = demanderSynonyme ? "synonyme" : "antonyme (contraire)";
-  setBonneReponse(bonne);
-
+  const consigne = demanderSynonyme
+    ? "Quel mot veut dire <strong>presque la même chose</strong> ?"
+    : "Quel mot veut dire <strong>le contraire</strong> ?";
   elQuestion.innerHTML =
-    `<p style="font-size:0.9rem;margin-bottom:0.5rem">Quel est le <strong>${typeLabel}</strong> de :</p>` +
+    `<p style="font-size:0.95rem;margin-bottom:0.5rem">${consigne}</p>` +
     `<p style="font-size:2rem;font-weight:700;color:var(--primaire);margin:0.4rem 0">${item.mot}</p>`;
 
-  const tousLesMots = pool.flatMap(p => [p.syn, p.ant]).filter(m => m !== bonne);
-  const distracteurs = melanger(tousLesMots).slice(0, 3);
-  const options = melanger([bonne, ...distracteurs]);
-  elChoix.innerHTML = "";
-  options.forEach(mot => {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "btn-choix";
-    b.style.fontSize = "1rem";
-    b.textContent = mot; b.dataset.valeur = mot;
-    b.addEventListener("click", () => apresReponseTexte(mot, b, getBonneReponse()));
-    elChoix.appendChild(b);
-  });
-}
-
-// ── Allemand mots ─────────────────────────────────────────────────────────────
-const ALLEMAND_IMAGES_CP = [
-  { emoji: "🐱", mot: "Katze",   fausses: ["Hund", "Vogel", "Fisch"] },
-  { emoji: "🐶", mot: "Hund",    fausses: ["Katze", "Kuh", "Schwein"] },
-  { emoji: "🏠", mot: "Haus",    fausses: ["Schule", "Auto", "Baum"] },
-  { emoji: "🌳", mot: "Baum",    fausses: ["Blume", "Gras", "Blatt"] },
-  { emoji: "⭐", mot: "Stern",   fausses: ["Mond", "Sonne", "Wolke"] },
-  { emoji: "🌙", mot: "Mond",    fausses: ["Stern", "Sonne", "Himmel"] },
-  { emoji: "🍎", mot: "Apfel",   fausses: ["Orange", "Banane", "Birne"] },
-  { emoji: "🎈", mot: "Ballon",  fausses: ["Ball", "Drachen", "Seife"] },
-  { emoji: "📚", mot: "Buch",    fausses: ["Stift", "Tasche", "Tisch"] },
-  { emoji: "🚗", mot: "Auto",    fausses: ["Bus", "Fahrrad", "Boot"] },
-  { emoji: "🌸", mot: "Blume",   fausses: ["Baum", "Blatt", "Pflanze"] },
-  { emoji: "🐟", mot: "Fisch",   fausses: ["Vogel", "Frosch", "Krabbe"] },
-  { emoji: "☀️", mot: "Sonne",   fausses: ["Mond", "Stern", "Wolke"] },
-  { emoji: "🍰", mot: "Kuchen",  fausses: ["Brot", "Torte", "Keks"] },
-  { emoji: "🐸", mot: "Frosch",  fausses: ["Fisch", "Schlange", "Ente"] },
-];
-
-const ALLEMAND_IMAGES_CE1 = [
-  { emoji: "🦋", mot: "Schmetterling", fausses: ["Libelle", "Marienkäfer", "Biene"] },
-  { emoji: "🐘", mot: "Elefant",       fausses: ["Nilpferd", "Nashorn", "Giraffe"] },
-  { emoji: "🚀", mot: "Rakete",        fausses: ["Flugzeug", "Schiff", "Ballon"] },
-  { emoji: "🌋", mot: "Vulkan",        fausses: ["Berg", "Hügel", "Insel"] },
-  { emoji: "🦊", mot: "Fuchs",         fausses: ["Wolf", "Bär", "Hirsch"] },
-  { emoji: "🌵", mot: "Kaktus",        fausses: ["Palme", "Bambus", "Busch"] },
-  { emoji: "🦜", mot: "Papagei",       fausses: ["Adler", "Eule", "Schwan"] },
-  { emoji: "🍕", mot: "Pizza",         fausses: ["Nudeln", "Burger", "Salat"] },
-  { emoji: "🌈", mot: "Regenbogen",    fausses: ["Gewitter", "Sturm", "Wolke"] },
-  { emoji: "🎸", mot: "Gitarre",       fausses: ["Klavier", "Geige", "Trommel"] },
-  { emoji: "🐙", mot: "Tintenfisch",   fausses: ["Qualle", "Krabbe", "Krebs"] },
-  { emoji: "🦒", mot: "Giraffe",       fausses: ["Zebra", "Elefant", "Kamel"] },
-  { emoji: "👁️", mot: "Auge",         fausses: ["Ohr", "Nase", "Mund"] },
-  { emoji: "👂", mot: "Ohr",           fausses: ["Auge", "Nase", "Hand"] },
-  { emoji: "✏️", mot: "Bleistift",     fausses: ["Stift", "Lineal", "Radiergummi"] },
-  { emoji: "📐", mot: "Lineal",        fausses: ["Bleistift", "Schere", "Buch"] },
-  { emoji: "🎒", mot: "Rucksack",      fausses: ["Tasche", "Koffer", "Beutel"] },
-];
-
-const ALLEMAND_IMAGES_CE2 = [
-  { emoji: "🌍", mot: "Welt",        fausses: ["Land", "Erde", "Globus"] },
-  { emoji: "🏔️", mot: "Berg",        fausses: ["Hügel", "Vulkan", "Fels"] },
-  { emoji: "🌊", mot: "Ozean",       fausses: ["Meer", "See", "Fluss"] },
-  { emoji: "🏙️", mot: "Stadt",       fausses: ["Dorf", "Hauptstadt", "Gebiet"] },
-  { emoji: "✈️", mot: "Flugzeug",    fausses: ["Hubschrauber", "Rakete", "Ballon"] },
-  { emoji: "🌿", mot: "Pflanze",     fausses: ["Baum", "Blume", "Gras"] },
-  { emoji: "🔬", mot: "Mikroskop",   fausses: ["Teleskop", "Fernglas", "Kamera"] },
-  { emoji: "📱", mot: "Telefon",     fausses: ["Computer", "Tablet", "Bildschirm"] },
-  { emoji: "💡", mot: "Licht",       fausses: ["Lampe", "Kerze", "Feuer"] },
-  { emoji: "🚂", mot: "Zug",         fausses: ["U-Bahn", "Straßenbahn", "Taxi"] },
-  { emoji: "🎭", mot: "Theater",     fausses: ["Kino", "Konzert", "Vorstellung"] },
-];
-
-const ALLEMAND_IMAGES_CM1 = [
-  { emoji: "🔭", mot: "Teleskop",     fausses: ["Mikroskop", "Fernglas", "Kamera"] },
-  { emoji: "🗺️", mot: "Karte",        fausses: ["Plan", "Atlas", "Diagramm"] },
-  { emoji: "⚡", mot: "Blitz",        fausses: ["Donner", "Sturm", "Elektrizität"] },
-  { emoji: "🏛️", mot: "Museum",       fausses: ["Bibliothek", "Galerie", "Denkmal"] },
-  { emoji: "🧲", mot: "Magnet",       fausses: ["Batterie", "Draht", "Metall"] },
-  { emoji: "📖", mot: "Wörterbuch",   fausses: ["Enzyklopädie", "Grammatik", "Lehrbuch"] },
-  { emoji: "🧪", mot: "Experiment",   fausses: ["Forschung", "Test", "Studie"] },
-  { emoji: "🌐", mot: "Internet",     fausses: ["Computer", "Netzwerk", "Webseite"] },
-  { emoji: "🧭", mot: "Kompass",      fausses: ["Richtung", "Norden", "Karte"] },
-  { emoji: "🏗️", mot: "Baustelle",   fausses: ["Gebäude", "Fabrik", "Brücke"] },
-  { emoji: "🦠", mot: "Virus",        fausses: ["Bakterium", "Keim", "Krankheit"] },
-];
-
-const ALLEMAND_IMAGES_CM2 = [
-  { emoji: "⚖️", mot: "Gerechtigkeit",  fausses: ["Freiheit", "Gesetz", "Gleichheit"] },
-  { emoji: "🌍", mot: "Umwelt",         fausses: ["Natur", "Klima", "Planet"] },
-  { emoji: "🧬", mot: "Biologie",       fausses: ["Chemie", "Physik", "Wissenschaft"] },
-  { emoji: "🏛️", mot: "Zivilisation",   fausses: ["Kultur", "Reich", "Gesellschaft"] },
-  { emoji: "📊", mot: "Diagramm",       fausses: ["Tabelle", "Grafik", "Schema"] },
-  { emoji: "🔋", mot: "Energie",        fausses: ["Kraft", "Macht", "Brennstoff"] },
-  { emoji: "🤝", mot: "Zusammenarbeit", fausses: ["Abkommen", "Bündnis", "Freundschaft"] },
-  { emoji: "📜", mot: "Verfassung",     fausses: ["Gesetz", "Charta", "Vertrag"] },
-  { emoji: "🔬", mot: "Labor",          fausses: ["Forschung", "Wissenschaft", "Studie"] },
-  { emoji: "💊", mot: "Medizin",        fausses: ["Droge", "Behandlung", "Gesundheit"] },
-  { emoji: "🌾", mot: "Landwirtschaft", fausses: ["Ernte", "Bauernhof", "Anbau"] },
-  { emoji: "🌡️", mot: "Klima",          fausses: ["Wetter", "Temperatur", "Atmosphäre"] },
-];
-
-export function lancerAllemandMots() {
-  elTitre.textContent = "🇩🇪 Deutsch";
-  const liste = estCM2() ? ALLEMAND_IMAGES_CM2 : estCM1() ? ALLEMAND_IMAGES_CM1 : estCE2() ? ALLEMAND_IMAGES_CE2 : estCE1() ? ALLEMAND_IMAGES_CE1 : ALLEMAND_IMAGES_CP;
-  const item = liste[Math.floor(Math.random() * liste.length)];
-
-  elQuestion.innerHTML =
-    "<p style='font-size:0.95rem;margin-bottom:0.25rem'>Was ist das auf Deutsch?</p>" +
-    `<span style="font-size:4.5rem;line-height:1.2;display:block">${item.emoji}</span>`;
-
-  const fausses = melanger(item.fausses).slice(0, 3);
-  const options = melanger([item.mot, ...fausses]);
-  setBonneReponse(options.indexOf(item.mot));
-
-  elChoix.innerHTML = "";
-  options.forEach((mot, idx) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "btn-choix";
-    b.style.fontSize = "1rem";
-    b.textContent = mot;
-    b.dataset.valeur = String(idx);
-    b.addEventListener("click", () => apresReponse(idx, b, getBonneReponse()));
-    elChoix.appendChild(b);
-  });
-}
-
-// ── Traduction Français → Allemand ────────────────────────────────────────────
-const TRAD_DE_CP = [
-  { fr: "chat",    de: "Katze",  fausses: ["Hund", "Vogel", "Fisch"] },
-  { fr: "chien",   de: "Hund",   fausses: ["Katze", "Kuh", "Schwein"] },
-  { fr: "rouge",   de: "rot",    fausses: ["blau", "grün", "gelb"] },
-  { fr: "bleu",    de: "blau",   fausses: ["rot", "grün", "rosa"] },
-  { fr: "un",      de: "eins",   fausses: ["zwei", "drei", "vier"] },
-  { fr: "deux",    de: "zwei",   fausses: ["eins", "drei", "fünf"] },
-  { fr: "grand",   de: "groß",   fausses: ["klein", "lang", "alt"] },
-  { fr: "petit",   de: "klein",  fausses: ["groß", "lang", "jung"] },
-  { fr: "maison",  de: "Haus",   fausses: ["Schule", "Park", "Laden"] },
-  { fr: "livre",   de: "Buch",   fausses: ["Stift", "Tasche", "Tisch"] },
-  { fr: "ami",     de: "Freund", fausses: ["Familie", "Lehrer", "Baby"] },
-  { fr: "eau",     de: "Wasser", fausses: ["Milch", "Saft", "Tee"] },
-  { fr: "soleil",  de: "Sonne",  fausses: ["Mond", "Stern", "Wolke"] },
-  { fr: "pomme",   de: "Apfel",  fausses: ["Birne", "Orange", "Traube"] },
-  { fr: "trois",   de: "drei",   fausses: ["eins", "zwei", "vier"] },
-  { fr: "voiture", de: "Auto",   fausses: ["Bus", "Fahrrad", "Boot"] },
-  { fr: "jaune",   de: "gelb",   fausses: ["rot", "blau", "grün"] },
-  { fr: "vert",    de: "grün",   fausses: ["gelb", "blau", "rot"] },
-];
-
-const TRAD_DE_CE1 = [
-  { fr: "école",   de: "Schule",    fausses: ["Haus", "Park", "Kirche"] },
-  { fr: "famille", de: "Familie",   fausses: ["Freund", "Lehrer", "Team"] },
-  { fr: "heureux", de: "glücklich", fausses: ["traurig", "wütend", "müde"] },
-  { fr: "rapide",  de: "schnell",   fausses: ["langsam", "groß", "laut"] },
-  { fr: "beau",    de: "schön",     fausses: ["hässlich", "seltsam", "gewöhnlich"] },
-  { fr: "manger",  de: "essen",     fausses: ["trinken", "schlafen", "laufen"] },
-  { fr: "jouer",   de: "spielen",   fausses: ["essen", "schlafen", "lesen"] },
-  { fr: "courir",  de: "laufen",    fausses: ["springen", "gehen", "schwimmen"] },
-  { fr: "dormir",  de: "schlafen",  fausses: ["essen", "laufen", "träumen"] },
-  { fr: "mer",     de: "Meer",      fausses: ["See", "Fluss", "Teich"] },
-  { fr: "fleur",   de: "Blume",     fausses: ["Baum", "Blatt", "Gras"] },
-  { fr: "tête",    de: "Kopf",      fausses: ["Hand", "Fuß", "Arm"] },
-  { fr: "main",    de: "Hand",      fausses: ["Fuß", "Arm", "Finger"] },
-  { fr: "pied",    de: "Fuß",       fausses: ["Bein", "Hand", "Knie"] },
-  { fr: "nez",     de: "Nase",      fausses: ["Mund", "Ohr", "Auge"] },
-  { fr: "crayon",  de: "Bleistift", fausses: ["Stift", "Lineal", "Radiergummi"] },
-  { fr: "chaud",   de: "heiß",      fausses: ["kalt", "warm", "kühl"] },
-  { fr: "froid",   de: "kalt",      fausses: ["heiß", "warm", "kühl"] },
-];
-
-const TRAD_DE_CE2 = [
-  { fr: "nager",         de: "schwimmen",         fausses: ["laufen", "fliegen", "tauchen"] },
-  { fr: "chanter",       de: "singen",            fausses: ["tanzen", "spielen", "hören"] },
-  { fr: "écrire",        de: "schreiben",         fausses: ["lesen", "zeichnen", "kopieren"] },
-  { fr: "lire",          de: "lesen",             fausses: ["schreiben", "studieren", "lernen"] },
-  { fr: "difficile",     de: "schwierig",         fausses: ["einfach", "simpel", "hart"] },
-  { fr: "facile",        de: "einfach",           fausses: ["schwierig", "hart", "simpel"] },
-  { fr: "important",     de: "wichtig",           fausses: ["nützlich", "notwendig", "ernst"] },
-  { fr: "différent",     de: "verschieden",       fausses: ["ähnlich", "gleich", "identisch"] },
-  { fr: "mathématiques", de: "Mathematik",        fausses: ["Wissenschaft", "Geschichte", "Kunst"] },
-  { fr: "histoire",      de: "Geschichte",        fausses: ["Geographie", "Wissenschaft", "Sprache"] },
-  { fr: "géographie",    de: "Geographie",        fausses: ["Geschichte", "Wissenschaft", "Mathematik"] },
-  { fr: "musique",       de: "Musik",             fausses: ["Kunst", "Tanz", "Drama"] },
-  { fr: "pays",          de: "Land",              fausses: ["Stadt", "Dorf", "Region"] },
-  { fr: "montagne",      de: "Berg",              fausses: ["Hügel", "Vulkan", "Fels"] },
-  { fr: "forêt",         de: "Wald",              fausses: ["Dschungel", "Park", "Garten"] },
-  { fr: "rivière",       de: "Fluss",             fausses: ["See", "Meer", "Bach"] },
-];
-
-const TRAD_DE_CM1 = [
-  { fr: "gouvernement",  de: "Regierung",    fausses: ["Land", "Republik", "Staat"] },
-  { fr: "environnement", de: "Umwelt",       fausses: ["Natur", "Klima", "Planet"] },
-  { fr: "expérience",    de: "Experiment",   fausses: ["Forschung", "Test", "Studie"] },
-  { fr: "découverte",    de: "Entdeckung",   fausses: ["Erfindung", "Ergebnis", "Forschung"] },
-  { fr: "électricité",   de: "Elektrizität", fausses: ["Energie", "Strom", "Kraft"] },
-  { fr: "température",   de: "Temperatur",   fausses: ["Wetter", "Hitze", "Grad"] },
-  { fr: "volcan",        de: "Vulkan",       fausses: ["Berg", "Krater", "Ausbruch"] },
-  { fr: "boussole",      de: "Kompass",      fausses: ["Richtung", "Norden", "Karte"] },
-  { fr: "expédition",    de: "Expedition",   fausses: ["Reise", "Ausflug", "Tour"] },
-  { fr: "laboratoire",   de: "Labor",        fausses: ["Forschung", "Wissenschaft", "Studie"] },
-  { fr: "territoire",    de: "Gebiet",       fausses: ["Land", "Region", "Fläche"] },
-  { fr: "population",    de: "Bevölkerung",  fausses: ["Menschen", "Gesellschaft", "Gemeinschaft"] },
-  { fr: "catastrophe",   de: "Katastrophe",  fausses: ["Unfall", "Krise", "Notfall"] },
-];
-
-const TRAD_DE_CM2 = [
-  { fr: "civilisation",  de: "Zivilisation",   fausses: ["Kultur", "Reich", "Gesellschaft"] },
-  { fr: "constitution",  de: "Verfassung",     fausses: ["Gesetz", "Charta", "Vertrag"] },
-  { fr: "agriculture",   de: "Landwirtschaft", fausses: ["Ernte", "Bauernhof", "Anbau"] },
-  { fr: "coopération",   de: "Zusammenarbeit", fausses: ["Abkommen", "Bündnis", "Freundschaft"] },
-  { fr: "biologie",      de: "Biologie",       fausses: ["Chemie", "Physik", "Wissenschaft"] },
-  { fr: "révolution",    de: "Revolution",     fausses: ["Aufstand", "Wandel", "Bewegung"] },
-  { fr: "démocratie",    de: "Demokratie",     fausses: ["Republik", "Freiheit", "Politik"] },
-  { fr: "atmosphère",    de: "Atmosphäre",     fausses: ["Luft", "Himmel", "Klima"] },
-  { fr: "continent",     de: "Kontinent",      fausses: ["Land", "Insel", "Halbinsel"] },
-  { fr: "patrimoine",    de: "Erbe",           fausses: ["Kultur", "Geschichte", "Tradition"] },
-  { fr: "photosynthèse", de: "Photosynthese",  fausses: ["Biologie", "Wachstum", "Sauerstoff"] },
-  { fr: "énergie",       de: "Energie",        fausses: ["Kraft", "Strom", "Brennstoff"] },
-];
-
-export function lancerTraductionAllemand() {
-  elTitre.textContent = "🇩🇪 Traduction";
-  const diff = getDifficulte();
-  let liste;
-  if (estCM2()) {
-    liste = diff === 0 ? TRAD_DE_CM2.slice(0, 8) : diff === 1 ? TRAD_DE_CM2 : [...TRAD_DE_CM1, ...TRAD_DE_CM2];
-  } else if (estCM1()) {
-    liste = diff === 0 ? TRAD_DE_CM1.slice(0, 8) : diff === 1 ? TRAD_DE_CM1 : [...TRAD_DE_CM1, ...TRAD_DE_CM2.slice(0, 6)];
-  } else if (estCE2()) {
-    liste = diff === 0 ? TRAD_DE_CE2.slice(0, 8) : diff === 1 ? TRAD_DE_CE2 : [...TRAD_DE_CE1, ...TRAD_DE_CE2];
-  } else if (estCE1()) {
-    liste = diff === 0 ? TRAD_DE_CE1.slice(0, 8) : diff === 1 ? TRAD_DE_CE1 : [...TRAD_DE_CE1, ...TRAD_DE_CE2.slice(0, 6)];
-  } else {
-    liste = diff === 0 ? TRAD_DE_CP.slice(0, 8) : diff === 1 ? TRAD_DE_CP : [...TRAD_DE_CP, ...TRAD_DE_CE1.slice(0, 6)];
-  }
-  const item = liste[Math.floor(Math.random() * liste.length)];
-
-  elQuestion.innerHTML =
-    "<p style='font-size:0.9rem;margin-bottom:0.4rem'>Comment dit-on en allemand ?</p>" +
-    `<p style="font-size:2.2rem;font-weight:700;color:var(--primaire);margin:0">${item.fr}</p>`;
-
-  const fausses = melanger(item.fausses).slice(0, 3);
-  const options = melanger([item.de, ...fausses]);
-  setBonneReponse(options.indexOf(item.de));
-
-  elChoix.innerHTML = "";
-  options.forEach((mot, idx) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "btn-choix";
-    b.style.fontSize = "1rem";
-    b.textContent = mot;
-    b.dataset.valeur = String(idx);
-    b.addEventListener("click", () => apresReponse(idx, b, getBonneReponse()));
-    elChoix.appendChild(b);
-  });
-}
-
-// ── Espagnol mots ─────────────────────────────────────────────────────────────
-const ESPAGNOL_IMAGES_CP = [
-  { emoji: "🐱", mot: "gato",     fausses: ["perro", "pájaro", "pez"] },
-  { emoji: "🐶", mot: "perro",    fausses: ["gato", "vaca", "cerdo"] },
-  { emoji: "🏠", mot: "casa",     fausses: ["escuela", "coche", "árbol"] },
-  { emoji: "🌳", mot: "árbol",    fausses: ["flor", "hierba", "hoja"] },
-  { emoji: "⭐", mot: "estrella", fausses: ["luna", "sol", "nube"] },
-  { emoji: "🌙", mot: "luna",     fausses: ["estrella", "sol", "cielo"] },
-  { emoji: "🍎", mot: "manzana",  fausses: ["naranja", "plátano", "pera"] },
-  { emoji: "🎈", mot: "globo",    fausses: ["pelota", "cometa", "jabón"] },
-  { emoji: "📚", mot: "libro",    fausses: ["lápiz", "bolsa", "mesa"] },
-  { emoji: "🚗", mot: "coche",    fausses: ["autobús", "bicicleta", "barco"] },
-  { emoji: "🌸", mot: "flor",     fausses: ["árbol", "hoja", "planta"] },
-  { emoji: "🐟", mot: "pez",      fausses: ["pájaro", "rana", "cangrejo"] },
-  { emoji: "☀️", mot: "sol",      fausses: ["luna", "estrella", "nube"] },
-  { emoji: "🍰", mot: "pastel",   fausses: ["pan", "tarta", "galleta"] },
-  { emoji: "🐸", mot: "rana",     fausses: ["pez", "serpiente", "pato"] },
-];
-
-const ESPAGNOL_IMAGES_CE1 = [
-  { emoji: "🦋", mot: "mariposa",  fausses: ["libélula", "mariquita", "abeja"] },
-  { emoji: "🐘", mot: "elefante",  fausses: ["hipopótamo", "rinoceronte", "jirafa"] },
-  { emoji: "🚀", mot: "cohete",    fausses: ["avión", "barco", "globo"] },
-  { emoji: "🌋", mot: "volcán",    fausses: ["montaña", "colina", "isla"] },
-  { emoji: "🦊", mot: "zorro",     fausses: ["lobo", "oso", "ciervo"] },
-  { emoji: "🌵", mot: "cactus",    fausses: ["palma", "bambú", "arbusto"] },
-  { emoji: "🦜", mot: "loro",      fausses: ["águila", "búho", "cisne"] },
-  { emoji: "🍕", mot: "pizza",     fausses: ["pasta", "hamburguesa", "ensalada"] },
-  { emoji: "🌈", mot: "arcoíris",  fausses: ["tormenta", "nube", "lluvia"] },
-  { emoji: "🎸", mot: "guitarra",  fausses: ["piano", "violín", "tambor"] },
-  { emoji: "🐙", mot: "pulpo",     fausses: ["medusa", "cangrejo", "langosta"] },
-  { emoji: "🦒", mot: "jirafa",    fausses: ["cebra", "elefante", "camello"] },
-  { emoji: "👁️", mot: "ojo",       fausses: ["oreja", "nariz", "boca"] },
-  { emoji: "👂", mot: "oreja",     fausses: ["ojo", "nariz", "mano"] },
-  { emoji: "✏️", mot: "lápiz",    fausses: ["bolígrafo", "regla", "goma"] },
-];
-
-const ESPAGNOL_IMAGES_CE2 = [
-  { emoji: "🌍", mot: "mundo",       fausses: ["país", "tierra", "globo"] },
-  { emoji: "🏔️", mot: "montaña",     fausses: ["colina", "volcán", "roca"] },
-  { emoji: "🌊", mot: "océano",      fausses: ["mar", "lago", "río"] },
-  { emoji: "🏙️", mot: "ciudad",      fausses: ["pueblo", "capital", "región"] },
-  { emoji: "✈️", mot: "avión",       fausses: ["helicóptero", "cohete", "globo"] },
-  { emoji: "🌿", mot: "planta",      fausses: ["árbol", "flor", "hierba"] },
-  { emoji: "🔬", mot: "microscopio", fausses: ["telescopio", "prismático", "cámara"] },
-  { emoji: "📱", mot: "teléfono",    fausses: ["ordenador", "tableta", "pantalla"] },
-  { emoji: "💡", mot: "luz",         fausses: ["lámpara", "vela", "fuego"] },
-  { emoji: "🚂", mot: "tren",        fausses: ["metro", "tranvía", "taxi"] },
-  { emoji: "🎭", mot: "teatro",      fausses: ["cine", "concierto", "espectáculo"] },
-];
-
-const ESPAGNOL_IMAGES_CM1 = [
-  { emoji: "🔭", mot: "telescopio",  fausses: ["microscopio", "prismático", "cámara"] },
-  { emoji: "🗺️", mot: "mapa",        fausses: ["plano", "atlas", "diagrama"] },
-  { emoji: "⚡", mot: "rayo",        fausses: ["trueno", "tormenta", "electricidad"] },
-  { emoji: "🏛️", mot: "museo",       fausses: ["biblioteca", "galería", "monumento"] },
-  { emoji: "🧲", mot: "imán",        fausses: ["batería", "cable", "metal"] },
-  { emoji: "📖", mot: "diccionario", fausses: ["enciclopedia", "gramática", "libro"] },
-  { emoji: "🧪", mot: "experimento", fausses: ["investigación", "prueba", "estudio"] },
-  { emoji: "🌐", mot: "internet",    fausses: ["ordenador", "red", "página web"] },
-  { emoji: "🧭", mot: "brújula",     fausses: ["dirección", "norte", "mapa"] },
-  { emoji: "🦠", mot: "virus",       fausses: ["bacteria", "germen", "enfermedad"] },
-];
-
-const ESPAGNOL_IMAGES_CM2 = [
-  { emoji: "⚖️", mot: "justicia",      fausses: ["libertad", "ley", "igualdad"] },
-  { emoji: "🌍", mot: "medio ambiente",fausses: ["naturaleza", "clima", "planeta"] },
-  { emoji: "🧬", mot: "biología",      fausses: ["química", "física", "ciencia"] },
-  { emoji: "🏛️", mot: "civilización",  fausses: ["cultura", "imperio", "sociedad"] },
-  { emoji: "📊", mot: "diagrama",      fausses: ["tabla", "gráfico", "esquema"] },
-  { emoji: "🔋", mot: "energía",       fausses: ["fuerza", "poder", "combustible"] },
-  { emoji: "🤝", mot: "cooperación",   fausses: ["acuerdo", "alianza", "amistad"] },
-  { emoji: "📜", mot: "constitución",  fausses: ["ley", "carta", "tratado"] },
-  { emoji: "🔬", mot: "laboratorio",   fausses: ["investigación", "ciencia", "estudio"] },
-  { emoji: "💊", mot: "medicina",      fausses: ["droga", "tratamiento", "salud"] },
-  { emoji: "🌾", mot: "agricultura",   fausses: ["cosecha", "granja", "cultivo"] },
-  { emoji: "🌡️", mot: "clima",         fausses: ["tiempo", "temperatura", "atmósfera"] },
-];
-
-export function lancerEspagnolMots() {
-  elTitre.textContent = "🇪🇸 Español";
-  const liste = estCM2() ? ESPAGNOL_IMAGES_CM2 : estCM1() ? ESPAGNOL_IMAGES_CM1 : estCE2() ? ESPAGNOL_IMAGES_CE2 : estCE1() ? ESPAGNOL_IMAGES_CE1 : ESPAGNOL_IMAGES_CP;
-  const item = liste[Math.floor(Math.random() * liste.length)];
-
-  elQuestion.innerHTML =
-    "<p style='font-size:0.95rem;margin-bottom:0.25rem'>¿Cómo se dice en español?</p>" +
-    `<span style="font-size:4.5rem;line-height:1.2;display:block">${item.emoji}</span>`;
-
-  const fausses = melanger(item.fausses).slice(0, 3);
-  const options = melanger([item.mot, ...fausses]);
-  setBonneReponse(options.indexOf(item.mot));
-
-  elChoix.innerHTML = "";
-  options.forEach((mot, idx) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "btn-choix";
-    b.style.fontSize = "1rem";
-    b.textContent = mot;
-    b.dataset.valeur = String(idx);
-    b.addEventListener("click", () => apresReponse(idx, b, getBonneReponse()));
-    elChoix.appendChild(b);
-  });
-}
-
-// ── Traduction Français → Espagnol ────────────────────────────────────────────
-const TRAD_ES_CP = [
-  { fr: "chat",    es: "gato",     fausses: ["perro", "pájaro", "pez"] },
-  { fr: "chien",   es: "perro",    fausses: ["gato", "vaca", "cerdo"] },
-  { fr: "rouge",   es: "rojo",     fausses: ["azul", "verde", "amarillo"] },
-  { fr: "bleu",    es: "azul",     fausses: ["rojo", "verde", "rosa"] },
-  { fr: "un",      es: "uno",      fausses: ["dos", "tres", "cuatro"] },
-  { fr: "deux",    es: "dos",      fausses: ["uno", "tres", "cinco"] },
-  { fr: "grand",   es: "grande",   fausses: ["pequeño", "largo", "viejo"] },
-  { fr: "petit",   es: "pequeño",  fausses: ["grande", "largo", "joven"] },
-  { fr: "maison",  es: "casa",     fausses: ["escuela", "parque", "tienda"] },
-  { fr: "livre",   es: "libro",    fausses: ["lápiz", "bolsa", "mesa"] },
-  { fr: "ami",     es: "amigo",    fausses: ["familia", "profesor", "bebé"] },
-  { fr: "eau",     es: "agua",     fausses: ["leche", "zumo", "té"] },
-  { fr: "soleil",  es: "sol",      fausses: ["luna", "estrella", "nube"] },
-  { fr: "pomme",   es: "manzana",  fausses: ["pera", "naranja", "uva"] },
-  { fr: "trois",   es: "tres",     fausses: ["uno", "dos", "cuatro"] },
-  { fr: "voiture", es: "coche",    fausses: ["autobús", "bicicleta", "barco"] },
-  { fr: "jaune",   es: "amarillo", fausses: ["rojo", "azul", "verde"] },
-  { fr: "vert",    es: "verde",    fausses: ["amarillo", "azul", "rojo"] },
-];
-
-const TRAD_ES_CE1 = [
-  { fr: "école",   es: "escuela",  fausses: ["casa", "parque", "iglesia"] },
-  { fr: "famille", es: "familia",  fausses: ["amigo", "profesor", "equipo"] },
-  { fr: "heureux", es: "feliz",    fausses: ["triste", "enfadado", "cansado"] },
-  { fr: "rapide",  es: "rápido",   fausses: ["lento", "grande", "fuerte"] },
-  { fr: "beau",    es: "bonito",   fausses: ["feo", "raro", "normal"] },
-  { fr: "manger",  es: "comer",    fausses: ["beber", "dormir", "correr"] },
-  { fr: "jouer",   es: "jugar",    fausses: ["comer", "dormir", "leer"] },
-  { fr: "courir",  es: "correr",   fausses: ["saltar", "caminar", "nadar"] },
-  { fr: "dormir",  es: "dormir",   fausses: ["comer", "correr", "soñar"] },
-  { fr: "mer",     es: "mar",      fausses: ["lago", "río", "estanque"] },
-  { fr: "fleur",   es: "flor",     fausses: ["árbol", "hoja", "hierba"] },
-  { fr: "tête",    es: "cabeza",   fausses: ["mano", "pie", "brazo"] },
-  { fr: "main",    es: "mano",     fausses: ["pie", "brazo", "dedo"] },
-  { fr: "pied",    es: "pie",      fausses: ["pierna", "mano", "rodilla"] },
-  { fr: "nez",     es: "nariz",    fausses: ["boca", "oreja", "ojo"] },
-  { fr: "crayon",  es: "lápiz",   fausses: ["bolígrafo", "regla", "goma"] },
-  { fr: "chaud",   es: "caliente", fausses: ["frío", "tibio", "fresco"] },
-  { fr: "froid",   es: "frío",     fausses: ["caliente", "tibio", "fresco"] },
-];
-
-const TRAD_ES_CE2 = [
-  { fr: "nager",         es: "nadar",        fausses: ["correr", "volar", "bucear"] },
-  { fr: "chanter",       es: "cantar",       fausses: ["bailar", "jugar", "escuchar"] },
-  { fr: "écrire",        es: "escribir",     fausses: ["leer", "dibujar", "copiar"] },
-  { fr: "lire",          es: "leer",         fausses: ["escribir", "estudiar", "aprender"] },
-  { fr: "difficile",     es: "difícil",      fausses: ["fácil", "simple", "duro"] },
-  { fr: "facile",        es: "fácil",        fausses: ["difícil", "duro", "simple"] },
-  { fr: "important",     es: "importante",   fausses: ["útil", "necesario", "serio"] },
-  { fr: "différent",     es: "diferente",    fausses: ["similar", "igual", "idéntico"] },
-  { fr: "mathématiques", es: "matemáticas",  fausses: ["ciencia", "historia", "arte"] },
-  { fr: "histoire",      es: "historia",     fausses: ["geografía", "ciencia", "lengua"] },
-  { fr: "géographie",    es: "geografía",    fausses: ["historia", "ciencia", "matemáticas"] },
-  { fr: "musique",       es: "música",       fausses: ["arte", "danza", "teatro"] },
-  { fr: "pays",          es: "país",         fausses: ["ciudad", "pueblo", "región"] },
-  { fr: "montagne",      es: "montaña",      fausses: ["colina", "volcán", "roca"] },
-  { fr: "forêt",         es: "bosque",       fausses: ["selva", "parque", "jardín"] },
-  { fr: "rivière",       es: "río",          fausses: ["lago", "mar", "arroyo"] },
-];
-
-const TRAD_ES_CM1 = [
-  { fr: "gouvernement",  es: "gobierno",       fausses: ["país", "república", "estado"] },
-  { fr: "environnement", es: "medio ambiente", fausses: ["naturaleza", "clima", "planeta"] },
-  { fr: "expérience",    es: "experimento",    fausses: ["investigación", "prueba", "estudio"] },
-  { fr: "découverte",    es: "descubrimiento", fausses: ["invención", "resultado", "investigación"] },
-  { fr: "électricité",   es: "electricidad",   fausses: ["energía", "corriente", "fuerza"] },
-  { fr: "température",   es: "temperatura",    fausses: ["tiempo", "calor", "grado"] },
-  { fr: "volcan",        es: "volcán",         fausses: ["montaña", "cráter", "erupción"] },
-  { fr: "boussole",      es: "brújula",        fausses: ["dirección", "norte", "mapa"] },
-  { fr: "expédition",    es: "expedición",     fausses: ["viaje", "excursión", "tour"] },
-  { fr: "laboratoire",   es: "laboratorio",    fausses: ["investigación", "ciencia", "estudio"] },
-  { fr: "territoire",    es: "territorio",     fausses: ["país", "región", "área"] },
-  { fr: "population",    es: "población",      fausses: ["gente", "sociedad", "comunidad"] },
-  { fr: "catastrophe",   es: "catástrofe",     fausses: ["accidente", "crisis", "emergencia"] },
-];
-
-const TRAD_ES_CM2 = [
-  { fr: "civilisation",  es: "civilización",  fausses: ["cultura", "imperio", "sociedad"] },
-  { fr: "constitution",  es: "constitución",  fausses: ["ley", "carta", "tratado"] },
-  { fr: "agriculture",   es: "agricultura",   fausses: ["cosecha", "granja", "cultivo"] },
-  { fr: "coopération",   es: "cooperación",   fausses: ["acuerdo", "alianza", "amistad"] },
-  { fr: "biologie",      es: "biología",      fausses: ["química", "física", "ciencia"] },
-  { fr: "révolution",    es: "revolución",    fausses: ["levantamiento", "cambio", "movimiento"] },
-  { fr: "démocratie",    es: "democracia",    fausses: ["república", "libertad", "política"] },
-  { fr: "atmosphère",    es: "atmósfera",     fausses: ["aire", "cielo", "clima"] },
-  { fr: "continent",     es: "continente",    fausses: ["país", "isla", "península"] },
-  { fr: "patrimoine",    es: "patrimonio",    fausses: ["cultura", "historia", "tradición"] },
-  { fr: "photosynthèse", es: "fotosíntesis",  fausses: ["biología", "crecimiento", "oxígeno"] },
-  { fr: "énergie",       es: "energía",       fausses: ["fuerza", "corriente", "combustible"] },
-];
-
-export function lancerTraductionEspagnol() {
-  elTitre.textContent = "🇪🇸 Traduction";
-  const diff = getDifficulte();
-  let liste;
-  if (estCM2()) {
-    liste = diff === 0 ? TRAD_ES_CM2.slice(0, 8) : diff === 1 ? TRAD_ES_CM2 : [...TRAD_ES_CM1, ...TRAD_ES_CM2];
-  } else if (estCM1()) {
-    liste = diff === 0 ? TRAD_ES_CM1.slice(0, 8) : diff === 1 ? TRAD_ES_CM1 : [...TRAD_ES_CM1, ...TRAD_ES_CM2.slice(0, 6)];
-  } else if (estCE2()) {
-    liste = diff === 0 ? TRAD_ES_CE2.slice(0, 8) : diff === 1 ? TRAD_ES_CE2 : [...TRAD_ES_CE1, ...TRAD_ES_CE2];
-  } else if (estCE1()) {
-    liste = diff === 0 ? TRAD_ES_CE1.slice(0, 8) : diff === 1 ? TRAD_ES_CE1 : [...TRAD_ES_CE1, ...TRAD_ES_CE2.slice(0, 6)];
-  } else {
-    liste = diff === 0 ? TRAD_ES_CP.slice(0, 8) : diff === 1 ? TRAD_ES_CP : [...TRAD_ES_CP, ...TRAD_ES_CE1.slice(0, 6)];
-  }
-  const item = liste[Math.floor(Math.random() * liste.length)];
-
-  elQuestion.innerHTML =
-    "<p style='font-size:0.9rem;margin-bottom:0.4rem'>Comment dit-on en espagnol ?</p>" +
-    `<p style="font-size:2.2rem;font-weight:700;color:var(--primaire);margin:0">${item.fr}</p>`;
-
-  const fausses = melanger(item.fausses).slice(0, 3);
-  const options = melanger([item.es, ...fausses]);
-  setBonneReponse(options.indexOf(item.es));
-
-  elChoix.innerHTML = "";
-  options.forEach((mot, idx) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "btn-choix";
-    b.style.fontSize = "1rem";
-    b.textContent = mot;
-    b.dataset.valeur = String(idx);
-    b.addEventListener("click", () => apresReponse(idx, b, getBonneReponse()));
-    elChoix.appendChild(b);
-  });
-}
-
-// ── Italien mots ──────────────────────────────────────────────────────────────
-const ITALIEN_IMAGES_CP = [
-  { emoji: "🐱", mot: "gatto",      fausses: ["cane", "uccello", "pesce"] },
-  { emoji: "🐶", mot: "cane",       fausses: ["gatto", "mucca", "maiale"] },
-  { emoji: "🏠", mot: "casa",       fausses: ["scuola", "macchina", "albero"] },
-  { emoji: "🌳", mot: "albero",     fausses: ["fiore", "erba", "foglia"] },
-  { emoji: "⭐", mot: "stella",     fausses: ["luna", "sole", "nuvola"] },
-  { emoji: "🌙", mot: "luna",       fausses: ["stella", "sole", "cielo"] },
-  { emoji: "🍎", mot: "mela",       fausses: ["arancia", "banana", "pera"] },
-  { emoji: "🎈", mot: "palloncino", fausses: ["palla", "aquilone", "sapone"] },
-  { emoji: "📚", mot: "libro",      fausses: ["matita", "borsa", "tavolo"] },
-  { emoji: "🚗", mot: "macchina",   fausses: ["autobus", "bicicletta", "barca"] },
-  { emoji: "🌸", mot: "fiore",      fausses: ["albero", "foglia", "pianta"] },
-  { emoji: "🐟", mot: "pesce",      fausses: ["uccello", "rana", "granchio"] },
-  { emoji: "☀️", mot: "sole",       fausses: ["luna", "stella", "nuvola"] },
-  { emoji: "🍰", mot: "torta",      fausses: ["pane", "biscotto", "dolce"] },
-  { emoji: "🐸", mot: "rana",       fausses: ["pesce", "serpente", "anatra"] },
-];
-
-const ITALIEN_IMAGES_CE1 = [
-  { emoji: "🦋", mot: "farfalla",   fausses: ["libellula", "coccinella", "ape"] },
-  { emoji: "🐘", mot: "elefante",   fausses: ["ippopotamo", "rinoceronte", "giraffa"] },
-  { emoji: "🚀", mot: "razzo",      fausses: ["aereo", "nave", "pallone"] },
-  { emoji: "🌋", mot: "vulcano",    fausses: ["montagna", "collina", "isola"] },
-  { emoji: "🦊", mot: "volpe",      fausses: ["lupo", "orso", "cervo"] },
-  { emoji: "🌵", mot: "cactus",     fausses: ["palma", "bambù", "cespuglio"] },
-  { emoji: "🦜", mot: "pappagallo", fausses: ["aquila", "gufo", "cigno"] },
-  { emoji: "🍕", mot: "pizza",      fausses: ["pasta", "hamburger", "insalata"] },
-  { emoji: "🌈", mot: "arcobaleno", fausses: ["temporale", "nuvola", "pioggia"] },
-  { emoji: "🎸", mot: "chitarra",   fausses: ["pianoforte", "violino", "tamburo"] },
-  { emoji: "🐙", mot: "polpo",      fausses: ["medusa", "granchio", "aragosta"] },
-  { emoji: "🦒", mot: "giraffa",    fausses: ["zebra", "elefante", "cammello"] },
-  { emoji: "👁️", mot: "occhio",    fausses: ["orecchio", "naso", "bocca"] },
-  { emoji: "👂", mot: "orecchio",   fausses: ["occhio", "naso", "mano"] },
-  { emoji: "✏️", mot: "matita",    fausses: ["penna", "righello", "gomma"] },
-];
-
-const ITALIEN_IMAGES_CE2 = [
-  { emoji: "🌍", mot: "mondo",        fausses: ["paese", "terra", "globo"] },
-  { emoji: "🏔️", mot: "montagna",     fausses: ["collina", "vulcano", "roccia"] },
-  { emoji: "🌊", mot: "oceano",       fausses: ["mare", "lago", "fiume"] },
-  { emoji: "🏙️", mot: "città",        fausses: ["paese", "capitale", "regione"] },
-  { emoji: "✈️", mot: "aereo",        fausses: ["elicottero", "razzo", "pallone"] },
-  { emoji: "🌿", mot: "pianta",       fausses: ["albero", "fiore", "erba"] },
-  { emoji: "🔬", mot: "microscopio",  fausses: ["telescopio", "binocolo", "camera"] },
-  { emoji: "📱", mot: "telefono",     fausses: ["computer", "tablet", "schermo"] },
-  { emoji: "💡", mot: "luce",         fausses: ["lampada", "candela", "fuoco"] },
-  { emoji: "🚂", mot: "treno",        fausses: ["metro", "tram", "taxi"] },
-  { emoji: "🎭", mot: "teatro",       fausses: ["cinema", "concerto", "spettacolo"] },
-];
-
-const ITALIEN_IMAGES_CM1 = [
-  { emoji: "🔭", mot: "telescopio",   fausses: ["microscopio", "binocolo", "camera"] },
-  { emoji: "🗺️", mot: "mappa",        fausses: ["piano", "atlante", "diagramma"] },
-  { emoji: "⚡", mot: "fulmine",      fausses: ["tuono", "tempesta", "elettricità"] },
-  { emoji: "🏛️", mot: "museo",        fausses: ["biblioteca", "galleria", "monumento"] },
-  { emoji: "🧲", mot: "calamita",     fausses: ["batteria", "filo", "metallo"] },
-  { emoji: "📖", mot: "dizionario",   fausses: ["enciclopedia", "grammatica", "libro"] },
-  { emoji: "🧪", mot: "esperimento",  fausses: ["ricerca", "prova", "studio"] },
-  { emoji: "🌐", mot: "internet",     fausses: ["computer", "rete", "sito web"] },
-  { emoji: "🧭", mot: "bussola",      fausses: ["direzione", "nord", "mappa"] },
-  { emoji: "🦠", mot: "virus",        fausses: ["batterio", "germe", "malattia"] },
-];
-
-const ITALIEN_IMAGES_CM2 = [
-  { emoji: "⚖️", mot: "giustizia",    fausses: ["libertà", "legge", "uguaglianza"] },
-  { emoji: "🌍", mot: "ambiente",     fausses: ["natura", "clima", "pianeta"] },
-  { emoji: "🧬", mot: "biologia",     fausses: ["chimica", "fisica", "scienza"] },
-  { emoji: "🏛️", mot: "civiltà",      fausses: ["cultura", "impero", "società"] },
-  { emoji: "📊", mot: "diagramma",    fausses: ["tabella", "grafico", "schema"] },
-  { emoji: "🔋", mot: "energia",      fausses: ["forza", "potere", "combustibile"] },
-  { emoji: "🤝", mot: "cooperazione", fausses: ["accordo", "alleanza", "amicizia"] },
-  { emoji: "📜", mot: "costituzione", fausses: ["legge", "carta", "trattato"] },
-  { emoji: "🔬", mot: "laboratorio",  fausses: ["ricerca", "scienza", "studio"] },
-  { emoji: "💊", mot: "medicina",     fausses: ["droga", "trattamento", "salute"] },
-  { emoji: "🌾", mot: "agricoltura",  fausses: ["raccolto", "fattoria", "coltura"] },
-  { emoji: "🌡️", mot: "clima",        fausses: ["tempo", "temperatura", "atmosfera"] },
-];
-
-export function lancerItalienMots() {
-  elTitre.textContent = "🇮🇹 Italiano";
-  const liste = estCM2() ? ITALIEN_IMAGES_CM2 : estCM1() ? ITALIEN_IMAGES_CM1 : estCE2() ? ITALIEN_IMAGES_CE2 : estCE1() ? ITALIEN_IMAGES_CE1 : ITALIEN_IMAGES_CP;
-  const item = liste[Math.floor(Math.random() * liste.length)];
-
-  elQuestion.innerHTML =
-    "<p style='font-size:0.95rem;margin-bottom:0.25rem'>Come si dice in italiano?</p>" +
-    `<span style="font-size:4.5rem;line-height:1.2;display:block">${item.emoji}</span>`;
-
-  const fausses = melanger(item.fausses).slice(0, 3);
-  const options = melanger([item.mot, ...fausses]);
-  setBonneReponse(options.indexOf(item.mot));
-
-  elChoix.innerHTML = "";
-  options.forEach((mot, idx) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "btn-choix";
-    b.style.fontSize = "1rem";
-    b.textContent = mot;
-    b.dataset.valeur = String(idx);
-    b.addEventListener("click", () => apresReponse(idx, b, getBonneReponse()));
-    elChoix.appendChild(b);
-  });
-}
-
-// ── Traduction Français → Italien ─────────────────────────────────────────────
-const TRAD_IT_CP = [
-  { fr: "chat",    it: "gatto",      fausses: ["cane", "uccello", "pesce"] },
-  { fr: "chien",   it: "cane",       fausses: ["gatto", "mucca", "maiale"] },
-  { fr: "rouge",   it: "rosso",      fausses: ["blu", "verde", "giallo"] },
-  { fr: "bleu",    it: "blu",        fausses: ["rosso", "verde", "rosa"] },
-  { fr: "un",      it: "uno",        fausses: ["due", "tre", "quattro"] },
-  { fr: "deux",    it: "due",        fausses: ["uno", "tre", "cinque"] },
-  { fr: "grand",   it: "grande",     fausses: ["piccolo", "lungo", "vecchio"] },
-  { fr: "petit",   it: "piccolo",    fausses: ["grande", "lungo", "giovane"] },
-  { fr: "maison",  it: "casa",       fausses: ["scuola", "parco", "negozio"] },
-  { fr: "livre",   it: "libro",      fausses: ["matita", "borsa", "tavolo"] },
-  { fr: "ami",     it: "amico",      fausses: ["famiglia", "professore", "bambino"] },
-  { fr: "eau",     it: "acqua",      fausses: ["latte", "succo", "tè"] },
-  { fr: "soleil",  it: "sole",       fausses: ["luna", "stella", "nuvola"] },
-  { fr: "pomme",   it: "mela",       fausses: ["pera", "arancia", "uva"] },
-  { fr: "trois",   it: "tre",        fausses: ["uno", "due", "quattro"] },
-  { fr: "voiture", it: "macchina",   fausses: ["autobus", "bicicletta", "barca"] },
-  { fr: "jaune",   it: "giallo",     fausses: ["rosso", "blu", "verde"] },
-  { fr: "vert",    it: "verde",      fausses: ["giallo", "blu", "rosso"] },
-];
-
-const TRAD_IT_CE1 = [
-  { fr: "école",   it: "scuola",     fausses: ["casa", "parco", "chiesa"] },
-  { fr: "famille", it: "famiglia",   fausses: ["amico", "professore", "squadra"] },
-  { fr: "heureux", it: "felice",     fausses: ["triste", "arrabbiato", "stanco"] },
-  { fr: "rapide",  it: "veloce",     fausses: ["lento", "grande", "forte"] },
-  { fr: "beau",    it: "bello",      fausses: ["brutto", "strano", "normale"] },
-  { fr: "manger",  it: "mangiare",   fausses: ["bere", "dormire", "correre"] },
-  { fr: "jouer",   it: "giocare",    fausses: ["mangiare", "dormire", "leggere"] },
-  { fr: "courir",  it: "correre",    fausses: ["saltare", "camminare", "nuotare"] },
-  { fr: "dormir",  it: "dormire",    fausses: ["mangiare", "correre", "sognare"] },
-  { fr: "mer",     it: "mare",       fausses: ["lago", "fiume", "stagno"] },
-  { fr: "fleur",   it: "fiore",      fausses: ["albero", "foglia", "erba"] },
-  { fr: "tête",    it: "testa",      fausses: ["mano", "piede", "braccio"] },
-  { fr: "main",    it: "mano",       fausses: ["piede", "braccio", "dito"] },
-  { fr: "pied",    it: "piede",      fausses: ["gamba", "mano", "ginocchio"] },
-  { fr: "nez",     it: "naso",       fausses: ["bocca", "orecchio", "occhio"] },
-  { fr: "crayon",  it: "matita",    fausses: ["penna", "righello", "gomma"] },
-  { fr: "chaud",   it: "caldo",      fausses: ["freddo", "tiepido", "fresco"] },
-  { fr: "froid",   it: "freddo",     fausses: ["caldo", "tiepido", "fresco"] },
-];
-
-const TRAD_IT_CE2 = [
-  { fr: "nager",         it: "nuotare",      fausses: ["correre", "volare", "tuffarsi"] },
-  { fr: "chanter",       it: "cantare",      fausses: ["ballare", "giocare", "ascoltare"] },
-  { fr: "écrire",        it: "scrivere",     fausses: ["leggere", "disegnare", "copiare"] },
-  { fr: "lire",          it: "leggere",      fausses: ["scrivere", "studiare", "imparare"] },
-  { fr: "difficile",     it: "difficile",    fausses: ["facile", "semplice", "duro"] },
-  { fr: "facile",        it: "facile",       fausses: ["difficile", "duro", "semplice"] },
-  { fr: "important",     it: "importante",   fausses: ["utile", "necessario", "serio"] },
-  { fr: "différent",     it: "diverso",      fausses: ["simile", "uguale", "identico"] },
-  { fr: "mathématiques", it: "matematica",   fausses: ["scienza", "storia", "arte"] },
-  { fr: "histoire",      it: "storia",       fausses: ["geografia", "scienza", "lingua"] },
-  { fr: "géographie",    it: "geografia",    fausses: ["storia", "scienza", "matematica"] },
-  { fr: "musique",       it: "musica",       fausses: ["arte", "danza", "teatro"] },
-  { fr: "pays",          it: "paese",        fausses: ["città", "villaggio", "regione"] },
-  { fr: "montagne",      it: "montagna",     fausses: ["collina", "vulcano", "roccia"] },
-  { fr: "forêt",         it: "foresta",      fausses: ["giungla", "parco", "giardino"] },
-  { fr: "rivière",       it: "fiume",        fausses: ["lago", "mare", "torrente"] },
-];
-
-const TRAD_IT_CM1 = [
-  { fr: "gouvernement",  it: "governo",       fausses: ["paese", "repubblica", "stato"] },
-  { fr: "environnement", it: "ambiente",      fausses: ["natura", "clima", "pianeta"] },
-  { fr: "expérience",    it: "esperimento",   fausses: ["ricerca", "prova", "studio"] },
-  { fr: "découverte",    it: "scoperta",      fausses: ["invenzione", "risultato", "ricerca"] },
-  { fr: "électricité",   it: "elettricità",   fausses: ["energia", "corrente", "forza"] },
-  { fr: "température",   it: "temperatura",   fausses: ["tempo", "calore", "grado"] },
-  { fr: "volcan",        it: "vulcano",       fausses: ["montagna", "cratere", "eruzione"] },
-  { fr: "boussole",      it: "bussola",       fausses: ["direzione", "nord", "mappa"] },
-  { fr: "expédition",    it: "spedizione",    fausses: ["viaggio", "gita", "tour"] },
-  { fr: "laboratoire",   it: "laboratorio",   fausses: ["ricerca", "scienza", "studio"] },
-  { fr: "territoire",    it: "territorio",    fausses: ["paese", "regione", "area"] },
-  { fr: "population",    it: "popolazione",   fausses: ["gente", "società", "comunità"] },
-  { fr: "catastrophe",   it: "catastrofe",    fausses: ["incidente", "crisi", "emergenza"] },
-];
-
-const TRAD_IT_CM2 = [
-  { fr: "civilisation",  it: "civiltà",       fausses: ["cultura", "impero", "società"] },
-  { fr: "constitution",  it: "costituzione",  fausses: ["legge", "carta", "trattato"] },
-  { fr: "agriculture",   it: "agricoltura",   fausses: ["raccolto", "fattoria", "coltura"] },
-  { fr: "coopération",   it: "cooperazione",  fausses: ["accordo", "alleanza", "amicizia"] },
-  { fr: "biologie",      it: "biologia",      fausses: ["chimica", "fisica", "scienza"] },
-  { fr: "révolution",    it: "rivoluzione",   fausses: ["rivolta", "cambiamento", "movimento"] },
-  { fr: "démocratie",    it: "democrazia",    fausses: ["repubblica", "libertà", "politica"] },
-  { fr: "atmosphère",    it: "atmosfera",     fausses: ["aria", "cielo", "clima"] },
-  { fr: "continent",     it: "continente",    fausses: ["paese", "isola", "penisola"] },
-  { fr: "patrimoine",    it: "patrimonio",    fausses: ["cultura", "storia", "tradizione"] },
-  { fr: "photosynthèse", it: "fotosintesi",   fausses: ["biologia", "crescita", "ossigeno"] },
-  { fr: "énergie",       it: "energia",       fausses: ["forza", "corrente", "combustibile"] },
-];
-
-export function lancerTraductionItalien() {
-  elTitre.textContent = "🇮🇹 Traduction";
-  const diff = getDifficulte();
-  let liste;
-  if (estCM2()) {
-    liste = diff === 0 ? TRAD_IT_CM2.slice(0, 8) : diff === 1 ? TRAD_IT_CM2 : [...TRAD_IT_CM1, ...TRAD_IT_CM2];
-  } else if (estCM1()) {
-    liste = diff === 0 ? TRAD_IT_CM1.slice(0, 8) : diff === 1 ? TRAD_IT_CM1 : [...TRAD_IT_CM1, ...TRAD_IT_CM2.slice(0, 6)];
-  } else if (estCE2()) {
-    liste = diff === 0 ? TRAD_IT_CE2.slice(0, 8) : diff === 1 ? TRAD_IT_CE2 : [...TRAD_IT_CE1, ...TRAD_IT_CE2];
-  } else if (estCE1()) {
-    liste = diff === 0 ? TRAD_IT_CE1.slice(0, 8) : diff === 1 ? TRAD_IT_CE1 : [...TRAD_IT_CE1, ...TRAD_IT_CE2.slice(0, 6)];
-  } else {
-    liste = diff === 0 ? TRAD_IT_CP.slice(0, 8) : diff === 1 ? TRAD_IT_CP : [...TRAD_IT_CP, ...TRAD_IT_CE1.slice(0, 6)];
-  }
-  const item = liste[Math.floor(Math.random() * liste.length)];
-
-  elQuestion.innerHTML =
-    "<p style='font-size:0.9rem;margin-bottom:0.4rem'>Comment dit-on en italien ?</p>" +
-    `<p style="font-size:2.2rem;font-weight:700;color:var(--primaire);margin:0">${item.fr}</p>`;
-
-  const fausses = melanger(item.fausses).slice(0, 3);
-  const options = melanger([item.it, ...fausses]);
-  setBonneReponse(options.indexOf(item.it));
-
-  elChoix.innerHTML = "";
-  options.forEach((mot, idx) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "btn-choix";
-    b.style.fontSize = "1rem";
-    b.textContent = mot;
-    b.dataset.valeur = String(idx);
-    b.addEventListener("click", () => apresReponse(idx, b, getBonneReponse()));
-    elChoix.appendChild(b);
-  });
-}
-
-// ── Portugais mots ────────────────────────────────────────────────────────────
-const PORTUGAIS_IMAGES_CP = [
-  { emoji: "🐱", mot: "gato",       fausses: ["cachorro", "pássaro", "peixe"] },
-  { emoji: "🐶", mot: "cachorro",   fausses: ["gato", "vaca", "porco"] },
-  { emoji: "🏠", mot: "casa",       fausses: ["escola", "carro", "árvore"] },
-  { emoji: "🌳", mot: "árvore",     fausses: ["flor", "erva", "folha"] },
-  { emoji: "⭐", mot: "estrela",    fausses: ["lua", "sol", "nuvem"] },
-  { emoji: "🌙", mot: "lua",        fausses: ["estrela", "sol", "céu"] },
-  { emoji: "🍎", mot: "maçã",       fausses: ["laranja", "banana", "pera"] },
-  { emoji: "🎈", mot: "balão",      fausses: ["bola", "pipa", "bolha"] },
-  { emoji: "📚", mot: "livro",      fausses: ["lápis", "bolsa", "mesa"] },
-  { emoji: "🚗", mot: "carro",      fausses: ["ônibus", "bicicleta", "barco"] },
-  { emoji: "🌸", mot: "flor",       fausses: ["árvore", "folha", "planta"] },
-  { emoji: "🐟", mot: "peixe",      fausses: ["pássaro", "rã", "caranguejo"] },
-  { emoji: "☀️", mot: "sol",        fausses: ["lua", "estrela", "nuvem"] },
-  { emoji: "🍰", mot: "bolo",       fausses: ["pão", "biscoito", "doce"] },
-  { emoji: "🐸", mot: "rã",         fausses: ["peixe", "cobra", "pato"] },
-];
-
-const PORTUGAIS_IMAGES_CE1 = [
-  { emoji: "🦋", mot: "borboleta",  fausses: ["libélula", "joaninha", "abelha"] },
-  { emoji: "🐘", mot: "elefante",   fausses: ["hipopótamo", "rinoceronte", "girafa"] },
-  { emoji: "🚀", mot: "foguete",    fausses: ["avião", "navio", "balão"] },
-  { emoji: "🌋", mot: "vulcão",     fausses: ["montanha", "colina", "ilha"] },
-  { emoji: "🦊", mot: "raposa",     fausses: ["lobo", "urso", "veado"] },
-  { emoji: "🌵", mot: "cacto",      fausses: ["palmeira", "bambu", "arbusto"] },
-  { emoji: "🦜", mot: "papagaio",   fausses: ["águia", "coruja", "cisne"] },
-  { emoji: "🍕", mot: "pizza",      fausses: ["macarrão", "hambúrguer", "salada"] },
-  { emoji: "🌈", mot: "arco-íris",  fausses: ["tempestade", "nuvem", "chuva"] },
-  { emoji: "🎸", mot: "guitarra",   fausses: ["piano", "violino", "tambor"] },
-  { emoji: "🐙", mot: "polvo",      fausses: ["medusa", "caranguejo", "lagosta"] },
-  { emoji: "🦒", mot: "girafa",     fausses: ["zebra", "elefante", "camelo"] },
-  { emoji: "👁️", mot: "olho",       fausses: ["orelha", "nariz", "boca"] },
-  { emoji: "👂", mot: "orelha",     fausses: ["olho", "nariz", "mão"] },
-  { emoji: "✏️", mot: "lápis",      fausses: ["caneta", "régua", "borracha"] },
-];
-
-const PORTUGAIS_IMAGES_CE2 = [
-  { emoji: "🌍", mot: "mundo",       fausses: ["país", "terra", "globo"] },
-  { emoji: "🏔️", mot: "montanha",    fausses: ["colina", "vulcão", "rocha"] },
-  { emoji: "🌊", mot: "oceano",      fausses: ["mar", "lago", "rio"] },
-  { emoji: "🏙️", mot: "cidade",      fausses: ["país", "capital", "região"] },
-  { emoji: "✈️", mot: "avião",       fausses: ["helicóptero", "foguete", "balão"] },
-  { emoji: "🌿", mot: "planta",      fausses: ["árvore", "flor", "erva"] },
-  { emoji: "🔬", mot: "microscópio", fausses: ["telescópio", "binóculo", "câmera"] },
-  { emoji: "📱", mot: "telefone",    fausses: ["computador", "tablet", "tela"] },
-  { emoji: "💡", mot: "luz",         fausses: ["lâmpada", "vela", "fogo"] },
-  { emoji: "🚂", mot: "trem",        fausses: ["metrô", "bonde", "táxi"] },
-  { emoji: "🎭", mot: "teatro",      fausses: ["cinema", "concerto", "espetáculo"] },
-];
-
-const PORTUGAIS_IMAGES_CM1 = [
-  { emoji: "🔭", mot: "telescópio",  fausses: ["microscópio", "binóculo", "câmera"] },
-  { emoji: "🗺️", mot: "mapa",        fausses: ["plano", "atlas", "diagrama"] },
-  { emoji: "⚡", mot: "relâmpago",   fausses: ["trovão", "tempestade", "eletricidade"] },
-  { emoji: "🏛️", mot: "museu",       fausses: ["biblioteca", "galeria", "monumento"] },
-  { emoji: "🧲", mot: "ímã",         fausses: ["bateria", "fio", "metal"] },
-  { emoji: "📖", mot: "dicionário",  fausses: ["enciclopédia", "gramática", "livro"] },
-  { emoji: "🧪", mot: "experimento", fausses: ["pesquisa", "prova", "estudo"] },
-  { emoji: "🌐", mot: "internet",    fausses: ["computador", "rede", "site"] },
-  { emoji: "🧭", mot: "bússola",     fausses: ["direção", "norte", "mapa"] },
-  { emoji: "🦠", mot: "vírus",       fausses: ["bactéria", "germe", "doença"] },
-];
-
-const PORTUGAIS_IMAGES_CM2 = [
-  { emoji: "⚖️", mot: "justiça",      fausses: ["liberdade", "lei", "igualdade"] },
-  { emoji: "🌍", mot: "ambiente",     fausses: ["natureza", "clima", "planeta"] },
-  { emoji: "🧬", mot: "biologia",     fausses: ["química", "física", "ciência"] },
-  { emoji: "🏛️", mot: "civilização",  fausses: ["cultura", "império", "sociedade"] },
-  { emoji: "📊", mot: "diagrama",     fausses: ["tabela", "gráfico", "esquema"] },
-  { emoji: "🔋", mot: "energia",      fausses: ["força", "poder", "combustível"] },
-  { emoji: "🤝", mot: "cooperação",   fausses: ["acordo", "aliança", "amizade"] },
-  { emoji: "📜", mot: "constituição", fausses: ["lei", "carta", "tratado"] },
-  { emoji: "🔬", mot: "laboratório",  fausses: ["pesquisa", "ciência", "estudo"] },
-  { emoji: "💊", mot: "medicina",     fausses: ["droga", "tratamento", "saúde"] },
-  { emoji: "🌾", mot: "agricultura",  fausses: ["colheita", "fazenda", "cultivo"] },
-  { emoji: "🌡️", mot: "clima",        fausses: ["tempo", "temperatura", "atmosfera"] },
-];
-
-export function lancerPortugaisMots() {
-  elTitre.textContent = "🇵🇹 Português";
-  const liste = estCM2() ? PORTUGAIS_IMAGES_CM2 : estCM1() ? PORTUGAIS_IMAGES_CM1 : estCE2() ? PORTUGAIS_IMAGES_CE2 : estCE1() ? PORTUGAIS_IMAGES_CE1 : PORTUGAIS_IMAGES_CP;
-  const item = liste[Math.floor(Math.random() * liste.length)];
-
-  elQuestion.innerHTML =
-    "<p style='font-size:0.95rem;margin-bottom:0.25rem'>Como se diz em português?</p>" +
-    `<span style="font-size:4.5rem;line-height:1.2;display:block">${item.emoji}</span>`;
-
-  const fausses = melanger(item.fausses).slice(0, 3);
-  const options = melanger([item.mot, ...fausses]);
-  setBonneReponse(options.indexOf(item.mot));
-
-  elChoix.innerHTML = "";
-  options.forEach((mot, idx) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "btn-choix";
-    b.style.fontSize = "1rem";
-    b.textContent = mot;
-    b.dataset.valeur = String(idx);
-    b.addEventListener("click", () => apresReponse(idx, b, getBonneReponse()));
-    elChoix.appendChild(b);
-  });
-}
-
-// ── Traduction Français → Portugais ───────────────────────────────────────────
-const TRAD_PT_CP = [
-  { fr: "chat",    pt: "gato",     fausses: ["cachorro", "pássaro", "peixe"] },
-  { fr: "chien",   pt: "cachorro", fausses: ["gato", "vaca", "porco"] },
-  { fr: "rouge",   pt: "vermelho", fausses: ["azul", "verde", "amarelo"] },
-  { fr: "bleu",    pt: "azul",     fausses: ["vermelho", "verde", "rosa"] },
-  { fr: "un",      pt: "um",       fausses: ["dois", "três", "quatro"] },
-  { fr: "deux",    pt: "dois",     fausses: ["um", "três", "cinco"] },
-  { fr: "grand",   pt: "grande",   fausses: ["pequeno", "longo", "velho"] },
-  { fr: "petit",   pt: "pequeno",  fausses: ["grande", "longo", "jovem"] },
-  { fr: "maison",  pt: "casa",     fausses: ["escola", "parque", "loja"] },
-  { fr: "livre",   pt: "livro",    fausses: ["lápis", "bolsa", "mesa"] },
-  { fr: "ami",     pt: "amigo",    fausses: ["família", "professor", "bebê"] },
-  { fr: "eau",     pt: "água",     fausses: ["leite", "suco", "chá"] },
-  { fr: "soleil",  pt: "sol",      fausses: ["lua", "estrela", "nuvem"] },
-  { fr: "pomme",   pt: "maçã",     fausses: ["pera", "laranja", "uva"] },
-  { fr: "trois",   pt: "três",     fausses: ["um", "dois", "quatro"] },
-  { fr: "voiture", pt: "carro",    fausses: ["ônibus", "bicicleta", "barco"] },
-  { fr: "jaune",   pt: "amarelo",  fausses: ["vermelho", "azul", "verde"] },
-  { fr: "vert",    pt: "verde",    fausses: ["amarelo", "azul", "vermelho"] },
-];
-
-const TRAD_PT_CE1 = [
-  { fr: "école",   pt: "escola",   fausses: ["casa", "parque", "igreja"] },
-  { fr: "famille", pt: "família",  fausses: ["amigo", "professor", "equipe"] },
-  { fr: "heureux", pt: "feliz",    fausses: ["triste", "zangado", "cansado"] },
-  { fr: "rapide",  pt: "rápido",   fausses: ["lento", "grande", "forte"] },
-  { fr: "beau",    pt: "bonito",   fausses: ["feio", "estranho", "normal"] },
-  { fr: "manger",  pt: "comer",    fausses: ["beber", "dormir", "correr"] },
-  { fr: "jouer",   pt: "jogar",    fausses: ["comer", "dormir", "ler"] },
-  { fr: "courir",  pt: "correr",   fausses: ["pular", "caminhar", "nadar"] },
-  { fr: "dormir",  pt: "dormir",   fausses: ["comer", "correr", "sonhar"] },
-  { fr: "mer",     pt: "mar",      fausses: ["lago", "rio", "lagoa"] },
-  { fr: "fleur",   pt: "flor",     fausses: ["árvore", "folha", "erva"] },
-  { fr: "tête",    pt: "cabeça",   fausses: ["mão", "pé", "braço"] },
-  { fr: "main",    pt: "mão",      fausses: ["pé", "braço", "dedo"] },
-  { fr: "pied",    pt: "pé",       fausses: ["perna", "mão", "joelho"] },
-  { fr: "nez",     pt: "nariz",    fausses: ["boca", "orelha", "olho"] },
-  { fr: "crayon",  pt: "lápis",    fausses: ["caneta", "régua", "borracha"] },
-  { fr: "chaud",   pt: "quente",   fausses: ["frio", "morno", "fresco"] },
-  { fr: "froid",   pt: "frio",     fausses: ["quente", "morno", "fresco"] },
-];
-
-const TRAD_PT_CE2 = [
-  { fr: "nager",         pt: "nadar",        fausses: ["correr", "voar", "mergulhar"] },
-  { fr: "chanter",       pt: "cantar",       fausses: ["dançar", "jogar", "escutar"] },
-  { fr: "écrire",        pt: "escrever",     fausses: ["ler", "desenhar", "copiar"] },
-  { fr: "lire",          pt: "ler",          fausses: ["escrever", "estudar", "aprender"] },
-  { fr: "difficile",     pt: "difícil",      fausses: ["fácil", "simples", "duro"] },
-  { fr: "facile",        pt: "fácil",        fausses: ["difícil", "duro", "simples"] },
-  { fr: "important",     pt: "importante",   fausses: ["útil", "necessário", "sério"] },
-  { fr: "différent",     pt: "diferente",    fausses: ["similar", "igual", "idêntico"] },
-  { fr: "mathématiques", pt: "matemática",   fausses: ["ciência", "história", "arte"] },
-  { fr: "histoire",      pt: "história",     fausses: ["geografia", "ciência", "língua"] },
-  { fr: "géographie",    pt: "geografia",    fausses: ["história", "ciência", "matemática"] },
-  { fr: "musique",       pt: "música",       fausses: ["arte", "dança", "teatro"] },
-  { fr: "pays",          pt: "país",         fausses: ["cidade", "vila", "região"] },
-  { fr: "montagne",      pt: "montanha",     fausses: ["colina", "vulcão", "rocha"] },
-  { fr: "forêt",         pt: "floresta",     fausses: ["selva", "parque", "jardim"] },
-  { fr: "rivière",       pt: "rio",          fausses: ["lago", "mar", "riacho"] },
-];
-
-const TRAD_PT_CM1 = [
-  { fr: "gouvernement",  pt: "governo",       fausses: ["país", "república", "estado"] },
-  { fr: "environnement", pt: "meio ambiente", fausses: ["natureza", "clima", "planeta"] },
-  { fr: "expérience",    pt: "experiência",   fausses: ["pesquisa", "prova", "estudo"] },
-  { fr: "découverte",    pt: "descoberta",    fausses: ["invenção", "resultado", "pesquisa"] },
-  { fr: "électricité",   pt: "eletricidade",  fausses: ["energia", "corrente", "força"] },
-  { fr: "température",   pt: "temperatura",   fausses: ["tempo", "calor", "grau"] },
-  { fr: "volcan",        pt: "vulcão",        fausses: ["montanha", "cratera", "erupção"] },
-  { fr: "boussole",      pt: "bússola",       fausses: ["direção", "norte", "mapa"] },
-  { fr: "expédition",    pt: "expedição",     fausses: ["viagem", "excursão", "tour"] },
-  { fr: "laboratoire",   pt: "laboratório",   fausses: ["pesquisa", "ciência", "estudo"] },
-  { fr: "territoire",    pt: "território",    fausses: ["país", "região", "área"] },
-  { fr: "population",    pt: "população",     fausses: ["pessoas", "sociedade", "comunidade"] },
-  { fr: "catastrophe",   pt: "catástrofe",    fausses: ["acidente", "crise", "emergência"] },
-];
-
-const TRAD_PT_CM2 = [
-  { fr: "civilisation",  pt: "civilização",   fausses: ["cultura", "império", "sociedade"] },
-  { fr: "constitution",  pt: "constituição",  fausses: ["lei", "carta", "tratado"] },
-  { fr: "agriculture",   pt: "agricultura",   fausses: ["colheita", "fazenda", "cultivo"] },
-  { fr: "coopération",   pt: "cooperação",    fausses: ["acordo", "aliança", "amizade"] },
-  { fr: "biologie",      pt: "biologia",      fausses: ["química", "física", "ciência"] },
-  { fr: "révolution",    pt: "revolução",     fausses: ["levante", "mudança", "movimento"] },
-  { fr: "démocratie",    pt: "democracia",    fausses: ["república", "liberdade", "política"] },
-  { fr: "atmosphère",    pt: "atmosfera",     fausses: ["ar", "céu", "clima"] },
-  { fr: "continent",     pt: "continente",    fausses: ["país", "ilha", "península"] },
-  { fr: "patrimoine",    pt: "patrimônio",    fausses: ["cultura", "história", "tradição"] },
-  { fr: "photosynthèse", pt: "fotossíntese",  fausses: ["biologia", "crescimento", "oxigênio"] },
-  { fr: "énergie",       pt: "energia",       fausses: ["força", "corrente", "combustível"] },
-];
-
-export function lancerTraductionPortugais() {
-  elTitre.textContent = "🇵🇹 Traduction";
-  const diff = getDifficulte();
-  let liste;
-  if (estCM2()) {
-    liste = diff === 0 ? TRAD_PT_CM2.slice(0, 8) : diff === 1 ? TRAD_PT_CM2 : [...TRAD_PT_CM1, ...TRAD_PT_CM2];
-  } else if (estCM1()) {
-    liste = diff === 0 ? TRAD_PT_CM1.slice(0, 8) : diff === 1 ? TRAD_PT_CM1 : [...TRAD_PT_CM1, ...TRAD_PT_CM2.slice(0, 6)];
-  } else if (estCE2()) {
-    liste = diff === 0 ? TRAD_PT_CE2.slice(0, 8) : diff === 1 ? TRAD_PT_CE2 : [...TRAD_PT_CE1, ...TRAD_PT_CE2];
-  } else if (estCE1()) {
-    liste = diff === 0 ? TRAD_PT_CE1.slice(0, 8) : diff === 1 ? TRAD_PT_CE1 : [...TRAD_PT_CE1, ...TRAD_PT_CE2.slice(0, 6)];
-  } else {
-    liste = diff === 0 ? TRAD_PT_CP.slice(0, 8) : diff === 1 ? TRAD_PT_CP : [...TRAD_PT_CP, ...TRAD_PT_CE1.slice(0, 6)];
-  }
-  const item = liste[Math.floor(Math.random() * liste.length)];
-
-  elQuestion.innerHTML =
-    "<p style='font-size:0.9rem;margin-bottom:0.4rem'>Comment dit-on en portugais ?</p>" +
-    `<p style="font-size:2.2rem;font-weight:700;color:var(--primaire);margin:0">${item.fr}</p>`;
-
-  const fausses = melanger(item.fausses).slice(0, 3);
-  const options = melanger([item.pt, ...fausses]);
-  setBonneReponse(options.indexOf(item.pt));
-
-  elChoix.innerHTML = "";
-  options.forEach((mot, idx) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "btn-choix";
-    b.style.fontSize = "1rem";
-    b.textContent = mot;
-    b.dataset.valeur = String(idx);
-    b.addEventListener("click", () => apresReponse(idx, b, getBonneReponse()));
-    elChoix.appendChild(b);
-  });
+  // Un mot du même thème pourrait être une deuxième bonne réponse.
+  const autres = pool.filter((p) => p.theme !== item.theme);
+  const fausses = melanger(autres).slice(0, 2).map((p) => tirer([p.syn, p.ant]));
+  proposerMots(bonne, [demanderSynonyme ? item.ant : item.syn, ...fausses]);
 }

@@ -30,12 +30,12 @@ const QUESTIONS = [
   { q: "🌳 De quoi a besoin une plante pour pousser ?", r: "De l'eau et du soleil", autres: ["Du chocolat", "Du sable seulement"], niveau: "cp" },
   { q: "🐸 Où vit la grenouille ?", r: "Près de l'eau", autres: ["Dans le désert", "Dans la neige"], niveau: "cp" },
   { q: "☀️ Quand fait-il jour ?", r: "Quand le soleil est levé", autres: ["Quand il y a la lune", "Quand il pleut"], niveau: "cp" },
-  { q: "🦷 Combien de mains as-tu ?", r: "Deux", autres: ["Une", "Quatre"], niveau: "cp" },
+  { q: "✋ Combien de mains as-tu ?", r: "Deux", autres: ["Une", "Quatre"], niveau: "cp" },
   { q: "🐄 Que nous donne la vache ?", r: "Du lait", autres: ["Des œufs", "Du miel"], niveau: "cp" },
   // CE1 — corps et animaux
   { q: "👃 Avec quel sens sens-tu une fleur ?", r: "L'odorat", autres: ["La vue", "Le toucher"], niveau: "ce1" },
   { q: "🐔 D'où vient le poussin ?", r: "D'un œuf", autres: ["D'une graine", "D'un nid de feuilles"], niveau: "ce1" },
-  { q: "🍂 En quelle saison les feuilles tombent ?", r: "L'automne", autres: ["L'été", "Le printemps"], niveau: "ce1" },
+  { q: "🍂 En quelle saison les feuilles tombent-elles ?", r: "L'automne", autres: ["L'été", "Le printemps"], niveau: "ce1" },
   { q: "🐛 En quoi se transforme la chenille ?", r: "En papillon", autres: ["En abeille", "En oiseau"], niveau: "ce1" },
   { q: "💧 Quels sont les 3 états de l'eau ?", r: "Solide, liquide, gazeux", autres: ["Chaud, froid, tiède", "Bleu, blanc, rouge"], niveau: "ce1" },
   // CE2 — fonctions du vivant

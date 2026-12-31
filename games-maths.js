@@ -99,6 +99,19 @@ function reponseAvecSuivi(jeu, val, btn, bonne, isText = false) {
   else apresReponse(val, btn, bonne);
 }
 
+// Si l'intervalle est trop étroit, on prend les voisins de la bonne réponse : sans cela la page se figeait.
+function completerChoix(base, bonne, min, max) {
+  const uniques = [...new Set(base)].filter((n) => Number.isFinite(n) && n >= min && n <= max && n !== bonne);
+  for (let essai = 0; uniques.length < 3 && essai < 30; essai++) {
+    const c = min + Math.floor(Math.random() * (max - min + 1));
+    if (c >= min && c <= max && c !== bonne && !uniques.includes(c)) uniques.push(c);
+  }
+  for (let ecart = 1; uniques.length < 3; ecart++) {
+    if (!uniques.includes(bonne + ecart)) uniques.push(bonne + ecart);
+  }
+  return melanger([bonne, ...uniques.slice(0, 3)]);
+}
+
 function propositionsAdditionIntelligentes(a, b, bonne, min, max) {
   // Erreur de retenue : additionne sans reporter la retenue des unités
   const sansCRetenue = Math.floor(a / 10) * 10 + Math.floor(b / 10) * 10 + (a % 10 + b % 10) % 10;
@@ -110,12 +123,7 @@ function propositionsAdditionIntelligentes(a, b, bonne, min, max) {
     Math.abs(a - b),       // confusion avec la soustraction
     sansCRetenue,          // oubli de la retenue (erreur fréquente)
   ];
-  const uniques = [...new Set(base)].filter((n) => Number.isFinite(n) && n >= min && n <= max && n !== bonne);
-  while (uniques.length < 3) {
-    const c = min + Math.floor(Math.random() * (max - min + 1));
-    if (c !== bonne && !uniques.includes(c)) uniques.push(c);
-  }
-  return melanger([bonne, ...uniques.slice(0, 3)]);
+  return completerChoix(base, bonne, min, max);
 }
 
 function propositionsSoustractionIntelligentes(total, enleve, bonne, min, max) {
@@ -129,12 +137,7 @@ function propositionsSoustractionIntelligentes(total, enleve, bonne, min, max) {
     sansEmprunt,           // oubli de l'emprunt (erreur fréquente)
     enleve,                // renvoie ce qu'on a enlevé
   ];
-  const uniques = [...new Set(base)].filter((n) => Number.isFinite(n) && n >= min && n <= max && n !== bonne);
-  while (uniques.length < 3) {
-    const c = min + Math.floor(Math.random() * (max - min + 1));
-    if (c !== bonne && !uniques.includes(c)) uniques.push(c);
-  }
-  return melanger([bonne, ...uniques.slice(0, 3)]);
+  return completerChoix(base, bonne, min, max);
 }
 
 // ── lancerCompte ──────────────────────────────────────────────────────────────
@@ -260,6 +263,7 @@ export function lancerCompte() {
         btn.className = "btn-choix";
         btn.style.fontSize = "2rem";
         btn.textContent = em;
+        btn.dataset.valeur = em;
         btn.addEventListener("click", () => apresReponseTexte(em, btn, moinsDe));
         elChoix.appendChild(btn);
       });
@@ -385,7 +389,7 @@ export function lancerAddition() {
       elQuestion.innerHTML = html;
       setBonneReponse(a);
       const minM = Math.max(1, a - 500);
-      const maxM = Math.min(9999, a + 500);
+      const maxM = a + 500;
       const propsM = propositionsAdditionIntelligentes(b, a, a, minM, maxM);
       activerIndiceGraduel("Cherche le nombre qui complète l'égalité.", "Fais total − premier nombre.");
       afficherChoix(propsM, (val, btn) => reponseAvecSuivi("addition", val, btn, getBonneReponse()));
@@ -400,7 +404,7 @@ export function lancerAddition() {
     elQuestion.innerHTML = html;
     setBonneReponse(total);
     const minCM1 = Math.max(100, total - 500);
-    const maxCM1 = Math.min(9999, total + 500);
+    const maxCM1 = total + 500;
     const props = propositionsAdditionIntelligentes(a, b, total, minCM1, maxCM1);
     activerIndiceGraduel("Aligne unités, dizaines, centaines.", "Calcule d'abord unités puis dizaines.");
     afficherChoix(props, (val, btn) => reponseAvecSuivi("addition", val, btn, getBonneReponse()));
@@ -419,7 +423,7 @@ export function lancerAddition() {
     elQuestion.innerHTML = html;
     setBonneReponse(total);
     const minCE2 = Math.max(100, total - 80);
-    const maxCE2 = Math.min(999, total + 80);
+    const maxCE2 = total + 80;
     const props = propositionsAdditionIntelligentes(a, b, total, minCE2, maxCE2);
     activerIndiceGraduel("Commence par les unités.", "Pose l'addition en colonne pour éviter les oublis.");
     afficherChoix(props, (val, btn) => reponseAvecSuivi("addition", val, btn, getBonneReponse()));
@@ -523,7 +527,7 @@ export function lancerAddition() {
   elQuestion.innerHTML = html;
   setBonneReponse(total);
   const pmin = Math.max(2, total - 15);
-  const pmax = Math.min(95, total + 15);
+  const pmax = total + 15;
   const props = propositionsAdditionIntelligentes(a, b, total, pmin, pmax);
   activerIndiceGraduel("Sépare dizaines et unités.", "Additionne les unités puis les dizaines.");
   afficherChoix(props, (val, btn) => reponseAvecSuivi("addition", val, btn, getBonneReponse()));
@@ -557,7 +561,7 @@ export function lancerSoustraction() {
       "<p style='font-size:0.78rem;color:#888;margin-top:0.4rem'>💡 Essaie la soustraction posée ✏️</p>";
     setBonneReponse(reste);
     const minCM2s = Math.max(0, reste - 5000);
-    const maxPropCM2s = Math.min(99998, reste + 5000);
+    const maxPropCM2s = reste + 5000;
     const props = propositionsSoustractionIntelligentes(total, enleve, reste, minCM2s, maxPropCM2s);
     activerIndiceGraduel("Soustrais colonne par colonne.", "Pose l'opération et vérifie avec une addition inverse.");
     afficherChoix(props, (val, btn) => reponseAvecSuivi("soustraction", val, btn, getBonneReponse()));
@@ -576,7 +580,7 @@ export function lancerSoustraction() {
       "<p style='font-size:0.78rem;color:#888;margin-top:0.4rem'>💡 Pense à la soustraction posée</p>";
     setBonneReponse(reste);
     const minCM1s = Math.max(0, reste - 500);
-    const maxPropCM1s = Math.min(9998, reste + 500);
+    const maxPropCM1s = reste + 500;
     const props = propositionsSoustractionIntelligentes(total, enleve, reste, minCM1s, maxPropCM1s);
     activerIndiceGraduel("Commence par les unités.", "Si besoin, emprunte une dizaine.");
     afficherChoix(props, (val, btn) => reponseAvecSuivi("soustraction", val, btn, getBonneReponse()));
@@ -610,7 +614,7 @@ export function lancerSoustraction() {
     elQuestion.innerHTML = html;
     setBonneReponse(reste);
     const minPropCE2s = Math.max(0, reste - 80);
-    const maxPropCE2s = Math.min(998, reste + 80);
+    const maxPropCE2s = reste + 80;
     const props = propositionsSoustractionIntelligentes(total, enleve, reste, minPropCE2s, maxPropCE2s);
     activerIndiceGraduel("Regarde combien on enlève en tout.", "Tu peux vérifier avec reste + enlevé = total.");
     afficherChoix(props, (val, btn) => reponseAvecSuivi("soustraction", val, btn, getBonneReponse()));
@@ -1368,36 +1372,18 @@ export function lancerPerlesDorees() {
 // ── lancerPlanche100 ──────────────────────────────────────────────────────────
 export function lancerPlanche100() {
   elTitre.textContent = "🔢 Planche des cent";
+  const min = estCE2() ? 101 : 1;
+  const max = estCE2() ? 999 : estCE1() ? 100 : 20;
 
-  let min, max, step;
-  if (estCE2()) {
-    step = 10;
-    min = 10; max = 990;
-  } else if (estCE1()) {
-    step = 1;
-    min = 1; max = 100;
-  } else {
-    step = 1;
-    min = 1; max = 20;
-  }
-
+  // Sur une vraie planche, les nombres en 0 et en 1 sont au bord : pas de voisin de l'autre côté.
   const plage = [];
-  for (let i = min; i <= max; i += step) plage.push(i);
+  for (let i = min; i <= max; i++) if (i % 10 > 1) plage.push(i);
   const n = plage[Math.floor(Math.random() * plage.length)];
   setBonneReponse(n);
 
-  function cellVal(v) {
-    if (v < min || v > max) return "·";
-    return String(v);
-  }
-
-  const noisins = [
-    [cellVal(n - step - step), cellVal(n - step - 1 * (estCE2() ? 10 : 1)), cellVal(n - step + step - step + step - step + step)],
-  ];
-
-  const row1 = [n - (estCE2() ? 11 : 11), n - (estCE2() ? 10 : 10), n - (estCE2() ? 9 : 9)];
-  const row2 = [n - (estCE2() ? 1 : 1), n, n + (estCE2() ? 1 : 1)];
-  const row3 = [n + (estCE2() ? 9 : 9), n + (estCE2() ? 10 : 10), n + (estCE2() ? 11 : 11)];
+  const row1 = [n - 11, n - 10, n - 9];
+  const row2 = [n - 1, n, n + 1];
+  const row3 = [n + 9, n + 10, n + 11];
 
   function tdVal(v) {
     if (v === n) return `<td class="planche-vide">?</td>`;
@@ -1416,8 +1402,8 @@ export function lancerPlanche100() {
     `<p style="font-size:0.9rem;margin-bottom:0.2rem">Quel nombre se cache sous le <strong style="color:var(--primaire)">?</strong> ?</p>` +
     tableHtml;
 
-  const pmin = Math.max(min, n - step * 5);
-  const pmax = Math.min(max, n + step * 5);
+  const pmin = Math.max(min, n - 5);
+  const pmax = Math.min(max, n + 5);
   const props = propositionsAvecBonne(n, pmin, pmax, 3);
   afficherChoix(props, (val, btn) => apresReponse(val, btn, getBonneReponse()));
 }
@@ -1506,7 +1492,7 @@ export function lancerDecimaux() {
       "<p style='font-size:0.9rem;margin:0 0 0.4rem'>Quel nombre est représenté ?</p>" +
       `<p class="equation" style="font-size:1.6rem;font-weight:700">${entN} unités + ${decN} dixièmes</p>`;
     const fausses = [];
-    const variants = [[entN + 1, decN], [entN, decN + 1], [entN - 1 > 0 ? entN - 1 : entN + 2, decN]];
+    const variants = [[entN + 1, decN], [entN, decN === 9 ? 8 : decN + 1], [entN - 1 > 0 ? entN - 1 : entN + 2, decN]];
     for (const [e, d] of variants) {
       const s = e + "," + d;
       if (!fausses.includes(s) && s !== nombreStr) fausses.push(s);
@@ -1656,5 +1642,5 @@ export function lancerPourquoi() {
     <p style="font-size:0.85rem;color:#64748b">Choisis le bon raisonnement :</p>`;
 
   const toutes = melanger([q.bonne, ...q.fausses.slice(0, 3)]);
-  afficherChoix(toutes, (val, btn) => apresReponse(val, btn, getBonneReponse()));
+  afficherChoixTexte(toutes, getBonneReponse());
 }

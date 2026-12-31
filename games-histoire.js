@@ -30,7 +30,7 @@ const QUESTIONS = [
   { q: "⏳ Qui est né avant toi dans la famille ?", r: "Tes grands-parents", autres: ["Ton petit frère", "Tes enfants"], niveau: "cp" },
   { q: "🏰 Où habitaient les rois et les reines autrefois ?", r: "Dans un château", autres: ["Dans un immeuble", "Dans une caravane"], niveau: "cp" },
   { q: "🕰️ Qu'utilisait-on avant les voitures pour se déplacer ?", r: "Le cheval", autres: ["L'avion", "Le métro"], niveau: "cp" },
-  { q: "📜 Comment appelle-t-on une histoire très ancienne ?", r: "Le passé", autres: ["Le futur", "Le présent"], niveau: "cp" },
+  { q: "📜 Hier, l'an dernier, il y a très longtemps : comment ça s'appelle ?", r: "Le passé", autres: ["Le futur", "Le présent"], niveau: "cp" },
   // CE1 — vie d'autrefois
   { q: "🔥 Que faisaient les hommes préhistoriques pour s'éclairer et se réchauffer ?", r: "Du feu", autres: ["De l'électricité", "Des bougies parfumées"], niveau: "ce1" },
   { q: "🦣 Quel grand animal poilu chassaient les hommes préhistoriques ?", r: "Le mammouth", autres: ["Le lion", "Le dinosaure"], niveau: "ce1" },
@@ -40,7 +40,7 @@ const QUESTIONS = [
   // CE2 — Antiquité et Moyen Âge
   { q: "🏺 Quel peuple ancien a construit les pyramides ?", r: "Les Égyptiens", autres: ["Les Romains", "Les Vikings"], niveau: "ce2" },
   { q: "⚔️ Qui vivait dans les châteaux forts au Moyen Âge ?", r: "Les chevaliers", autres: ["Les astronautes", "Les cow-boys"], niveau: "ce2" },
-  { q: "🛡️ Quel peuple gaulois résistait aux Romains ?", r: "Les Gaulois", autres: ["Les Égyptiens", "Les Grecs"], niveau: "ce2" },
+  { q: "🛡️ Quel peuple vivait en France avant l'arrivée des Romains ?", r: "Les Gaulois", autres: ["Les Égyptiens", "Les Grecs"], niveau: "ce2" },
   { q: "📜 Comment appelle-t-on les dessins préhistoriques sur les parois des grottes ?", r: "Des peintures rupestres", autres: ["Des photos", "Des affiches"], niveau: "ce2" },
   { q: "🏛️ Dans quel pays sont nés les Jeux olympiques ?", r: "En Grèce", autres: ["En Italie", "En Égypte"], niveau: "ce2" },
   // CM1 — grandes périodes et personnages
