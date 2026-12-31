@@ -29,106 +29,75 @@ function filtrerParNiveau(donnees, niveauActuel, mappingNiveaux) {
   return donnees.filter(d => niveaux.includes(d.niveau));
 }
 
-// ── 1. VOCABULAIRE RÉSEAUX (semantic fields) ────────────────────────────────
-const VOCAB_RESEAUX_DONNEES = [
-  // CP - Animaux simples
-  { mot: "chat", synonymes: ["minou", "félin"], domaine: "animaux", niveau: "cp" },
-  { mot: "chien", synonymes: ["cabot", "toutou"], domaine: "animaux", niveau: "cp" },
-  { mot: "oiseau", synonymes: ["volatile", "piou"], domaine: "animaux", niveau: "cp" },
-  { mot: "poisson", synonymes: ["nageoire", "aquatique"], domaine: "animaux", niveau: "cp" },
-  { mot: "papillon", synonymes: ["insecte", "lépidoptère"], domaine: "animaux", niveau: "cp" },
-  // CP - Lieux simples
-  { mot: "maison", synonymes: ["demeure", "logis"], domaine: "lieux", niveau: "cp" },
-  { mot: "école", synonymes: ["classe", "établissement"], domaine: "lieux", niveau: "cp" },
-  { mot: "parc", synonymes: ["jardin", "jeu"], domaine: "lieux", niveau: "cp" },
-  // CE1 - Animaux
-  { mot: "chat", synonymes: ["félin", "minou", "matou"], domaine: "animaux", niveau: "ce1" },
-  { mot: "chien", synonymes: ["canidé", "cabot", "clebs"], domaine: "animaux", niveau: "ce1" },
-  { mot: "oiseau", synonymes: ["volatile", "ailé", "bestiole"], domaine: "animaux", niveau: "ce1" },
-  { mot: "poisson", synonymes: ["aquatique", "écaille", "nageur"], domaine: "animaux", niveau: "ce1" },
-  { mot: "papillon", synonymes: ["insecte", "ailé", "lépidoptère"], domaine: "animaux", niveau: "ce1" },
-  { mot: "araignée", synonymes: ["arachnide", "tisserand", "arthropode"], domaine: "animaux", niveau: "ce1" },
-  // CE1 - Lieux
-  { mot: "maison", synonymes: ["demeure", "logis", "habitation"], domaine: "lieux", niveau: "ce1" },
-  { mot: "école", synonymes: ["établissement", "institution", "collège"], domaine: "lieux", niveau: "ce1" },
-  { mot: "parc", synonymes: ["jardin", "verdure", "espace vert"], domaine: "lieux", niveau: "ce1" },
-  { mot: "forêt", synonymes: ["bois", "futaie", "bosquet"], domaine: "lieux", niveau: "ce1" },
-  { mot: "plage", synonymes: ["rivage", "côte", "littoral"], domaine: "lieux", niveau: "ce1" },
-  { mot: "montagne", synonymes: ["pic", "sommet", "chaîne"], domaine: "lieux", niveau: "ce1" },
-  // CE2 - Adjectifs positifs
-  { mot: "beau", synonymes: ["joli", "magnifique", "splendide"], domaine: "adjectifs", niveau: "ce2" },
-  { mot: "coloré", synonymes: ["vivant", "bariolé", "éclatant"], domaine: "adjectifs", niveau: "ce2" },
-  { mot: "rapide", synonymes: ["véloce", "agile", "prompt"], domaine: "adjectifs", niveau: "ce2" },
-  { mot: "grand", synonymes: ["imposant", "vaste", "énorme"], domaine: "adjectifs", niveau: "ce2" },
-  { mot: "petit", synonymes: ["minuscule", "menu", "microscopique"], domaine: "adjectifs", niveau: "ce2" },
-  { mot: "fort", synonymes: ["puissant", "robuste", "musclé"], domaine: "adjectifs", niveau: "ce2" },
-  { mot: "faible", synonymes: ["frêle", "chétif", "fragile"], domaine: "adjectifs", niveau: "ce2" },
-  { mot: "chaud", synonymes: ["brûlant", "torride", "brillant"], domaine: "adjectifs", niveau: "ce2" },
-  // CM1 - Émotions
-  { mot: "content", synonymes: ["joyeux", "heureux", "satisfait"], domaine: "émotions", niveau: "cm1" },
-  { mot: "triste", synonymes: ["mélancolique", "morose", "abattu"], domaine: "émotions", niveau: "cm1" },
-  { mot: "peur", synonymes: ["effroi", "frayeur", "angoisse"], domaine: "émotions", niveau: "cm1" },
-  { mot: "surprise", synonymes: ["stupéfaction", "étonnement", "choc"], domaine: "émotions", niveau: "cm1" },
-  { mot: "amour", synonymes: ["affection", "tendresse", "passion"], domaine: "émotions", niveau: "cm1" },
-  { mot: "colère", synonymes: ["rage", "fureur", "irritation"], domaine: "émotions", niveau: "cm1" },
-  { mot: "jalousie", synonymes: ["envie", "convoitise", "dépit"], domaine: "émotions", niveau: "cm1" },
-  { mot: "honte", synonymes: ["gêne", "confusion", "déshonneur"], domaine: "émotions", niveau: "cm1" },
-  // CM2 - Qualités
-  { mot: "colérique", synonymes: ["furieux", "rageur", "irascible"], domaine: "qualités", niveau: "cm2" },
-  { mot: "studieux", synonymes: ["appliqué", "travailleur", "diligent"], domaine: "qualités", niveau: "cm2" },
-  { mot: "généreux", synonymes: ["altruiste", "bienveillant", "charitable"], domaine: "qualités", niveau: "cm2" },
-  { mot: "égoïste", synonymes: ["intéressé", "avare", "cupide"], domaine: "qualités", niveau: "cm2" },
-  { mot: "fidèle", synonymes: ["loyal", "constant", "dévoué"], domaine: "qualités", niveau: "cm2" },
-  { mot: "honnête", synonymes: ["intègre", "sincère", "loyal"], domaine: "qualités", niveau: "cm2" },
-  { mot: "courageux", synonymes: ["brave", "intrépide", "vaillant"], domaine: "qualités", niveau: "cm2" },
-  { mot: "intelligent", synonymes: ["brillant", "perspicace", "sagace"], domaine: "qualités", niveau: "cm2" },
-  // CM2 - Sentiments/États
-  { mot: "espoir", synonymes: ["attente", "confiance", "optimisme"], domaine: "états", niveau: "cm2" },
-  { mot: "doute", synonymes: ["hésitation", "incertitude", "perplexité"], domaine: "états", niveau: "cm2" },
-  { mot: "culpabilité", synonymes: ["remords", "repentance", "contrition"], domaine: "états", niveau: "cm2" },
-  { mot: "nostalgie", synonymes: ["regret", "saudade", "mélancolie"], domaine: "états", niveau: "cm2" },
-];
+const NIVEAUX_CUMULES = {
+  cp: ["cp"],
+  ce1: ["cp", "ce1"],
+  ce2: ["cp", "ce1", "ce2"],
+  cm1: ["ce2", "cm1"],
+  cm2: ["cm1", "cm2"],
+};
 
-export function lancerVocabReseaux() {
-  const diff = getDifficulte();
-  const niveau = getNiveauCourant();
-  const niveauFiltres = {
-    cp: ["cp"],
-    ce1: ["cp", "ce1"],
-    ce2: ["cp", "ce1", "ce2"],
-    cm1: ["cp", "ce1", "ce2", "cm1"],
-    cm2: ["cp", "ce1", "ce2", "cm1", "cm2"],
-  };
-  const donnees = filtrerParNiveau(VOCAB_RESEAUX_DONNEES, niveau, niveauFiltres);
-  if (donnees.length === 0) { elQuestion.innerHTML = "<p>Pas encore de questions pour ce niveau.</p>"; return; }
-  const item = donnees[Math.floor(Math.random() * donnees.length)];
-  const nbChoix = 2 + diff; // 2, 3 ou 4 options
+function tirerQuestion(donnees) {
+  const possibles = filtrerParNiveau(donnees, getNiveauCourant(), NIVEAUX_CUMULES);
+  return possibles[Math.floor(Math.random() * possibles.length)];
+}
 
-  elTitre.textContent = "🧠 Vocabulaire Réseaux";
-  elQuestion.innerHTML = `
-    <p>Quel mot est un synonyme de <strong>"${item.mot}"</strong> ?</p>
-    <p style="font-size:0.9rem;color:#666;margin-top:0.5rem">Domaine: <em>${item.domaine}</em></p>
-  `;
-
-  const niveauxActuels = niveauFiltres[niveau];
-  const distracteurs = VOCAB_RESEAUX_DONNEES
-    .filter(d => d.mot !== item.mot && niveauxActuels.includes(d.niveau))
-    .flatMap(d => d.synonymes)
-    .slice(0, 5);
-
-  const options = melanger([...item.synonymes, ...distracteurs]).slice(0, nbChoix);
-  const bonIndex = options.indexOf(item.synonymes[0]);
-  setBonneReponse(bonIndex);
-
+function proposerMots(bonne, fausses) {
+  setBonneReponse(bonne);
   elChoix.innerHTML = "";
-  options.forEach((opt, idx) => {
+  melanger([bonne, ...fausses]).forEach((mot) => {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "btn-choix";
-    btn.textContent = opt;
-    btn.addEventListener("click", () => apresReponse(idx, btn, bonIndex));
+    btn.textContent = mot;
+    btn.dataset.valeur = mot;
+    btn.addEventListener("click", () => apresReponseTexte(mot, btn, bonne));
     elChoix.appendChild(btn);
   });
+}
+
+// ── 1. VOCABULAIRE RÉSEAUX (semantic fields) ────────────────────────────────
+const VOCAB_RESEAUX_DONNEES = [
+  { mot: "beau", bonne: "joli", fausses: ["laid", "lourd", "petit"], niveau: "cp" },
+  { mot: "petit", bonne: "minuscule", fausses: ["géant", "rapide", "rouge"], niveau: "cp" },
+  { mot: "content", bonne: "joyeux", fausses: ["triste", "fatigué", "grand"], niveau: "cp" },
+  { mot: "bateau", bonne: "navire", fausses: ["avion", "vélo", "port"], niveau: "cp" },
+  { mot: "vélo", bonne: "bicyclette", fausses: ["voiture", "roue", "train"], niveau: "cp" },
+  { mot: "crier", bonne: "hurler", fausses: ["chuchoter", "dormir", "manger"], niveau: "cp" },
+  { mot: "finir", bonne: "terminer", fausses: ["commencer", "courir", "ouvrir"], niveau: "cp" },
+  { mot: "maison", bonne: "habitation", fausses: ["jardin", "route", "forêt"], niveau: "ce1" },
+  { mot: "forêt", bonne: "bois", fausses: ["plage", "désert", "montagne"], niveau: "ce1" },
+  { mot: "peur", bonne: "frayeur", fausses: ["joie", "colère", "faim"], niveau: "ce1" },
+  { mot: "commencer", bonne: "débuter", fausses: ["finir", "oublier", "tomber"], niveau: "ce1" },
+  { mot: "drôle", bonne: "amusant", fausses: ["triste", "ennuyeux", "sérieux"], niveau: "ce1" },
+  { mot: "docteur", bonne: "médecin", fausses: ["patient", "facteur", "boulanger"], niveau: "ce1" },
+  { mot: "magnifique", bonne: "splendide", fausses: ["horrible", "banal", "minuscule"], niveau: "ce2" },
+  { mot: "fort", bonne: "robuste", fausses: ["faible", "léger", "timide"], niveau: "ce2" },
+  { mot: "chaud", bonne: "brûlant", fausses: ["glacé", "humide", "sec"], niveau: "ce2" },
+  { mot: "regarder", bonne: "observer", fausses: ["écouter", "ignorer", "parler"], niveau: "ce2" },
+  { mot: "énorme", bonne: "gigantesque", fausses: ["minuscule", "étroit", "léger"], niveau: "ce2" },
+  { mot: "casser", bonne: "briser", fausses: ["réparer", "coller", "ranger"], niveau: "ce2" },
+  { mot: "triste", bonne: "mélancolique", fausses: ["joyeux", "furieux", "curieux"], niveau: "cm1" },
+  { mot: "colère", bonne: "fureur", fausses: ["calme", "tristesse", "surprise"], niveau: "cm1" },
+  { mot: "surprise", bonne: "étonnement", fausses: ["habitude", "ennui", "chagrin"], niveau: "cm1" },
+  { mot: "honnête", bonne: "sincère", fausses: ["menteur", "timide", "distrait"], niveau: "cm1" },
+  { mot: "courageux", bonne: "brave", fausses: ["peureux", "paresseux", "bavard"], niveau: "cm1" },
+  { mot: "fatigué", bonne: "épuisé", fausses: ["reposé", "affamé", "pressé"], niveau: "cm1" },
+  { mot: "généreux", bonne: "altruiste", fausses: ["égoïste", "prudent", "orgueilleux"], niveau: "cm2" },
+  { mot: "doute", bonne: "incertitude", fausses: ["certitude", "espoir", "regret"], niveau: "cm2" },
+  { mot: "colérique", bonne: "irascible", fausses: ["paisible", "craintif", "jovial"], niveau: "cm2" },
+  { mot: "perspicace", bonne: "clairvoyant", fausses: ["naïf", "maladroit", "distrait"], niveau: "cm2" },
+  { mot: "fidèle", bonne: "loyal", fausses: ["traître", "hésitant", "sévère"], niveau: "cm2" },
+  { mot: "studieux", bonne: "appliqué", fausses: ["négligent", "bavard", "étourdi"], niveau: "cm2" },
+];
+
+export function lancerVocabReseaux() {
+  const item = tirerQuestion(VOCAB_RESEAUX_DONNEES);
+  elTitre.textContent = "🧠 Vocabulaire Réseaux";
+  elQuestion.innerHTML = `
+    <p>Quel mot veut dire presque la même chose que <strong>« ${item.mot} »</strong> ?</p>
+  `;
+  proposerMots(item.bonne, item.fausses.slice(0, 1 + getDifficulte()));
 }
 
 // ── 2. PROBLÈMES PROGRESSIFS (step-by-step problem solving) ─────────────────
@@ -162,7 +131,7 @@ const PROBLEMES_DONNEES = [
   { enonce: "Une confiserie a 30 chocolats. Elle en vend 12 le matin et 8 l'après-midi. Combien en reste-t-il ?", reponse: 10, etapes: ["12 + 8 = 20", "30 - 20 = ?"], niveau: "cm2" },
   { enonce: "Thomas avait 15€. Il achète 2 livres à 3€ chacun. Combien lui reste-t-il ?", reponse: 9, etapes: ["2 × 3 = 6", "15 - 6 = ?"], niveau: "cm2" },
   { enonce: "Une boulangerie a 4 plateaux avec 12 croissants chacun. Elle en vend 25. Combien reste-t-il ?", reponse: 23, etapes: ["4 × 12 = 48", "48 - 25 = ?"], niveau: "cm2" },
-  { enonce: "Luc a 35 images. Il en donne un quart à son ami. Combien en reste-t-il ?", reponse: 26, etapes: ["35 ÷ 4 ≈ 8,75 → 8 ou 9", "35 - 9 = 26"], niveau: "cm2" },
+  { enonce: "Luc a 36 images. Il en donne un quart à son ami. Combien lui en reste-t-il ?", reponse: 27, etapes: ["36 ÷ 4 = 9", "36 - 9 = ?"], niveau: "cm2" },
 ];
 
 export function lancerProblèmesProgressifs() {
@@ -358,218 +327,117 @@ export function lancerLectureExpress() {
 
 // ── 4. HOMOPHONES AVANCÉS (3-way homophones) ───────────────────────────────
 const HOMOPHONES_AVANCES = [
-  // CP
-  { mot: "ou", contextes: ["Tu veux du jus ou du lait?", "Où vas-tu?"], groupe: ["ou", "où"], niveau: "cp" },
-  { mot: "a", contextes: ["Il a un chat", "Va à l'école"], groupe: ["a", "à"], niveau: "cp" },
-  // CE1
-  { mot: "son", contextes: ["C'est son jouet", "Écoute le son"], groupe: ["son", "sont"], niveau: "ce1" },
-  { mot: "la", contextes: ["C'est la maison", "Regarde là"], groupe: ["la", "là"], niveau: "ce1" },
-  // CE2
-  { mot: "mer", contextes: ["la mer est bleue", "c'est ta mère"], groupe: ["mer", "mère"], niveau: "ce2" },
-  { mot: "ce", contextes: ["ce livre est beau", "se laver les mains"], groupe: ["ce", "se"], niveau: "ce2" },
-  // CM1
-  { mot: "saut", contextes: ["faire un saut", "un saut en longueur", "saut à la corde"], groupe: ["saut", "seau", "sceau"], niveau: "cm1" },
-  { mot: "pair", contextes: ["un nombre pair", "travailler de pair"], groupe: ["pair", "père", "paire"], niveau: "cm1" },
-  { mot: "cour", contextes: ["la cour de l'école", "la cour royale"], groupe: ["cour", "court", "courre"], niveau: "cm1" },
-  { mot: "ver", contextes: ["un ver de terre", "un vers de poésie"], groupe: ["ver", "vers", "verre"], niveau: "cm1" },
-  { mot: "chair", contextes: ["la chair d'une pomme", "une pomme à chair rouge"], groupe: ["chair", "chère", "cher"], niveau: "cm1" },
-  { mot: "foi", contextes: ["avoir confiance et foi", "de bonne foi"], groupe: ["foi", "foie", "fois"], niveau: "cm1" },
-  { mot: "mer", contextes: ["la mer Méditerranée", "naviguer sur la mer"], groupe: ["mer", "mère", "maire"], niveau: "cm1" },
-  { mot: "où", contextes: ["Où vas-tu?", "sais-tu où j'habite?"], groupe: ["où", "ou"], niveau: "cm1" },
-  // CM2
-  { mot: "son", contextes: ["le son d'une cloche", "son livre à lui"], groupe: ["son", "sont", "sonne"], niveau: "cm2" },
-  { mot: "leur", contextes: ["c'est leur maison", "je leur parle"], groupe: ["leur", "leurs", "leurre"], niveau: "cm2" },
-  { mot: "cent", contextes: ["cent personnes", "c'est magnifique!"], groupe: ["cent", "sens", "sans"], niveau: "cm2" },
-  { mot: "cher", contextes: ["Mon cher ami", "C'est très cher"], groupe: ["cher", "chair", "chère"], niveau: "cm2" },
-  { mot: "ce", contextes: ["ce livre est beau", "C'est mon ami"], groupe: ["ce", "se", "se"], niveau: "cm2" },
-  { mot: "dé", contextes: ["jouer aux dés", "dés à coudre"], groupe: ["dé", "dès", "des"], niveau: "cm2" },
-  { mot: "la", contextes: ["la première fois", "la note la"], groupe: ["la", "là", "las"], niveau: "cm2" },
+  { phrase: "Il ___ un chat.", bonne: "a", fausses: ["à"], niveau: "cp" },
+  { phrase: "Je vais ___ l'école.", bonne: "à", fausses: ["a"], niveau: "cp" },
+  { phrase: "Tu veux du jus ___ du lait ?", bonne: "ou", fausses: ["où"], niveau: "cp" },
+  { phrase: "___ vas-tu ?", bonne: "Où", fausses: ["Ou"], niveau: "cp" },
+  { phrase: "Léo prend ___ sac.", bonne: "son", fausses: ["sont"], niveau: "ce1" },
+  { phrase: "Les enfants ___ contents.", bonne: "sont", fausses: ["son"], niveau: "ce1" },
+  { phrase: "Regarde ___-bas !", bonne: "là", fausses: ["la"], niveau: "ce1" },
+  { phrase: "___ maison est grande.", bonne: "La", fausses: ["Là"], niveau: "ce1" },
+  { phrase: "Le bateau est sur la ___.", bonne: "mer", fausses: ["mère", "maire"], niveau: "ce2" },
+  { phrase: "La ___ de Léo est gentille.", bonne: "mère", fausses: ["mer", "maire"], niveau: "ce2" },
+  { phrase: "___ livre est beau.", bonne: "Ce", fausses: ["Se"], niveau: "ce2" },
+  { phrase: "Il ___ lave les mains.", bonne: "se", fausses: ["ce"], niveau: "ce2" },
+  { phrase: "Elle remplit un ___ d'eau.", bonne: "seau", fausses: ["saut", "sceau"], niveau: "cm1" },
+  { phrase: "Elle fait un ___ en longueur.", bonne: "saut", fausses: ["seau", "sceau"], niveau: "cm1" },
+  { phrase: "Quatre est un nombre ___.", bonne: "pair", fausses: ["père", "paire"], niveau: "cm1" },
+  { phrase: "J'ai une nouvelle ___ de chaussures.", bonne: "paire", fausses: ["père", "pair"], niveau: "cm1" },
+  { phrase: "Les élèves jouent dans la ___ de l'école.", bonne: "cour", fausses: ["court", "cours"], niveau: "cm1" },
+  { phrase: "Un ___ de terre sort du sol.", bonne: "ver", fausses: ["vers", "verre"], niveau: "cm1" },
+  { phrase: "Je bois un ___ d'eau.", bonne: "verre", fausses: ["ver", "vers"], niveau: "cm1" },
+  { phrase: "Il était une ___ un petit renard.", bonne: "fois", fausses: ["foi", "foie"], niveau: "cm1" },
+  { phrase: "Je ___ parle souvent.", bonne: "leur", fausses: ["leurs", "leurre"], niveau: "cm2" },
+  { phrase: "Les élèves rangent ___ cahiers.", bonne: "leurs", fausses: ["leur", "leurre"], niveau: "cm2" },
+  { phrase: "Ce vélo coûte ___ euros.", bonne: "cent", fausses: ["sans", "sang"], niveau: "cm2" },
+  { phrase: "Il est parti ___ son manteau.", bonne: "sans", fausses: ["cent", "sang"], niveau: "cm2" },
+  { phrase: "___ mon meilleur ami.", bonne: "C'est", fausses: ["S'est", "Ces"], niveau: "cm2" },
+  { phrase: "Il ___ trompé de route.", bonne: "s'est", fausses: ["c'est", "ses"], niveau: "cm2" },
+  { phrase: "___ fleurs sentent bon.", bonne: "Ces", fausses: ["C'est", "S'est"], niveau: "cm2" },
+  { phrase: "Le roi pose son ___ sur la lettre.", bonne: "sceau", fausses: ["seau", "saut"], niveau: "cm2" },
+  { phrase: "___ son arrivée, il a souri.", bonne: "Dès", fausses: ["Des", "Dé"], niveau: "cm2" },
 ];
 
 export function lancerHomophonesAvances() {
-  const diff = getDifficulte();
-  const niveau = getNiveauCourant();
-  const niveauFiltres = {
-    cp: ["cp"],
-    ce1: ["cp", "ce1"],
-    ce2: ["cp", "ce1", "ce2"],
-    cm1: ["cp", "ce1", "ce2", "cm1"],
-    cm2: ["cp", "ce1", "ce2", "cm1", "cm2"],
-  };
-  const donnees = filtrerParNiveau(HOMOPHONES_AVANCES, niveau, niveauFiltres);
-  if (donnees.length === 0) { elQuestion.innerHTML = "<p>Pas encore d'homophones pour ce niveau.</p>"; return; }
-  const item = donnees[Math.floor(Math.random() * donnees.length)];
-  const contexte = item.contextes[Math.floor(Math.random() * item.contextes.length)];
-
+  const item = tirerQuestion(HOMOPHONES_AVANCES);
   elTitre.textContent = "🎯 Homophones Avancés";
   elQuestion.innerHTML = `
-    <p>Complète cette phrase avec le bon homophone:</p>
+    <p>Complète la phrase avec le bon mot :</p>
     <p style="font-size:1.2rem;font-weight:700;color:var(--primaire);margin-top:0.5rem;">
-      ${contexte}
+      ${item.phrase}
     </p>
-    <p style="font-size:0.9rem;color:#666;margin-top:0.5rem;">Homophones: ${item.groupe.join(" / ")}</p>
   `;
-
-  const options = melanger(item.groupe);
-  setBonneReponse(options.indexOf(item.mot));
-
-  elChoix.innerHTML = "";
-  options.forEach((opt, idx) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "btn-choix";
-    btn.textContent = opt;
-    btn.addEventListener("click", () => apresReponse(idx, btn, options.indexOf(item.mot)));
-    elChoix.appendChild(btn);
-  });
+  proposerMots(item.bonne, item.fausses);
 }
 
 // ── 5. PONCTUATION PUZZLE (punctuation recognition) ────────────────────────
 const PONCTUATION_DONNEES = [
-  // CP
-  { phrase: "Bonjour maman", correct: "Bonjour, maman.", ponctuation: "virgule et point", niveau: "cp" },
-  { phrase: "Comment tu appelles", correct: "Comment tu t'appelles?", ponctuation: "point d'interrogation", niveau: "cp" },
-  { phrase: "C'est genial", correct: "C'est génial!", ponctuation: "point d'exclamation", niveau: "cp" },
-  { phrase: "Tu veux jouer", correct: "Tu veux jouer?", ponctuation: "point d'interrogation", niveau: "cp" },
-  // CE1
-  { phrase: "Tu aimes les chats", correct: "Tu aimes les chats?", ponctuation: "point d'interrogation", niveau: "ce1" },
-  { phrase: "Regarde le ciel", correct: "Regarde le ciel!", ponctuation: "point d'exclamation", niveau: "ce1" },
-  { phrase: "Bonjour comment allez-vous", correct: "Bonjour, comment allez-vous?", ponctuation: "virgule et point d'interrogation", niveau: "ce1" },
-  // CE2
-  { phrase: "Bonjour comment allez-vous", correct: "Bonjour, comment allez-vous?", ponctuation: "virgule et point d'interrogation", niveau: "ce2" },
-  { phrase: "Est-ce que tu viens", correct: "Est-ce que tu viens?", ponctuation: "point d'interrogation", niveau: "ce2" },
-  { phrase: "Regarde le ciel bleu", correct: "Regarde le ciel bleu!", ponctuation: "point d'exclamation", niveau: "ce2" },
-  { phrase: "J'aime les pommes les poires et les raisins", correct: "J'aime les pommes, les poires et les raisins.", ponctuation: "virgules et point", niveau: "ce2" },
-  { phrase: "Quel est ton prénom", correct: "Quel est ton prénom?", ponctuation: "point d'interrogation", niveau: "ce2" },
-  { phrase: "Au revoir mon ami", correct: "Au revoir, mon ami!", ponctuation: "virgule et point d'exclamation", niveau: "ce2" },
-  // CM1
-  { phrase: "Marie crie Attention", correct: "Marie crie: Attention!", ponctuation: "deux-points et point d'exclamation", niveau: "cm1" },
-  { phrase: "Les fruits pommes oranges bananes", correct: "Les fruits: pommes, oranges, bananes.", ponctuation: "deux-points, virgules et point", niveau: "cm1" },
-  { phrase: "Le renard rusé entra dans la maison", correct: "Le renard rusé entra dans la maison.", ponctuation: "point", niveau: "cm1" },
-  { phrase: "As-tu vu mon chat noir", correct: "As-tu vu mon chat noir?", ponctuation: "point d'interrogation", niveau: "cm1" },
-  { phrase: "Quelle journée formidable", correct: "Quelle journée formidable!", ponctuation: "point d'exclamation", niveau: "cm1" },
-  { phrase: "Les disciplines principales sont le français l'anglais et les maths", correct: "Les disciplines principales sont: le français, l'anglais et les maths.", ponctuation: "deux-points, virgules et point", niveau: "cm1" },
-  // CM2
-  { phrase: "pourquoi tu ris", correct: "Pourquoi tu ris?", ponctuation: "majuscule et point d'interrogation", niveau: "cm2" },
-  { phrase: "Mon ami dit Viens vite", correct: "Mon ami dit: \"Viens vite!\"", ponctuation: "guillemets, deux-points, point d'exclamation", niveau: "cm2" },
-  { phrase: "J'adore les trois choses suivantes lire jouer danser", correct: "J'adore les trois choses suivantes: lire, jouer, danser.", ponctuation: "deux-points, virgules et point", niveau: "cm2" },
-  { phrase: "Est-ce vraiment possible", correct: "Est-ce vraiment possible?", ponctuation: "point d'interrogation", niveau: "cm2" },
-  { phrase: "Les quatre saisons sont printemps été automne hiver", correct: "Les quatre saisons sont: printemps, été, automne, hiver.", ponctuation: "deux-points et virgules", niveau: "cm2" },
+  { bonne: "Où est mon chat ?", fausses: ["Où est mon chat.", "Où est mon chat,"], niveau: "cp" },
+  { bonne: "Comment t'appelles-tu ?", fausses: ["Comment t'appelles-tu.", "Comment, t'appelles-tu"], niveau: "cp" },
+  { bonne: "Le chat dort.", fausses: ["Le chat dort,", "Le chat. dort"], niveau: "cp" },
+  { bonne: "Comme tu es grand !", fausses: ["Comme tu es grand ?", "Comme tu, es grand"], niveau: "cp" },
+  { bonne: "Est-ce que tu viens ?", fausses: ["Est-ce que tu viens.", "Est-ce que, tu viens !"], niveau: "ce1" },
+  { bonne: "Quelle heure est-il ?", fausses: ["Quelle heure est-il.", "Quelle, heure est-il !"], niveau: "ce1" },
+  { bonne: "J'ai un chat, un chien et un lapin.", fausses: ["J'ai un chat un chien et un lapin.", "J'ai, un chat un chien et un lapin."], niveau: "ce1" },
+  { bonne: "Au marché, j'achète des pommes, des poires et du raisin.", fausses: ["Au marché j'achète, des pommes des poires et du raisin.", "Au, marché j'achète des pommes des poires, et du raisin."], niveau: "ce2" },
+  { bonne: "Bonjour, comment allez-vous ?", fausses: ["Bonjour comment, allez-vous ?", "Bonjour, comment allez-vous."], niveau: "ce2" },
+  { bonne: "Quel est ton prénom ?", fausses: ["Quel est ton prénom.", "Quel est, ton prénom !"], niveau: "ce2" },
+  { bonne: "Marie crie : « Attention ! »", fausses: ["Marie : crie « Attention ! »", "Marie crie « : Attention » !"], niveau: "cm1" },
+  { bonne: "Voici mes fruits préférés : la pomme, la poire et la banane.", fausses: ["Voici mes fruits : préférés la pomme, la poire et la banane.", "Voici, mes fruits préférés la pomme la poire et la banane."], niveau: "cm1" },
+  { bonne: "Ce matin, il pleut.", fausses: ["Ce matin il, pleut.", "Ce, matin il pleut."], niveau: "cm1" },
+  { bonne: "Mon ami dit : « Viens vite ! »", fausses: ["Mon ami : dit « Viens vite ! »", "Mon ami dit « : Viens vite » !"], niveau: "cm2" },
+  { bonne: "Il y a quatre saisons : le printemps, l'été, l'automne et l'hiver.", fausses: ["Il y a : quatre saisons le printemps, l'été, l'automne et l'hiver.", "Il y a quatre saisons, le printemps : l'été l'automne et l'hiver."], niveau: "cm2" },
+  { bonne: "Paul, mon voisin, joue du piano.", fausses: ["Paul, mon voisin joue, du piano.", "Paul mon, voisin, joue du piano."], niveau: "cm2" },
+  { bonne: "« Où vas-tu ? » demande Léa.", fausses: ["« Où vas-tu » demande Léa ?", "Où vas-tu ? « demande Léa. »"], niveau: "cm2" },
 ];
 
 export function lancerPonctuationPuzzle() {
-  const diff = getDifficulte();
-  const niveau = getNiveauCourant();
-  const niveauFiltres = {
-    cp: ["cp"],
-    ce1: ["cp", "ce1"],
-    ce2: ["cp", "ce1", "ce2"],
-    cm1: ["cp", "ce1", "ce2", "cm1"],
-    cm2: ["cp", "ce1", "ce2", "cm1", "cm2"],
-  };
-  const donnees = filtrerParNiveau(PONCTUATION_DONNEES, niveau, niveauFiltres);
-  if (donnees.length === 0) { elQuestion.innerHTML = "<p>Pas encore de ponctuation pour ce niveau.</p>"; return; }
-  const item = donnees[Math.floor(Math.random() * donnees.length)];
-
+  const item = tirerQuestion(PONCTUATION_DONNEES);
   elTitre.textContent = "✏️ Ponctuation Puzzle";
-  elQuestion.innerHTML = `
-    <p>Ajoute la ponctuation correcte à cette phrase:</p>
-    <p style="font-size:1.1rem;font-weight:700;color:var(--primaire);margin:1rem 0;padding:0.8rem;background:#f5f5f5;border-radius:0.5rem;">
-      ${item.phrase}
-    </p>
-    <p style="font-size:0.85rem;color:#666;">Indice: ${item.ponctuation}</p>
-  `;
-
-  const correcteLower = item.correct.toLowerCase();
-  const input = document.createElement("input");
-  input.type = "text";
-  input.placeholder = "Tape la phrase complète...";
-  input.style.cssText = "width:100%;padding:0.5rem;font-size:1rem;border:2px solid var(--primaire);border-radius:0.4rem;margin-bottom:0.5rem;";
-
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "btn-choix";
-  btn.textContent = "✓ Vérifier";
-  btn.addEventListener("click", () => {
-    const reponse = input.value.trim().toLowerCase();
-    const match = reponse === correcteLower;
-    apresReponseTexte(match ? "correct" : "faux", btn, "correct");
-  });
-
-  elChoix.innerHTML = "";
-  elChoix.appendChild(input);
-  elChoix.appendChild(btn);
-  input.focus();
+  elQuestion.innerHTML = "<p>Quelle phrase est bien ponctuée ?</p>";
+  proposerMots(item.bonne, item.fausses);
 }
 
 // ── 6. AMIS DES MOTS (word families and rhyming) ────────────────────────────
 const AMIS_DONNEES = [
-  // CP
-  { famille: "chat", mots: ["chaton", "chateau", "chaud"], mot_correct: "chaton", niveau: "cp" },
-  { famille: "maison", mots: ["maître", "mail", "maire"], mot_correct: "maître", niveau: "cp" },
-  { famille: "eau", mots: ["eaux", "eau", "eau"], mot_correct: "eaux", niveau: "cp" },
-  { famille: "pain", mots: ["panier", "pane", "peintre"], mot_correct: "panier", niveau: "cp" },
-  { famille: "sol", mots: ["soleil", "sola", "soldat"], mot_correct: "soleil", niveau: "cp" },
-  // CE1
-  { famille: "pain", mots: ["panier", "boulanger", "banneau"], mot_correct: "panier", niveau: "ce1" },
-  { famille: "chat", mots: ["chateau", "chaton", "chaussure"], mot_correct: "chaton", niveau: "ce1" },
-  { famille: "sol", mots: ["solde", "solitaire", "solide"], mot_correct: "solide", niveau: "ce1" },
-  { famille: "lait", mots: ["laiterie", "relais", "laitage"], mot_correct: "laiterie", niveau: "ce1" },
-  { famille: "feu", mots: ["feuille", "feutre", "feuillade"], mot_correct: "feuille", niveau: "ce1" },
-  { famille: "eau", mots: ["eauement", "eaux", "eautier"], mot_correct: "eaux", niveau: "ce1" },
-  // CE2
-  { famille: "dormir", mots: ["dortoir", "dorme", "dormition"], mot_correct: "dortoir", niveau: "ce2" },
-  { famille: "lire", mots: ["lisible", "liraire", "lirait"], mot_correct: "lisible", niveau: "ce2" },
-  { famille: "porter", mots: ["portable", "porteur", "portique"], mot_correct: "portable", niveau: "ce2" },
-  { famille: "voir", mots: ["visible", "voyeur", "voiture"], mot_correct: "visible", niveau: "ce2" },
-  { famille: "chant", mots: ["chanteur", "chantille", "chantage"], mot_correct: "chanteur", niveau: "ce2" },
-  { famille: "marcher", mots: ["marcheur", "marche", "marchand"], mot_correct: "marcheur", niveau: "ce2" },
-  // CM1
-  { famille: "beauté", mots: ["beau", "beautifier", "beaucoup"], mot_correct: "beau", niveau: "cm1" },
-  { famille: "liberté", mots: ["libre", "librement", "libertaire"], mot_correct: "libre", niveau: "cm1" },
-  { famille: "terre", mots: ["terrasse", "terrain", "terrier"], mot_correct: "terrain", niveau: "cm1" },
-  { famille: "ciel", mots: ["celestial", "cielo", "cieux"], mot_correct: "celestial", niveau: "cm1" },
-  { famille: "jour", mots: ["journée", "journal", "sojourner"], mot_correct: "journée", niveau: "cm1" },
-  { famille: "nuit", mots: ["nocturne", "nuitée", "minuit"], mot_correct: "nocturne", niveau: "cm1" },
-  // CM2
-  { famille: "vrai", mots: ["vraiment", "véracité", "vérifier"], mot_correct: "vraiment", niveau: "cm2" },
-  { famille: "fort", mots: ["fortement", "forteresse", "fortun"], mot_correct: "forteresse", niveau: "cm2" },
-  { famille: "jeune", mots: ["jeunesse", "rajeunir", "juvene"], mot_correct: "jeunesse", niveau: "cm2" },
-  { famille: "mort", mots: ["mortalité", "mortaise", "mortifier"], mot_correct: "mortalité", niveau: "cm2" },
+  { famille: "chat", bonne: "chaton", fausses: ["château", "chaud"], niveau: "cp" },
+  { famille: "dent", bonne: "dentiste", fausses: ["danse", "dimanche"], niveau: "cp" },
+  { famille: "jardin", bonne: "jardinier", fausses: ["jambe", "journal"], niveau: "cp" },
+  { famille: "fleur", bonne: "fleuriste", fausses: ["farine", "fleuve"], niveau: "cp" },
+  { famille: "lait", bonne: "laitier", fausses: ["laine", "lettre"], niveau: "cp" },
+  { famille: "terre", bonne: "terrain", fausses: ["terrible", "tortue"], niveau: "ce1" },
+  { famille: "école", bonne: "écolier", fausses: ["colle", "écran"], niveau: "ce1" },
+  { famille: "chant", bonne: "chanteur", fausses: ["chantier", "champ"], niveau: "ce1" },
+  { famille: "jour", bonne: "journée", fausses: ["jouet", "joue"], niveau: "ce1" },
+  { famille: "dent", bonne: "dentifrice", fausses: ["danger", "dedans"], niveau: "ce1" },
+  { famille: "dormir", bonne: "dortoir", fausses: ["dorer", "dossier"], niveau: "ce2" },
+  { famille: "lire", bonne: "lecture", fausses: ["litre", "lier"], niveau: "ce2" },
+  { famille: "porter", bonne: "portable", fausses: ["porcelaine", "poterie"], niveau: "ce2" },
+  { famille: "voir", bonne: "visible", fausses: ["voiture", "voile"], niveau: "ce2" },
+  { famille: "marcher", bonne: "marcheur", fausses: ["marchand", "marteau"], niveau: "ce2" },
+  { famille: "mer", bonne: "marin", fausses: ["mairie", "merle"], niveau: "ce2" },
+  { famille: "beau", bonne: "beauté", fausses: ["bateau", "bouée"], niveau: "cm1" },
+  { famille: "libre", bonne: "liberté", fausses: ["livre", "libellule"], niveau: "cm1" },
+  { famille: "ciel", bonne: "céleste", fausses: ["cil", "ciseau"], niveau: "cm1" },
+  { famille: "nuit", bonne: "nocturne", fausses: ["nuire", "nuage"], niveau: "cm1" },
+  { famille: "main", bonne: "manuel", fausses: ["mince", "matin"], niveau: "cm1" },
+  { famille: "temps", bonne: "temporaire", fausses: ["tente", "tampon"], niveau: "cm1" },
+  { famille: "vrai", bonne: "véracité", fausses: ["verre", "verrou"], niveau: "cm2" },
+  { famille: "fleur", bonne: "floral", fausses: ["flotte", "flaque"], niveau: "cm2" },
+  { famille: "jeune", bonne: "juvénile", fausses: ["jeûner", "juge"], niveau: "cm2" },
+  { famille: "mort", bonne: "mortel", fausses: ["mortier", "morceau"], niveau: "cm2" },
+  { famille: "œil", bonne: "oculaire", fausses: ["occuper", "ocre"], niveau: "cm2" },
+  { famille: "pied", bonne: "pédestre", fausses: ["piège", "pierre"], niveau: "cm2" },
 ];
 
 export function lancerAmisDesmots() {
-  const diff = getDifficulte();
-  const niveau = getNiveauCourant();
-  const niveauFiltres = {
-    cp: ["cp"],
-    ce1: ["cp", "ce1"],
-    ce2: ["cp", "ce1", "ce2"],
-    cm1: ["cp", "ce1", "ce2", "cm1"],
-    cm2: ["cp", "ce1", "ce2", "cm1", "cm2"],
-  };
-  const donnees = filtrerParNiveau(AMIS_DONNEES, niveau, niveauFiltres);
-  if (donnees.length === 0) { elQuestion.innerHTML = "<p>Pas encore de mots pour ce niveau.</p>"; return; }
-  const item = donnees[Math.floor(Math.random() * donnees.length)];
-
+  const item = tirerQuestion(AMIS_DONNEES);
   elTitre.textContent = "🤝 Amis des Mots";
   elQuestion.innerHTML = `
-    <p>Quel mot de la même famille que <strong>"${item.famille}"</strong>?</p>
-    <p style="font-size:0.9rem;color:#666;margin-top:0.5rem;font-style:italic;">Les mots d'une famille ont une racine commune</p>
+    <p>Quel mot est de la même famille que <strong>« ${item.famille} »</strong> ?</p>
+    <p style="font-size:0.9rem;color:#666;margin-top:0.5rem;font-style:italic;">Les mots d'une famille ont un sens en commun.</p>
   `;
-
-  const options = melanger(item.mots);
-  setBonneReponse(options.indexOf(item.mot_correct));
-
-  elChoix.innerHTML = "";
-  options.forEach((opt, idx) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "btn-choix";
-    btn.textContent = opt;
-    btn.addEventListener("click", () => apresReponse(idx, btn, options.indexOf(item.mot_correct)));
-    elChoix.appendChild(btn);
-  });
+  proposerMots(item.bonne, item.fausses);
 }
 
 // ── 7. COMPRÉHENSION AUDIO (audio-based listening comprehension) ────────────

@@ -4,11 +4,13 @@ const FAUTES = /saje|clazze|outaux|pronoun|\bwhere\b|\bsound\b|undefined|Rellis|
 
 const JEUX = [
   ["orthopuzzleCE1", "ce1"], ["orthopuzzleCE2", "ce2"], ["orthopuzzleCM1", "cm1"], ["orthopuzzleCM2", "cm2"],
+  ...["amisDesmots", "vocabReseaux", "homophonesAvances", "ponctuationPuzzle"]
+    .flatMap((jeu) => ["cp", "ce1", "ce2", "cm1", "cm2"].map((niveau) => [jeu, niveau])),
   ["doublesMalo", "ce1"], ["aller10Malo", "ce2"], ["compensationMalo", "cm1"], ["estimationMalo", "cm2"],
 ];
 
 for (const [jeu, niveau] of JEUX) {
-  test(`${jeu} : la bonne réponse est juste et toujours proposée`, async ({ page }) => {
+  test(`${jeu} (${niveau}) : la bonne réponse est juste et toujours proposée`, async ({ page }) => {
     await page.addInitScript((n) => {
       localStorage.setItem("maths-cp-genre", "fille");
       localStorage.setItem("maths-cp-niveau", n);
@@ -39,6 +41,7 @@ for (const [jeu, niveau] of JEUX) {
       expect(choix).toContain(bonne);
       expect(new Set(choix).size).toBe(choix.length);
       expect(question).not.toMatch(FAUTES);
+      if (jeu === "homophonesAvances") expect(question).toContain("___");
       const op = question.match(/^\s*(\d+) ([+−×-]) (\d+) = \?/);
       if (op) {
         const [a, b] = [Number(op[1]), Number(op[3])];
