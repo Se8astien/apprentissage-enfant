@@ -13,6 +13,7 @@ import {
   estCE2,
   estCM1,
   estCM2,
+  estGrand,
   melanger,
   propositionsAvecBonne,
   afficherChoix,
@@ -22,6 +23,7 @@ import {
 } from "./app-state.js";
 
 import { apresReponse, apresReponseTexte } from "./app-nav.js";
+import { avecDe, ecrireDecimal, faussesDecimales, nombreVoisin } from "./games-nombres.js";
 
 function afficherChoixTexte(options, bonne) {
   elChoix.innerHTML = "";
@@ -185,7 +187,7 @@ export function lancerCompte() {
 
     // 3 types de questions en rotation selon difficulté
     const typeQ = diff === 0 ? 0 : Math.floor(Math.random() * 3);
-    if (typeQ === 1) {
+    if (typeQ === 1 && !(nA === nB && nB === nC)) {
       // Combien de plus ?
       const maxN = Math.max(nA, nB, nC);
       const minN = Math.min(nA, nB, nC);
@@ -216,7 +218,7 @@ export function lancerCompte() {
       // Total
       setBonneReponse(total3);
       elQuestion.innerHTML =
-        `<p>Combien de ${set.label} <strong>en tout</strong> ?</p>` +
+        `<p>Combien ${avecDe(set.label)} <strong>en tout</strong> ?</p>` +
         `<p class="ligne-emojis petit">${lA}</p>` +
         `<p class="ligne-emojis petit">${lB}</p>` +
         `<p class="ligne-emojis petit">${lC}</p>`;
@@ -271,7 +273,7 @@ export function lancerCompte() {
       const total = nA + nB;
       setBonneReponse(total);
       elQuestion.innerHTML =
-        `<p>Combien de ${set.label} <strong>en tout</strong> ?</p>` +
+        `<p>Combien ${avecDe(set.label)} <strong>en tout</strong> ?</p>` +
         `<p class="ligne-emojis petit">${ligneA}</p>` +
         `<p class="ligne-emojis petit">${ligneB}</p>`;
       const props = propositionsAvecBonne(total, Math.max(4, total - 5), Math.min(28, total + 5), 3);
@@ -307,7 +309,7 @@ export function lancerCompte() {
     lignesHtml = `<p class="ligne-emojis${n > 8 ? " petit" : ""}">${Array(n).fill(emoji).join(" ")}</p>`;
   }
 
-  elQuestion.innerHTML = `<p>Combien de ${set.label} tu vois ?</p>${lignesHtml}`;
+  elQuestion.innerHTML = `<p>Combien ${avecDe(set.label)} tu vois ?</p>${lignesHtml}`;
   setBonneReponse(n);
   const props = propositionsAvecBonne(n, Math.max(1, n - 3), Math.min(maxN + 3, n + 3), 3);
   afficherChoix(props, (val, btn) => apresReponse(val, btn, getBonneReponse()));
@@ -344,36 +346,7 @@ export function lancerAddition() {
   let html;
 
   if (estCM2()) {
-    // CM2 : addition de décimaux simples (ex: 3,5 + 2,7)
-    const entA = 1 + Math.floor(Math.random() * 9);
-    const decA = 1 + Math.floor(Math.random() * 9);
-    const entB = 1 + Math.floor(Math.random() * 9);
-    const decB = 1 + Math.floor(Math.random() * 9);
-    a = entA + decA / 10;
-    b = entB + decB / 10;
-    total = Math.round((a + b) * 10) / 10;
-    const aStr = entA + "," + decA;
-    const bStr = entB + "," + decB;
-    const totalStr = Math.floor(total) + "," + (Math.round(total * 10) % 10);
-    setBonneReponse(totalStr);
-    html =
-      "<p style='font-size:0.88rem;margin:0 0 0.35rem'>Calcule cette addition :</p>" +
-      '<p class="equation" style="font-size:2.2rem;font-weight:700">' + aStr + " + " + bStr + " = ?</p>" +
-      "<p style='font-size:0.78rem;color:#888;margin-top:0.4rem'>💡 Aligne les virgules !</p>";
-    elQuestion.innerHTML = html;
-    const fausses = [];
-    const variants = [-1, 1, -2, 2, -11, 11];
-    for (const v of melanger(variants)) {
-      const candidate = Math.round(total * 10 + v);
-      if (candidate > 0) {
-        const cStr = Math.floor(candidate / 10) + "," + (candidate % 10);
-        if (!fausses.includes(cStr) && cStr !== totalStr) fausses.push(cStr);
-        if (fausses.length >= 3) break;
-      }
-    }
-    while (fausses.length < 3) fausses.push(Math.floor(total + fausses.length + 1) + ",0");
-    const options = melanger([totalStr, ...fausses.slice(0, 3)]);
-    afficherChoixTexte(options, getBonneReponse());
+    poserCalculDecimal("+", diff);
     return;
   }
 
@@ -412,7 +385,7 @@ export function lancerAddition() {
   }
 
   if (estCE2()) {
-    const maxCE21 = [300, 600, 999][diff];
+    const maxCE21 = [899, 4899, 9899][diff];
     total = 100 + Math.floor(Math.random() * maxCE21);
     a = 1 + Math.floor(Math.random() * (total - 1));
     b = total - a;
@@ -431,6 +404,22 @@ export function lancerAddition() {
   }
 
   if (!estCE1()) {
+    if (diff > 0 && Math.random() < 0.3 * diff) {
+      const da = 1 + Math.floor(Math.random() * 8);
+      const db = Math.floor(Math.random() * (10 - da));
+      const ua = diff === 1 ? 0 : Math.floor(Math.random() * 9);
+      const ub = diff === 1 && db ? 0 : 1 + Math.floor(Math.random() * (9 - ua));
+      a = da * 10 + ua;
+      b = db * 10 + ub;
+      total = a + b;
+      elQuestion.innerHTML = "<p>Calcule :</p>" +
+        '<p class="equation" style="font-size:2rem;margin-top:.75rem">' + a + " + " + b + " = ?</p>";
+      setBonneReponse(total);
+      activerIndiceGraduel("Compte d'abord les dizaines.", "Ajoute les dizaines, puis les unités.");
+      afficherChoix(propositionsAdditionIntelligentes(a, b, total, Math.max(2, total - 12), total + 12),
+        (val, btn) => reponseAvecSuivi("addition", val, btn, getBonneReponse()));
+      return;
+    }
     const maxCP = [5, 8, 10][diff];
     a = 1 + Math.floor(Math.random() * maxCP);
     b = 1 + Math.floor(Math.random() * maxCP);
@@ -466,8 +455,8 @@ export function lancerAddition() {
     return;
   }
 
-  // CE1 : addition jusqu'à 79
-  const maxCE1 = [30, 55, 79][diff];
+  // CE1 : nombres jusqu'à 1 000
+  const maxCE1 = [69, 299, 899][diff];
 
   // Rotation de variantes : complément à la dizaine ou addition standard
   // On évite de répéter la même forme 3× de suite
@@ -487,7 +476,7 @@ export function lancerAddition() {
       '<p class="equation" style="font-size:2.4rem;font-weight:700;margin-top:.75rem">' +
       a + " + ? = " + prochaineDiv + "</p>";
     if (diff === 1) {
-      html += '<p class="decomp-hint">💡 ' + a + " est à " + complement + " de " + prochaineDiv + '</p>';
+      html += '<p class="decomp-hint">💡 Compte de 1 en 1 à partir de ' + a + '</p>';
     }
     elQuestion.innerHTML = html;
     const propsC = propositionsAvecBonne(complement, Math.max(1, complement - 4), Math.min(9, complement + 4), 3);
@@ -589,9 +578,10 @@ export function lancerSoustraction() {
 
   if (estCE2()) {
     elTitre.textContent = "Je calcule";
-    const maxCE2s = [300, 600, 999][diff];
-    total = 100 + Math.floor(Math.random() * maxCE2s);
-    enleve = 1 + Math.floor(Math.random() * (total - 1));
+    const forceContexte = _devraitChanger("sous-ce2", "equation");
+    const useContexte = diff === 0 || forceContexte || (!_devraitChanger("sous-ce2", "contexte") && Math.random() < 0.4);
+    total = 100 + Math.floor(Math.random() * (useContexte ? 899 : [899, 4899, 9899][diff]));
+    enleve = 2 + Math.floor(Math.random() * (total - 3));
     reste = total - enleve;
     const CONTEXTES_CE2 = [
       "La bibliothèque a <strong>" + total + "</strong> livres. On en range <strong>" + enleve + "</strong> dans des caisses. Combien en reste-t-il sur les étagères ?",
@@ -599,8 +589,6 @@ export function lancerSoustraction() {
       "Un train transporte <strong>" + total + "</strong> voyageurs. À l'arrêt, <strong>" + enleve + "</strong> descendent. Combien restent dans le train ?",
     ];
     let html;
-    const forceContexte = _devraitChanger("sous-ce2", "equation");
-    const useContexte = diff === 0 || forceContexte || (!_devraitChanger("sous-ce2", "contexte") && Math.random() < 0.4);
     _trackVariante("sous-ce2", useContexte ? "contexte" : "equation");
     if (useContexte) {
       const ctx = CONTEXTES_CE2[Math.floor(Math.random() * CONTEXTES_CE2.length)];
@@ -622,10 +610,26 @@ export function lancerSoustraction() {
   }
 
   if (!estCE1()) {
+    if (diff > 0 && Math.random() < 0.3 * diff) {
+      const dt = 2 + Math.floor(Math.random() * 8);
+      const de = 1 + Math.floor(Math.random() * (dt - 1));
+      const u = diff === 1 ? 0 : Math.floor(Math.random() * 10);
+      total = dt * 10 + u;
+      enleve = de * 10;
+      reste = total - enleve;
+      elTitre.textContent = "Calcul en tête";
+      elQuestion.innerHTML = "<p>Calcule :</p>" +
+        '<p class="equation" style="font-size:2rem;margin-top:.75rem">' + total + " − " + enleve + " = ?</p>";
+      setBonneReponse(reste);
+      activerIndiceGraduel("Regarde les dizaines.", "Enlève les dizaines, garde les unités.");
+      afficherChoix(propositionsSoustractionIntelligentes(total, enleve, reste, Math.max(0, reste - 12), reste + 12),
+        (val, btn) => reponseAvecSuivi("soustraction", val, btn, getBonneReponse()));
+      return;
+    }
     const maxCPs = [10, 14, 20][diff];
     total = 4 + Math.floor(Math.random() * (maxCPs - 3));
   } else {
-    const maxCE1s = [30, 55, 79][diff];
+    const maxCE1s = [69, 299, 899][diff];
     total = 21 + Math.floor(Math.random() * Math.max(1, maxCE1s - 20));
   }
   enleve = 1 + Math.floor(Math.random() * (total - 1));
@@ -664,176 +668,86 @@ export function lancerSoustraction() {
   }
   setBonneReponse(reste);
   const minFinal = estCE1() ? Math.max(0, reste - 15) : 0;
-  const maxFinal = estCE1() ? Math.min(89, reste + 15) : Math.min(20, total);
+  const maxFinal = estCE1() ? reste + 15 : Math.min(20, total);
   const props = propositionsSoustractionIntelligentes(total, enleve, reste, minFinal, maxFinal);
   activerIndiceGraduel("Enlève d'abord les dizaines si c'est plus simple.", "Vérifie : résultat + nombre enlevé = total.");
   afficherChoix(props, (val, btn) => reponseAvecSuivi("soustraction", val, btn, getBonneReponse()));
 }
 
+function ecrireNombre(n) {
+  return n >= 10000 ? n.toLocaleString("fr-FR") : String(n);
+}
+
+const STYLE_COMPARE = 'class="equation" style="font-size:clamp(1.1rem,5vw,2rem);text-align:center;margin-top:0.5rem"';
+
+function poserComparaison(nombres, sens) {
+  const bonne = sens === "grand" ? Math.max(...nombres) : Math.min(...nombres);
+  setBonneReponse(bonne);
+  const consigne = nombres.length > 2
+    ? `Quel est le <strong>plus ${sens}</strong> de ces trois nombres ?`
+    : `Quel nombre est le <strong>plus ${sens}</strong> ?`;
+  elQuestion.innerHTML =
+    `<p>${consigne}</p><p ${STYLE_COMPARE}>${nombres.map(ecrireNombre).join(nombres.length > 2 ? " &nbsp; " : " &nbsp; ou &nbsp; ")}</p>`;
+  afficherChoix(melanger(nombres), (val, btn) => apresReponse(val, btn, getBonneReponse()));
+  elChoix.querySelectorAll("button").forEach((b) => { b.textContent = ecrireNombre(Number(b.dataset.valeur)); });
+}
+
+function poserSigne(a, b) {
+  setBonneReponse(a < b ? "<" : ">");
+  elQuestion.innerHTML =
+    "<p>Quel signe faut-il mettre entre ces deux nombres ?</p>" +
+    `<p ${STYLE_COMPARE}>${ecrireNombre(a)} &nbsp; <span style='color:#fd79a8'>?</span> &nbsp; ${ecrireNombre(b)}</p>` +
+    "<p style='font-size:0.78rem;color:#888;margin-top:0.3rem'>💡 Le signe \"ouvre la bouche\" vers le plus grand</p>";
+  afficherChoixTexte(["<", ">"], getBonneReponse());
+  elChoix.querySelectorAll("button").forEach((b) => { b.style.fontSize = "2rem"; b.style.fontWeight = "700"; });
+}
+
+function poserComparaisonDecimale(chiffres) {
+  const ent = 1 + Math.floor(Math.random() * 9);
+  const chA = 1;
+  const chB = chiffres;
+  const a = ent * 10 + 1 + Math.floor(Math.random() * 9);
+  let b = ent * 10 ** chB + 1 + Math.floor(Math.random() * (10 ** chB - 1));
+  if (a * 10 ** (chB - chA) === b) b += b % 10 === 9 ? -1 : 1;
+  const strA = ecrireDecimal(a, chA);
+  const strB = ecrireDecimal(b, chB);
+  setBonneReponse(a * 10 ** (chB - chA) > b ? strA : strB);
+  const deux = melanger([strA, strB]);
+  elQuestion.innerHTML =
+    "<p>Quel nombre à virgule est le <strong>plus grand</strong> ?</p>" +
+    `<p ${STYLE_COMPARE}>${deux.join(" &nbsp; ou &nbsp; ")}</p>`;
+  afficherChoixTexte(deux, getBonneReponse());
+}
+
 // ── lancerCompare ─────────────────────────────────────────────────────────────
 export function lancerCompare() {
   elTitre.textContent = "Le plus grand";
-  let a;
-  let b;
+  const diff = getDifficulte();
+  const [min, max] = estCM2() ? [[1e6, 1e7 - 1], [1e6, 1e8 - 1], [1e7, 1e9 - 1]][diff]
+    : estCM1() ? [[10000, 99999], [10000, 999999], [100000, 999999]][diff]
+    : estCE2() ? [[100, 999], [1000, 9999], [1000, 9999]][diff]
+    : estCE1() ? [[10, 99], [100, 999], [100, 999]][diff]
+    : [[1, 20], [10, 69], [10, 99]][diff];
+  const a = min + Math.floor(Math.random() * (max - min + 1));
+  const b = nombreAutre(a, min, max);
 
-  if (estCM2()) {
-    const type = Math.floor(Math.random() * 3);
-    if (type === 0) {
-      a = 100000 + Math.floor(Math.random() * 900000);
-      b = 100000 + Math.floor(Math.random() * 900000);
-      if (a === b) b = b < 999999 ? b + 1 : b - 1;
-      setBonneReponse(Math.max(a, b));
-      elQuestion.innerHTML =
-        "<p>Quel nombre est le <strong>plus grand</strong> ?</p>" +
-        '<p class="equation" style="font-size:clamp(1.2rem,5vw,1.8rem);text-align:center;margin-top:0.5rem">' +
-        a.toLocaleString("fr-FR") + " &nbsp; ou &nbsp; " + b.toLocaleString("fr-FR") + "</p>";
-      afficherChoix(melanger([a, b]), (val, btn) => apresReponse(val, btn, getBonneReponse()));
-    } else if (type === 1) {
-      let entA, decA, entB, decB, valA, valB;
-      do {
-        entA = 1 + Math.floor(Math.random() * 9);
-        decA = 1 + Math.floor(Math.random() * 9);
-        entB = 1 + Math.floor(Math.random() * 9);
-        decB = 1 + Math.floor(Math.random() * 9);
-        valA = entA + decA / 10;
-        valB = entB + decB / 10;
-      } while (valA === valB);
-      const strA = entA + "," + decA;
-      const strB = entB + "," + decB;
-      setBonneReponse(valA > valB ? strA : strB);
-      elQuestion.innerHTML =
-        "<p>Quel nombre décimal est le <strong>plus grand</strong> ?</p>" +
-        '<p class="equation" style="font-size:clamp(1.4rem,6vw,2.2rem);text-align:center;margin-top:0.5rem">' +
-        strA + " &nbsp; ou &nbsp; " + strB + "</p>";
-      elChoix.innerHTML = "";
-      [strA, strB].forEach(str => {
-        const btn = document.createElement("button");
-        btn.type = "button"; btn.className = "btn-choix";
-        btn.textContent = str; btn.dataset.valeur = str;
-        btn.addEventListener("click", () => apresReponseTexte(str, btn, getBonneReponse()));
-        elChoix.appendChild(btn);
-      });
-    } else {
-      a = 100000 + Math.floor(Math.random() * 900000);
-      b = 100000 + Math.floor(Math.random() * 900000);
-      let c = 100000 + Math.floor(Math.random() * 900000);
-      while (c === a || c === b) c = 100000 + Math.floor(Math.random() * 900000);
-      if (a === b) b = b < 999999 ? b + 1 : b - 1;
-      setBonneReponse(Math.min(a, b, c));
-      elQuestion.innerHTML =
-        "<p>Quel est le <strong>plus petit</strong> de ces trois nombres ?</p>" +
-        '<p class="equation" style="font-size:clamp(1.1rem,4.5vw,1.6rem);text-align:center;margin-top:0.5rem">' +
-        a.toLocaleString("fr-FR") + " &nbsp; " + b.toLocaleString("fr-FR") + " &nbsp; " + c.toLocaleString("fr-FR") + "</p>";
-      afficherChoix(melanger([a, b, c]), (val, btn) => apresReponse(val, btn, getBonneReponse()));
-    }
-    return;
+  if (estCM2() && Math.random() < 0.34) return poserComparaisonDecimale(diff === 0 ? 2 : 3);
+  const type = estCE1() || estCE2() || estCM1() || estCM2() ? Math.floor(Math.random() * 3) : 0;
+  if (type === 1) return poserSigne(a, b);
+  if (type === 2) {
+    let c = nombreAutre(a, min, max);
+    while (c === b) c = nombreAutre(a, min, max);
+    return poserComparaison([a, b, c], "petit");
   }
+  poserComparaison([a, b], "grand");
+}
 
-  if (estCM1()) {
-    if (Math.random() < 0.50) {
-      a = 10000 + Math.floor(Math.random() * 90000);
-      b = 10000 + Math.floor(Math.random() * 90000);
-      if (a === b) b = b < 99999 ? b + 1 : b - 1;
-      setBonneReponse(Math.max(a, b));
-      elQuestion.innerHTML =
-        "<p>Quel nombre est le <strong>plus grand</strong> ?</p>" +
-        '<p class="equation" style="font-size:clamp(1.3rem,5.5vw,2rem);text-align:center;margin-top:0.5rem">' +
-        a.toLocaleString("fr-FR") + " &nbsp; ou &nbsp; " + b.toLocaleString("fr-FR") + "</p>";
-      afficherChoix(melanger([a, b]), (val, btn) => apresReponse(val, btn, getBonneReponse()));
-    } else {
-      a = 10000 + Math.floor(Math.random() * 90000);
-      b = 10000 + Math.floor(Math.random() * 90000);
-      if (a === b) b = b < 99999 ? b + 1 : b - 1;
-      const symbole = a < b ? "<" : ">";
-      setBonneReponse(symbole);
-      elQuestion.innerHTML =
-        "<p>Quel signe faut-il mettre entre ces deux nombres ?</p>" +
-        '<p class="equation" style="font-size:clamp(1.3rem,5.5vw,2rem);text-align:center;margin-top:0.5rem">' +
-        a.toLocaleString("fr-FR") + " &nbsp; <span style='color:#fd79a8'>?</span> &nbsp; " + b.toLocaleString("fr-FR") + "</p>" +
-        "<p style='font-size:0.78rem;color:#888;margin-top:0.3rem'>💡 Le signe \"ouvre la bouche\" vers le plus grand</p>";
-      elChoix.innerHTML = "";
-      ["<", ">"].forEach(sym => {
-        const btn = document.createElement("button");
-        btn.type = "button"; btn.className = "btn-choix";
-        btn.style.fontSize = "2rem"; btn.style.fontWeight = "700";
-        btn.textContent = sym; btn.dataset.valeur = sym;
-        btn.addEventListener("click", () => apresReponseTexte(sym, btn, getBonneReponse()));
-        elChoix.appendChild(btn);
-      });
-    }
-    return;
-  }
-
-  if (estCE2()) {
-    if (Math.random() < 0.50) {
-      // 50% : deux nombres à 4 chiffres → plus grand
-      a = 1000 + Math.floor(Math.random() * 9000);
-      b = 1000 + Math.floor(Math.random() * 9000);
-      if (a === b) b = b < 9999 ? b + 1 : b - 1;
-      setBonneReponse(Math.max(a, b));
-      elQuestion.innerHTML =
-        "<p>Quel nombre est le <strong>plus grand</strong> ?</p>" +
-        '<p class="equation" style="font-size:clamp(1.4rem,6vw,2.2rem);text-align:center;margin-top:0.5rem">' +
-        a + " &nbsp; ou &nbsp; " + b + "</p>";
-      afficherChoix(melanger([a, b]), (val, btn) => apresReponse(val, btn, getBonneReponse()));
-    } else {
-      // 50% : trois nombres à 2 chiffres → plus petit
-      a = 10 + Math.floor(Math.random() * 90);
-      b = 10 + Math.floor(Math.random() * 90);
-      let c = 10 + Math.floor(Math.random() * 90);
-      while (c === a || c === b) c = 10 + Math.floor(Math.random() * 90);
-      if (a === b) b = b < 99 ? b + 1 : b - 1;
-      setBonneReponse(Math.min(a, b, c));
-      elQuestion.innerHTML =
-        "<p>Quel est le <strong>plus petit</strong> de ces trois nombres ?</p>" +
-        '<p class="equation" style="font-size:clamp(1.4rem,6vw,2.2rem);text-align:center;margin-top:0.5rem">' +
-        a + " &nbsp; " + b + " &nbsp; " + c + "</p>";
-      afficherChoix(melanger([a, b, c]), (val, btn) => apresReponse(val, btn, getBonneReponse()));
-    }
-    return;
-  }
-
-  if (!estCE1()) {
-    a = 1 + Math.floor(Math.random() * 20);
-    b = 1 + Math.floor(Math.random() * 20);
-  } else {
-    if (Math.random() < 0.30) {
-      a = 100 + Math.floor(Math.random() * 900);
-      b = 100 + Math.floor(Math.random() * 900);
-    } else {
-      a = 10 + Math.floor(Math.random() * 90);
-      b = 10 + Math.floor(Math.random() * 90);
-    }
-  }
-  if (a === b) b = b < 999 ? b + 1 : b - 1;
-
-  // CE1 : 40% chance de demander le symbole < > =
-  if (estCE1() && Math.random() < 0.40) {
-    const symbole = a < b ? "<" : ">";
-    setBonneReponse(symbole);
-    elQuestion.innerHTML =
-      "<p>Quel signe faut-il mettre entre ces deux nombres ?</p>" +
-      '<p class="equation" style="font-size:clamp(1.6rem,7vw,2.4rem);text-align:center;margin-top:0.5rem">' +
-      a + " &nbsp; <span style='color:#fd79a8'>?</span> &nbsp; " + b + "</p>" +
-      "<p style='font-size:0.78rem;color:#888;margin-top:0.3rem'>💡 Le signe \"ouvre la bouche\" vers le plus grand</p>";
-    elChoix.innerHTML = "";
-    ["<", ">"].forEach(sym => {
-      const btn = document.createElement("button");
-      btn.type = "button"; btn.className = "btn-choix";
-      btn.style.fontSize = "2rem"; btn.style.fontWeight = "700";
-      btn.textContent = sym; btn.dataset.valeur = sym;
-      btn.addEventListener("click", () => apresReponseTexte(sym, btn, getBonneReponse()));
-      elChoix.appendChild(btn);
-    });
-    return;
-  }
-
-  setBonneReponse(Math.max(a, b));
-  elQuestion.innerHTML =
-    "<p>Quel nombre est le <strong>plus grand</strong> ?</p>" +
-    '<p class="equation" style="font-size:clamp(1.6rem,7vw,2.4rem);text-align:center;margin-top:0.5rem">' +
-    a + " &nbsp; ou &nbsp; " + b + "</p>";
-  afficherChoix(melanger([a, b]), (val, btn) => apresReponse(val, btn, getBonneReponse()));
+// Une fois sur deux, un nombre très proche : regarder le premier chiffre ne suffit pas.
+function nombreAutre(a, min, max) {
+  if (a >= 100 && Math.random() < 0.5) return nombreVoisin(a);
+  let b = a;
+  while (b === a) b = min + Math.floor(Math.random() * (max - min + 1));
+  return b;
 }
 
 // ── lancerSuite ───────────────────────────────────────────────────────────────
@@ -861,22 +775,23 @@ export function lancerSuite() {
     debut = step * (1 + Math.floor(Math.random() * 10));
   } else if (estCE2()) {
     const stepPoolsCE2 = [
-      [1, 2, 5, 10],
-      [3, 4, 6, 7, 8, 9, 25, 50],
-      [3, 4, 6, 7, 8, 9, 25, 50, 100],
+      [2, 5, 10, 100],
+      [3, 4, 6, 8, 9, 25, 50, 100],
+      [3, 4, 6, 7, 8, 9, 25, 50, 100, 250],
     ];
     const pool = stepPoolsCE2[diff];
     step = pool[Math.floor(Math.random() * pool.length)];
-    debut = 1 + Math.floor(Math.random() * [100, 150, 200][diff]);
+    debut = 1 + Math.floor(Math.random() * [500, 4000, 8900][diff]);
   } else if (!estCE1()) {
-    step = diff === 0 ? 1 : (Math.random() < 0.35 ? 2 : 1);
-    debut = 1 + Math.floor(Math.random() * Math.max(1, 20 - step * 4));
+    const pasCP = [[1], [1, 2, 10], [1, 2, 5, 10]][diff];
+    step = pasCP[Math.floor(Math.random() * pasCP.length)];
+    debut = 1 + Math.floor(Math.random() * ([20, 69, 100][diff] - step * 4));
   } else {
     const r = Math.random();
     if (diff >= 1 && r < 0.20) step = 3;
     else if (diff >= 1 && r < 0.40) step = 4;
     else step = [1, 2, 5, 10][Math.floor(Math.random() * 4)];
-    debut = 1 + Math.floor(Math.random() * Math.max(1, [50, 75, 95][diff] - step * 4));
+    debut = 1 + Math.floor(Math.random() * Math.max(1, [99, 400, 990][diff] - step * 4));
   }
   const suite = [debut, debut + step, debut + step * 2, debut + step * 3, debut + step * 4];
   const indexCache = 1 + Math.floor(Math.random() * 3);
@@ -1363,7 +1278,7 @@ export function lancerPerlesDorees() {
   elQuestion.innerHTML =
     `<p class="equation" style="font-size:2.4rem;font-weight:700;margin-bottom:0.3rem">${n}</p>` +
     htmlPerles(mil || 0, cent || 0, diz || 0, un || 0) +
-    `<p style="font-size:0.95rem;margin-top:0.3rem">Combien de <strong>${question}</strong> dans ce nombre ?</p>`;
+    `<p style="font-size:0.95rem;margin-top:0.3rem">Combien ${avecDe(question)} dans ce nombre ?</p>`;
 
   const props = propositionsAvecBonne(bonne, 0, maxDigit, 3);
   afficherChoix(props, (val, btn) => apresReponse(val, btn, getBonneReponse()));
@@ -1409,124 +1324,93 @@ export function lancerPlanche100() {
 }
 
 // ── lancerDecimaux ────────────────────────────────────────────────────────────
+function pluriel(n, mot) {
+  return `${n} ${mot}${n > 1 ? "s" : ""}`;
+}
+
+// Le dernier chiffre n'est jamais 0, pour garder le bon nombre de chiffres après la virgule.
+function tirerDecimal(chiffres, maxEntier) {
+  const ent = 1 + Math.floor(Math.random() * maxEntier);
+  let suite = 0;
+  while (suite % 10 === 0) suite = Math.floor(Math.random() * 10 ** chiffres);
+  return ent * 10 ** chiffres + suite;
+}
+
+function poserCalculDecimal(signe, diff) {
+  const max = estCM2() ? [1, 2, 3][diff] : [1, 1, 2][diff];
+  const chA = 1 + Math.floor(Math.random() * max);
+  const chB = 1 + Math.floor(Math.random() * max);
+  const ch = Math.max(chA, chB);
+  let a = tirerDecimal(chA, diff === 0 ? 9 : 40) * 10 ** (ch - chA);
+  let b = tirerDecimal(chB, diff === 0 ? 9 : 40) * 10 ** (ch - chB);
+  if (signe === "−" && a < b) [a, b] = [b, a];
+  if (signe === "−" && a === b) a += 10 ** ch;
+  const total = signe === "+" ? a + b : a - b;
+  const bonne = ecrireDecimal(total, ch);
+  setBonneReponse(bonne);
+  elQuestion.innerHTML =
+    "<p style='font-size:0.9rem;margin:0 0 0.35rem'>Calcule :</p>" +
+    `<p class="equation" style="font-size:2rem;font-weight:700">${ecrireDecimal(a, ch)} ${signe} ${ecrireDecimal(b, ch)} = ?</p>` +
+    "<p style='font-size:0.78rem;color:#888;margin-top:0.4rem'>💡 Aligne les virgules !</p>";
+  afficherChoixTexte(melanger([bonne, ...faussesDecimales(total, ch)]), bonne);
+}
+
+function poserLectureDecimale(chiffres) {
+  const rangs = ["dixième", "centième", "millième"];
+  const n = tirerDecimal(chiffres, 9);
+  const c = [...String(n)].map(Number);
+  const bonne = ecrireDecimal(n, chiffres);
+  setBonneReponse(bonne);
+  const morceaux = [pluriel(c[0], "unité"), ...c.slice(1).map((v, i) => (v ? pluriel(v, rangs[i]) : "")).filter(Boolean)];
+  elQuestion.innerHTML =
+    "<p style='font-size:0.9rem;margin:0 0 0.4rem'>Quel nombre est-ce ?</p>" +
+    `<p class="equation" style="font-size:1.4rem;font-weight:700">${morceaux.join(" + ")}</p>`;
+  const pieges = [...(chiffres < 3 ? [ecrireDecimal(n, chiffres + 1)] : []), ...faussesDecimales(n, chiffres)];
+  afficherChoixTexte(melanger([bonne, ...[...new Set(pieges)].filter((p) => p !== bonne).slice(0, 3)]), bonne);
+}
+
+function poserArrondi(chiffres) {
+  const n = tirerDecimal(chiffres, 9);
+  const arrondi = Math.floor(n / 10 ** chiffres + 0.5);
+  setBonneReponse(arrondi);
+  elQuestion.innerHTML =
+    "<p style='font-size:0.9rem;margin:0 0 0.3rem'>Arrondis à l'unité la plus proche :</p>" +
+    `<p class="equation" style="font-size:2.4rem;font-weight:700">${ecrireDecimal(n, chiffres)}</p>` +
+    "<p style='font-size:0.78rem;color:#888'>💡 Regarde le premier chiffre après la virgule : 5 ou plus, on monte</p>";
+  afficherChoix(propositionsAvecBonne(arrondi, Math.max(0, arrondi - 3), arrondi + 3, 3),
+    (val, btn) => apresReponse(val, btn, getBonneReponse()));
+}
+
+function poserMultiplicationParDix(chiffres) {
+  const rang = 1 + Math.floor(Math.random() * 3);
+  const n = tirerDecimal(chiffres, 9);
+  const forme = (r) => ecrireDecimal(n * 1000 * 10 ** r, chiffres + 3);
+  const bonne = forme(rang);
+  setBonneReponse(bonne);
+  elQuestion.innerHTML =
+    "<p style='font-size:0.9rem;margin:0 0 0.3rem'>Calcule :</p>" +
+    `<div class="equation">${ecrireDecimal(n, chiffres)} × ${10 ** rang} = ?</div>` +
+    "<p style='font-size:0.78rem;color:#888'>💡 Chaque chiffre prend une valeur plus grande</p>";
+  const autres = [0, 1, 2, 3, 4].filter((r) => r !== rang);
+  afficherChoixTexte(melanger([bonne, ...melanger(autres).slice(0, 3).map(forme)]), bonne);
+}
+
 export function lancerDecimaux() {
   elTitre.textContent = "🔢 Décimaux";
   const diff = getDifficulte();
-
-  if (estCM2()) {
-    const type = Math.floor(Math.random() * 3);
-    if (type === 0) {
-      // addition de décimaux
-      const entA = 1 + Math.floor(Math.random() * 9);
-      const decA = 1 + Math.floor(Math.random() * 9);
-      const entB = 1 + Math.floor(Math.random() * 9);
-      const decB = 1 + Math.floor(Math.random() * 9);
-      const total = Math.round((entA + decA / 10 + entB + decB / 10) * 10) / 10;
-      const totalStr = Math.floor(total) + "," + (Math.round(total * 10) % 10);
-      setBonneReponse(totalStr);
-      elQuestion.innerHTML =
-        "<p style='font-size:0.9rem;margin:0 0 0.3rem'>Calcule :</p>" +
-        `<div class="equation">${entA},${decA} + ${entB},${decB} = ?</div>`;
-      const fausses = [];
-      for (const v of [-1, 1, -2, 2, 10, -10]) {
-        const c = Math.round(total * 10) + v;
-        if (c > 0) {
-          const s = Math.floor(c / 10) + "," + (c % 10);
-          if (!fausses.includes(s) && s !== totalStr) fausses.push(s);
-          if (fausses.length >= 3) break;
-        }
-      }
-      while (fausses.length < 3) fausses.push((Math.floor(total) + fausses.length + 1) + ",0");
-      afficherChoixTexte(melanger([totalStr, ...fausses.slice(0, 3)]), getBonneReponse());
-    } else if (type === 1) {
-      // multiplication par 10 ou 100
-      const facteurs = [10, 100, 1000];
-      const facteur = facteurs[Math.floor(Math.random() * facteurs.length)];
-      const entN = 1 + Math.floor(Math.random() * 9);
-      const decN = 1 + Math.floor(Math.random() * 9);
-      const nombre = entN + decN / 10;
-      const result = Math.round(nombre * facteur * 10) / 10;
-      setBonneReponse(result);
-      elQuestion.innerHTML =
-        "<p style='font-size:0.9rem;margin:0 0 0.3rem'>Calcule :</p>" +
-        `<div class="equation">${entN},${decN} × ${facteur} = ?</div>` +
-        "<p style='font-size:0.78rem;color:#888'>💡 Multiplie par " + facteur + " : déplace la virgule</p>";
-      const props = propositionsAvecBonne(result, Math.max(1, result - result / 2), result + result, 3);
-      afficherChoix(props, (val, btn) => apresReponse(val, btn, getBonneReponse()));
-    } else {
-      // soustraction de décimaux
-      const entA = 5 + Math.floor(Math.random() * 9);
-      const decA = 1 + Math.floor(Math.random() * 9);
-      const entB = 1 + Math.floor(Math.random() * (entA - 1));
-      const decB = 1 + Math.floor(Math.random() * 9);
-      const total = Math.round((entA + decA / 10 - entB - decB / 10) * 10) / 10;
-      if (total <= 0) { lancerDecimaux(); return; }
-      const totalStr = Math.floor(total) + "," + (Math.abs(Math.round(total * 10) % 10));
-      setBonneReponse(totalStr);
-      elQuestion.innerHTML =
-        "<p style='font-size:0.9rem;margin:0 0 0.3rem'>Calcule :</p>" +
-        `<div class="equation">${entA},${decA} − ${entB},${decB} = ?</div>`;
-      const fausses = [];
-      for (const v of [-1, 1, -2, 2, 10, -10]) {
-        const c = Math.round(total * 10) + v;
-        if (c > 0) {
-          const s = Math.floor(c / 10) + "," + (c % 10);
-          if (!fausses.includes(s) && s !== totalStr) fausses.push(s);
-          if (fausses.length >= 3) break;
-        }
-      }
-      while (fausses.length < 3) fausses.push((Math.floor(total) + fausses.length + 1) + ",0");
-      afficherChoixTexte(melanger([totalStr, ...fausses.slice(0, 3)]), getBonneReponse());
-    }
-    return;
-  }
-
-  // CM1
-  if (diff === 0) {
-    // lire un décimal : "3 unités + 7 dixièmes"
-    const entN = 1 + Math.floor(Math.random() * 9);
-    const decN = 1 + Math.floor(Math.random() * 9);
-    const nombreStr = entN + "," + decN;
-    setBonneReponse(nombreStr);
-    elQuestion.innerHTML =
-      "<p style='font-size:0.9rem;margin:0 0 0.4rem'>Quel nombre est représenté ?</p>" +
-      `<p class="equation" style="font-size:1.6rem;font-weight:700">${entN} unités + ${decN} dixièmes</p>`;
-    const fausses = [];
-    const variants = [[entN + 1, decN], [entN, decN === 9 ? 8 : decN + 1], [entN - 1 > 0 ? entN - 1 : entN + 2, decN]];
-    for (const [e, d] of variants) {
-      const s = e + "," + d;
-      if (!fausses.includes(s) && s !== nombreStr) fausses.push(s);
-    }
-    while (fausses.length < 3) fausses.push((entN + fausses.length + 1) + "," + decN);
-    afficherChoixTexte(melanger([nombreStr, ...fausses.slice(0, 3)]), getBonneReponse());
-  } else if (diff === 1) {
-    // comparer deux décimaux
-    const entA = 1 + Math.floor(Math.random() * 9);
-    const decA = Math.floor(Math.random() * 10);
-    let entB = 1 + Math.floor(Math.random() * 9);
-    let decB = Math.floor(Math.random() * 10);
-    while (entA === entB && decA === decB) decB = (decB + 1) % 10;
-    const aStr = entA + "," + decA;
-    const bStr = entB + "," + decB;
-    const bonneRep = (entA + decA / 10) > (entB + decB / 10) ? aStr : bStr;
-    setBonneReponse(bonneRep);
-    elQuestion.innerHTML =
-      "<p style='font-size:0.9rem;margin:0 0 0.3rem'>Quel nombre est le plus grand ?</p>" +
-      `<p class="equation" style="font-size:2rem;font-weight:700">${aStr} ou ${bStr}</p>`;
-    afficherChoixTexte(melanger([aStr, bStr]), getBonneReponse());
-  } else {
-    // arrondir à l'unité
-    const entN = 1 + Math.floor(Math.random() * 9);
-    const decN = 1 + Math.floor(Math.random() * 9);
-    const arrondi = decN >= 5 ? entN + 1 : entN;
-    setBonneReponse(arrondi);
-    elQuestion.innerHTML =
-      "<p style='font-size:0.9rem;margin:0 0 0.3rem'>Arrondis à l'unité la plus proche :</p>" +
-      `<p class="equation" style="font-size:2.4rem;font-weight:700">${entN},${decN}</p>` +
-      "<p style='font-size:0.78rem;color:#888'>💡 Si le chiffre après la virgule est ≥ 5, on arrondit vers le haut</p>";
-    const props = propositionsAvecBonne(arrondi, Math.max(1, arrondi - 3), arrondi + 3, 3);
-    afficherChoix(props, (val, btn) => apresReponse(val, btn, getBonneReponse()));
-  }
+  const chiffres = estCM2() ? [2, 3, 3][diff] : [1, 2, 2][diff];
+  const types = {
+    lire: () => poserLectureDecimale(chiffres),
+    comparer: () => poserComparaisonDecimale(Math.max(2, chiffres)),
+    arrondir: () => poserArrondi(chiffres),
+    ajouter: () => poserCalculDecimal("+", diff),
+    enlever: () => poserCalculDecimal("−", diff),
+    fois: () => poserMultiplicationParDix(Math.min(2, chiffres)),
+  };
+  const possibles = estCM2()
+    ? ["lire", "comparer", "ajouter", "enlever", "fois"]
+    : [["lire", "ajouter"], ["lire", "comparer", "ajouter"], ["comparer", "arrondir", "ajouter", "enlever"]][diff];
+  types[possibles[Math.floor(Math.random() * possibles.length)]]();
 }
 
 function pickShownEgalite(ok, spread) {
@@ -1554,39 +1438,38 @@ function afficherVraiFauxChoix() {
 
 export function lancerVraiFaux() {
   elTitre.textContent = "Vrai ou faux ?";
-  const nv = getNiveauCourant();
+  const diff = getDifficulte();
+  const entre = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
   let ok;
   let shown;
   let htmlLine;
-  if (nv === NIVEAU.CM2 && Math.random() < 0.42) {
-    const a = 5 + Math.floor(Math.random() * 8);
-    const b = 5 + Math.floor(Math.random() * 8);
+  if (estCM2() && Math.random() < 0.4) {
+    const a = entre(12, 95);
+    const b = entre(12, 95);
+    ok = a + b;
+    shown = pickShownEgalite(ok, 10);
+    htmlLine = `${ecrireDecimal(a, 1)} + ${ecrireDecimal(b, 1)} = ${ecrireDecimal(shown, 1)}`;
+  } else if (estGrand() && Math.random() < 0.6) {
+    const a = estCM2() ? entre(12, 39) : entre(11, 19);
+    const b = entre(4, 9);
     ok = a * b;
-    shown = pickShownEgalite(ok, 7);
+    shown = pickShownEgalite(ok, 10);
     htmlLine = `${a} × ${b} = ${shown}`;
-  } else if (nv === NIVEAU.CM2 || nv === NIVEAU.CM1) {
-    const a = 18 + Math.floor(Math.random() * 42);
-    const b = 18 + Math.floor(Math.random() * 42);
-    ok = a + b;
+  } else if (estCE2() && Math.random() < 0.4) {
+    const a = entre(3, 9);
+    const b = entre(3, 9);
+    ok = a * b;
     shown = pickShownEgalite(ok, 6);
-    htmlLine = `${a} + ${b} = ${shown}`;
-  } else if (nv === NIVEAU.CE2) {
-    const a = 8 + Math.floor(Math.random() * 25);
-    const b = 8 + Math.floor(Math.random() * 25);
-    ok = a + b;
-    shown = pickShownEgalite(ok, 5);
-    htmlLine = `${a} + ${b} = ${shown}`;
-  } else if (nv === NIVEAU.CE1) {
-    const a = 2 + Math.floor(Math.random() * 18);
-    const b = 2 + Math.floor(Math.random() * 18);
-    ok = a + b;
-    shown = pickShownEgalite(ok, 4);
-    htmlLine = `${a} + ${b} = ${shown}`;
+    htmlLine = `${a} × ${b} = ${shown}`;
   } else {
-    const a = 1 + Math.floor(Math.random() * 9);
-    const b = 1 + Math.floor(Math.random() * 9);
+    const [min, max, ecart] = estGrand() ? [[150, 900, 10], [500, 2500, 10], [1000, 4500, 10]][diff]
+      : estCE2() ? [[30, 150, 6], [100, 450, 10], [150, 900, 10]][diff]
+      : estCE1() ? [[5, 30, 4], [10, 60, 5], [20, 99, 10]][diff]
+      : [[1, 5, 3], [1, 9, 3], [3, 15, 3]][diff];
+    const a = entre(min, max);
+    const b = entre(min, max);
     ok = a + b;
-    shown = pickShownEgalite(ok, 3);
+    shown = pickShownEgalite(ok, ecart);
     htmlLine = `${a} + ${b} = ${shown}`;
   }
   const bonne = shown === ok ? 1 : 0;

@@ -11,6 +11,7 @@ import {
 } from "./app-state.js";
 
 import { apresReponse } from "./app-nav.js";
+import { poserSavoir } from "./games-outils.js";
 
 function filtrerParNiveau(donnees, niveauActuel, mappingNiveaux) {
   const niveaux = mappingNiveaux[niveauActuel] || Object.values(mappingNiveaux)[0];
@@ -158,6 +159,7 @@ function poserQuestionRegion() {
 }
 
 export function lancerGeographie() {
+  if (Math.random() < 0.6) return poserSavoir("geographie", "🌍 Géographie");
   const niveau = getNiveauCourant();
   const capitalesDispo = filtrerParNiveau(CAPITALES_DONNEES, niveau, NIVEAUX_CUMULES).length > 0;
   const regionsDispo = filtrerParNiveau(REGIONS_DONNEES, niveau, NIVEAUX_CUMULES).length > 0;

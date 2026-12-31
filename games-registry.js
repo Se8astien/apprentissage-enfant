@@ -22,6 +22,10 @@ const CHARGEURS = {
   dessin: () => import("./games-dessin.js"),
   abeille: () => import("./games-abeille.js"),
   phrases: () => import("./games-phrases.js"),
+  francais: () => import("./games-francais.js"),
+  donnees: () => import("./games-donnees.js"),
+  solides: () => import("./games-solides.js"),
+  hasard: () => import("./games-hasard.js"),
 };
 
 const JEU_SPEC = {
@@ -124,6 +128,11 @@ const JEU_SPEC = {
   dessin: ["dessin", "lancerDessin"],
   abeille: ["abeille", "lancerAbeille"],
   phraseOrdre: ["phrases", "lancerPhraseOrdre"],
+  typesPhrases: ["francais", "lancerTypesPhrases"],
+  prefixesSuffixes: ["francais", "lancerPrefixesSuffixes"],
+  donnees: ["donnees", "lancerDonnees"],
+  solides: ["solides", "lancerSolides"],
+  hasard: ["hasard", "lancerHasard"],
 };
 
 export const LISTE_IDS_JEUX = Object.freeze(Object.keys(JEU_SPEC));

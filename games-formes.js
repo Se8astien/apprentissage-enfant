@@ -17,6 +17,7 @@ import {
 } from "./app-state.js";
 
 import { apresReponse } from "./app-nav.js";
+import { proposerMots, tirer } from "./games-outils.js";
 
 // ── Formes ────────────────────────────────────────────────────────────────────
 const FORMES_CP  = ["cercle", "carré", "rectangle", "triangle", "losange"];
@@ -178,6 +179,32 @@ function svgFraction(num, denom, taille) {
   </svg>`;
 }
 
+const DENOMINATEURS = [3, 4, 5, 6, 8, 10];
+
+function poserFractionsAComparer() {
+  const d = tirer(DENOMINATEURS);
+  const [a, b] = melanger(Array.from({ length: d - 1 }, (_, i) => i + 1)).slice(0, 2);
+  const petite = Math.random() < 0.5;
+  elQuestion.innerHTML =
+    `<p style="margin:0 0 0.3rem">Quelle fraction est la <strong>plus ${petite ? "petite" : "grande"}</strong> ?</p>` +
+    `<div class="fraction-question" style="display:flex;justify-content:center;gap:1rem">${svgFraction(a, d, 100)}${svgFraction(b, d, 100)}</div>`;
+  proposerMots(`${petite ? Math.min(a, b) : Math.max(a, b)}/${d}`, [`${petite ? Math.max(a, b) : Math.min(a, b)}/${d}`]);
+}
+
+function poserCalculDeFractions() {
+  const d = tirer(DENOMINATEURS.filter((n) => n > 3));
+  const a = 1 + Math.floor(Math.random() * (d - 2));
+  const b = 1 + Math.floor(Math.random() * (d - 1 - a));
+  const ajouter = Math.random() < 0.5;
+  const bonne = a + b;
+  const [x, y, rep] = ajouter ? [a, b, bonne] : [bonne, b, a];
+  elQuestion.innerHTML =
+    `<p style="margin:0 0 0.3rem">Calcule. Les parts ont la même taille :</p>` +
+    `<p class="equation" style="font-size:2rem;font-weight:700">${x}/${d} ${ajouter ? "+" : "−"} ${y}/${d} = ?</p>`;
+  const autres = melanger(Array.from({ length: d }, (_, i) => i + 1).filter((n) => n !== rep)).slice(0, 3);
+  proposerMots(`${rep}/${d}`, autres.map((n) => `${n}/${d}`));
+}
+
 export function lancerFractions() {
   elTitre.textContent = "🍕 Fractions";
 
@@ -237,6 +264,11 @@ export function lancerFractions() {
     return;
   }
 
+  const diff = getDifficulte();
+  const type = diff === 0 ? "lire" : tirer(diff === 1 ? ["lire", "comparer"] : ["lire", "comparer", "calculer"]);
+  if (type === "comparer") return poserFractionsAComparer();
+  if (type === "calculer") return poserCalculDeFractions();
+
   const pool = estCE2()
     ? [
         { n: 1, d: 2 }, { n: 1, d: 4 }, { n: 3, d: 4 },
@@ -245,7 +277,7 @@ export function lancerFractions() {
         { n: 1, d: 6 }, { n: 5, d: 6 },
       ]
     : estCE1()
-    ? [{ n: 1, d: 2 }, { n: 1, d: 4 }, { n: 3, d: 4 }, { n: 1, d: 3 }, { n: 2, d: 3 }]
+    ? [{ n: 1, d: 2 }, { n: 1, d: 4 }, { n: 3, d: 4 }, { n: 1, d: 3 }, { n: 2, d: 3 }, { n: 1, d: 5 }, { n: 3, d: 5 }, { n: 1, d: 8 }, { n: 5, d: 8 }]
     : [{ n: 1, d: 2 }, { n: 1, d: 4 }, { n: 3, d: 4 }];
   const bonne = pool[Math.floor(Math.random() * pool.length)];
   setBonneReponse(bonne.n * 10 + bonne.d);
@@ -326,7 +358,7 @@ export function lancerSymetrie() {
     const item = AXES_DATA[Math.floor(Math.random() * AXES_DATA.length)];
     setBonneReponse(item.axes);
     elQuestion.innerHTML =
-      `<p style="font-size:0.88rem;margin:0 0 0.4rem">Combien d'<strong>axes de symétrie</strong> a ce ${item.nom} ?</p>` +
+      `<p style="font-size:0.88rem;margin:0 0 0.4rem">Combien d'<strong>axes de symétrie</strong> a ${item.nom === "hexagone" ? "cet" : "ce"} ${item.nom} ?</p>` +
       `<div class="forme-question">${item.svg}</div>`;
     const fausses = [1, 2, 3, 4, 5, 6].filter(n => n !== item.axes);
     const opts = melanger([item.axes, ...melanger(fausses).slice(0, 3)]);
@@ -342,7 +374,7 @@ export function lancerSymetrie() {
     return;
   }
 
-  if (estCE2()) {
+  if (Math.random() < 0.5) {
     const SYMETRIQUES = ["cercle", "carré", "rectangle", "triangle", "losange", "pentagone", "hexagone"];
     const estSym = Math.random() < 0.50;
     setBonneReponse(estSym ? 1 : 0);
@@ -369,15 +401,14 @@ export function lancerSymetrie() {
     return;
   }
 
-  const nbTypes = estCE1() ? 5 : 3;
-  const type = Math.floor(Math.random() * nbTypes);
+  const type = Math.floor(Math.random() * 5);
   setBonneReponse(1); // correct = miroir (gauche=true)
 
   elQuestion.innerHTML =
     `<p style="font-size:0.88rem;margin:0 0 0.4rem">Quelle est l'image <strong>miroir</strong> de cette figure (dans le 🪞) ?</p>` +
     `<div class="symetrie-question">${svgDemiFigure(type, 130, false)}</div>`;
 
-  const autresTypes = [0, 1, 2, 3, 4].filter(t => t !== type && (estCE1() || t < 3));
+  const autresTypes = [0, 1, 2, 3, 4].filter(t => t !== type);
   const [t1, t2] = melanger(autresTypes);
   const options = melanger([
     { val: 1, svg: svgDemiFigure(type, 78, true) },

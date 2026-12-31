@@ -14,7 +14,7 @@ export const GROUPES = {
   strategieMalo: { strategieMalo: DES_CE1, doublesMalo: [], aller10Malo: [], compensationMalo: [], estimationMalo: [] },
   monnaiece1: { monnaiece1: ["ce1", "ce2"], marcheMalin: ["cp", "ce1", "ce2"] },
   probleme: { probleme: DES_CE1, problemesProgressifs: TOUS },
-  fractions: { fractions: DES_CE2, fractionsCM: ["cm1", "cm2"], courseFractions: DES_CE2 },
+  fractions: { fractions: DES_CE1, fractionsCM: ["cm1", "cm2"], courseFractions: DES_CE2 },
   lectureTexte: {
     lectureTexte: DES_CE2,
     lectureExpress: ["cp", "ce1", "ce2", "cm1"],
@@ -29,6 +29,8 @@ export const GROUPES = {
     orthopuzzleCE1: [], orthopuzzleCE2: [], orthopuzzleCM1: [], orthopuzzleCM2: [],
   },
   conjugaison: { conjugaison: DES_CE1, conjugaisonMission: DES_CE1 },
+  ponctuationPuzzle: { ponctuationPuzzle: TOUS, typesPhrases: DES_CE1 },
+  amisDesmots: { amisDesmots: TOUS, prefixesSuffixes: DES_CE2 },
   durees: { durees: DES_CE1, horlogeExpress: DES_CE1, chronoDefi: DES_CE1 },
 };
 

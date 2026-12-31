@@ -388,6 +388,36 @@ const LECONS = {
     texte: "Une phrase correcte a un sujet, un verbe et respecte l'ordre des mots.",
     etapes: ["Commence par le sujet (qui fait l'action ?)", "Place le verbe juste après", "Ajoute les compléments pour donner plus d'informations"],
   },
+  donnees: {
+    emoji: "📊",
+    titre: "Rappel : lire un graphique",
+    texte: "Chaque barre montre un nombre.",
+    etapes: ["Trouve la bonne barre", "Va tout en haut de la barre", "Lis le nombre à gauche"],
+  },
+  solides: {
+    emoji: "🧊",
+    titre: "Rappel : les solides",
+    texte: "Un solide a du volume : on peut le prendre dans la main.",
+    etapes: ["Une face est un côté plat", "Une arête est une ligne entre deux faces", "Un sommet est un coin"],
+  },
+  hasard: {
+    emoji: "🎲",
+    titre: "Rappel : le hasard",
+    texte: "Plus il y a de billes d'une couleur, plus on a de chances de la tirer.",
+    etapes: ["Aucune bille : c'est impossible", "Toutes les billes : c'est certain", "Sinon : c'est possible"],
+  },
+  typesPhrases: {
+    emoji: "💬",
+    titre: "Rappel : les phrases",
+    texte: "Une phrase peut raconter, poser une question ou donner un ordre.",
+    etapes: ["Elle finit par ? : c'est une question", "Elle dit de faire quelque chose : c'est un ordre", "« ne … pas » : la phrase est négative"],
+  },
+  prefixesSuffixes: {
+    emoji: "🧩",
+    titre: "Rappel : construire un mot",
+    texte: "On fabrique un mot en ajoutant un morceau au début ou à la fin.",
+    etapes: ["Au début : re + faire = refaire", "À la fin : fille + ette = fillette", "Cherche le petit mot caché dans le grand"],
+  },
   ponctuationPuzzle: {
     emoji: "❗",
     titre: "Rappel : la ponctuation",

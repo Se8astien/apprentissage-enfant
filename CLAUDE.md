@@ -41,7 +41,13 @@ games-langage.js       ~1000 lignes  — jeux de français et de lecture (CP→C
 games-conjugaison.js    ~140 lignes  — conjugaison (CE1→CM2) : phrases fabriquées à partir de tables de verbes
 games-langues.js        ~290 lignes  — jeux de langues étrangères : tables de mots communes aux 5 langues
 games-textes.js          ~600 lignes  — textes à lire et leurs questions, par classe
-games-outils.js          ~20 lignes  — aides partagées : tirer() et proposerMots(bonne, fausses)
+games-outils.js          ~35 lignes  — aides partagées : tirer(), proposerMots(bonne, fausses), poserSavoir(matiere, titre)
+games-nombres.js         ~35 lignes  — aides pures : nombres à virgule, « de » ou « d' »
+games-savoirs.js        ~270 lignes  — questions d'histoire, sciences et géographie, par classe
+games-francais.js       ~160 lignes  — types de phrases (CE1→CM2), préfixes et suffixes (CE2→CM2)
+games-donnees.js        ~130 lignes  — tableaux et graphiques en barres (CP→CM2)
+games-solides.js        ~150 lignes  — solides, faces et sommets, volumes (CP→CM2)
+games-hasard.js          ~95 lignes  — premières probabilités (CM1→CM2)
 games-algo.js           ~320 lignes  — jeux algorithmie/logique (CP→CM2)
 games-musique.js        ~120 lignes  — jeux musique/rythme (CP→CM2)
 seo-pages.css            ~90 lignes  — style partagé des landing pages SEO
@@ -222,6 +228,7 @@ Ce workflow garantit :
   - affichage d’aide douce après erreur sur un jeu
   - présence des éléments conversion de landing (promesse parent, trust, aperçu du jeu, CTA principal)
 - `tests/e2e/jeux-tous.spec.js` lance tous les jeux de chaque classe (3 difficultés) : pas de page figée, pas d’écran vide, choix tous différents, bonne réponse proposée et acceptée
+- `tests/e2e/programmes.spec.js` vérifie les bornes du programme par classe (nombres, décimales, temps, fonctions) et recalcule les réponses
 - **Tests unitaires** du serveur de stats : `npm run test:unit` (inclus dans `npm run ci`)
 - Première installation : `npm install` puis `npx playwright install chromium`.
 - Lancer : `npm run test:e2e` (démarre un serveur HTTP statique sur le dossier du projet, comme pour un navigateur réel).
