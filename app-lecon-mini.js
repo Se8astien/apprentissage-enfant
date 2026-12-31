@@ -194,14 +194,20 @@ const LECONS = {
   monnaiecp: {
     emoji: "🪙",
     titre: "Rappel : la monnaie (CP)",
-    texte: "L'argent se compose de pièces (centimes et euros) et de billets.",
-    etapes: ["1 € = 100 centimes", "Pièces : 1ct, 2ct, 5ct, 10ct, 20ct, 50ct, 1€, 2€", "Additionne les pièces pour trouver le total"],
+    texte: "On paie avec des pièces et des billets.",
+    etapes: ["Regarde le nombre écrit sur chaque pièce", "Commence par la plus grande valeur", "Ajoute les autres une par une"],
   },
   monnaiece1: {
     emoji: "💶",
     titre: "Rappel : la monnaie (CE1)",
     texte: "Calculer la monnaie, c'est trouver combien on rend après un achat.",
-    etapes: ["Prix − paiement donné = monnaie à rendre", "Ex : article 3€, tu donnes 5€ → on te rend 2€", "Utilise les billets et pièces pour payer juste"],
+    etapes: ["Argent donné − prix = monnaie à rendre", "Ex : article 3€, tu donnes 5€ → on te rend 2€", "Utilise les billets et pièces pour payer juste"],
+  },
+  rendMonnaie: {
+    emoji: "🏪",
+    titre: "Rappel : rendre la monnaie",
+    texte: "Pars du prix et avance jusqu'à l'argent donné.",
+    etapes: ["Le livre coûte 7 €, le client donne 10 €", "7 → 8 → 9 → 10 : on a avancé de 3", "On rend 3 €. Et 1 € = 100 centimes"],
   },
   marcheMalin: {
     emoji: "🛒",

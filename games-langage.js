@@ -30,18 +30,27 @@ const PHRASES_DETECTIVE = [
   { bonne: "C'est mon livre préféré.", fausses: ["Ces mon livre préféré.", "C'est mon livre préférée."] },
   { bonne: "Les fleurs sont jolies.", fausses: ["Les fleurs son jolies.", "Les fleurs sont jolie."] },
   { bonne: "Où vas-tu ce matin ?", fausses: ["Ou vas-tu ce matin ?", "Où va-tu ce matin ?"] },
+  { bonne: "Les oiseaux chantent le matin.", fausses: ["Les oiseaux chante le matin.", "Les oiseau chantent le matin."] },
+  { bonne: "Tu manges une glace.", fausses: ["Tu mange une glace.", "Tu manges une glaces."] },
+  { bonne: "Elles sont allées à la mer.", fausses: ["Elles sont allé à la mer.", "Elles son allées à la mer."] },
+  { bonne: "Mon frère a six ans.", fausses: ["Mon frère à six ans.", "Mon frère as six ans."] },
+  { bonne: "Vous êtes en retard.", fausses: ["Vous ête en retard.", "Vous êtes en retards."] },
+  { bonne: "Ces chevaux courent vite.", fausses: ["Ces chevals courent vite.", "Ces chevaux court vite."] },
 ];
 
-const ATELIER_ACCORDS = [
-  { phrase: "Les ___ jouent dans la cour.", bonne: "enfants", fausses: ["enfant", "enfantes", "enfan"] },
-  { phrase: "La petite fille est ___ .", bonne: "contente", fausses: ["content", "contentes", "conten"] },
-  { phrase: "Ils ont une maison ___ .", bonne: "bleue", fausses: ["bleu", "bleues", "bleus"] },
-  { phrase: "Mes amis sont très ___ .", bonne: "gentils", fausses: ["gentil", "gentiles", "gentille"] },
-  { phrase: "La voiture rouge est ___ .", bonne: "rapide", fausses: ["rapides", "rapidu", "rapid"] },
-  { phrase: "Les fleurs sont ___ .", bonne: "jolies", fausses: ["jolie", "jolis", "joliees"] },
-  { phrase: "Mon frère et moi sommes ___ .", bonne: "prêts", fausses: ["prêt", "prête", "prêtes"] },
-  { phrase: "Cette histoire est ___ .", bonne: "intéressante", fausses: ["intéressant", "intéressants", "intéressantes"] },
+// Uniquement des adjectifs dont les quatre formes s'écrivent différemment.
+const NOMS_ANIMAUX = [
+  ["chat", "m"], ["chien", "m"], ["lapin", "m"], ["renard", "m"], ["tortue", "f"], ["vache", "f"], ["poule", "f"], ["grenouille", "f"],
 ];
+const NOMS_OBJETS = [
+  ["ballon", "m"], ["sac", "m"], ["livre", "m"], ["stylo", "m"], ["voiture", "f"], ["porte", "f"], ["valise", "f"], ["table", "f"],
+];
+const ADJECTIFS = {
+  animaux: [["petit", "petite"], ["grand", "grande"], ["content", "contente"], ["noir", "noire"], ["bavard", "bavarde"], ["fatigué", "fatiguée"]],
+  objets: [["lourd", "lourde"], ["vert", "verte"], ["petit", "petite"], ["grand", "grande"], ["noir", "noire"], ["abîmé", "abîmée"]],
+  animauxCM: [["blanc", "blanche"], ["mignon", "mignonne"], ["craintif", "craintive"], ["muet", "muette"], ["inquiet", "inquiète"], ["léger", "légère"], ["vif", "vive"]],
+  objetsCM: [["neuf", "neuve"], ["blanc", "blanche"], ["léger", "légère"], ["ancien", "ancienne"], ["long", "longue"], ["plein", "pleine"]],
+};
 
 const CONJ_MISSION_CE1 = [
   { phrase: "Hier, nous ___ au parc.", bonne: "sommes allés", fausses: ["irons", "allez", "vont"] },
@@ -73,6 +82,16 @@ const MOTS_JUNGLE = [
   { indice: "🦓 Animal rayé noir et blanc", bonne: "zèbre", fausses: ["cheval", "girafe", "âne"] },
   { indice: "🐊 Reptile avec de grandes dents, qui vit dans l'eau", bonne: "crocodile", fausses: ["lion", "serpent", "perroquet"] },
   { indice: "🦋 Insecte coloré qui vole", bonne: "papillon", fausses: ["abeille", "guêpe", "libellule"] },
+  { indice: "🦒 Animal au très long cou", bonne: "girafe", fausses: ["lion", "tortue", "singe"] },
+  { indice: "🐸 Petit animal vert qui saute et vit près de l'eau", bonne: "grenouille", fausses: ["serpent", "papillon", "perroquet"] },
+  { indice: "🐢 Il marche lentement et porte sa maison sur le dos", bonne: "tortue", fausses: ["lézard", "crabe", "hérisson"] },
+  { indice: "🦍 Grand singe très fort", bonne: "gorille", fausses: ["panthère", "crocodile", "éléphant"] },
+  { indice: "🐆 Félin à taches qui court très vite", bonne: "guépard", fausses: ["zèbre", "gorille", "tapir"] },
+  { indice: "🦛 Gros animal qui passe la journée dans l'eau", bonne: "hippopotame", fausses: ["girafe", "lion", "gorille"] },
+  { indice: "🕷️ Elle a huit pattes et tisse une toile", bonne: "araignée", fausses: ["fourmi", "abeille", "chenille"] },
+  { indice: "🐜 Tout petit insecte qui vit en colonie", bonne: "fourmi", fausses: ["araignée", "serpent", "escargot"] },
+  { indice: "🌴 Grand arbre des pays chauds", bonne: "palmier", fausses: ["sapin", "chêne", "pommier"] },
+  { indice: "🍌 Fruit jaune et long", bonne: "banane", fausses: ["cerise", "orange", "pomme"] },
 ];
 
 // ── Syllabes ──────────────────────────────────────────────────────────────────
@@ -187,27 +206,30 @@ export function lancerDetectiveErreurs() {
 
 export function lancerAtelierAccords() {
   elTitre.textContent = "🧩 Atelier des accords";
-  const diff = getDifficulte();
-  const pool = diff === 0 ? ATELIER_ACCORDS.slice(0, 5) : diff === 1 ? ATELIER_ACCORDS.slice(0, 7) : ATELIER_ACCORDS;
-  const item = pool[Math.floor(Math.random() * pool.length)];
-  const options = melanger([item.bonne, ...item.fausses.slice(0, 3)]);
-  setBonneReponse(item.bonne);
+  const animaux = Math.random() < 0.5;
+  const noms = animaux ? NOMS_ANIMAUX : NOMS_OBJETS;
+  const cm = estCM1() || estCM2();
+  const [masculin, feminin] = tirer(ADJECTIFS[(animaux ? "animaux" : "objets") + (cm ? "CM" : "")]);
+  const formes = [masculin, feminin, masculin + "s", feminin + "s"];
+  const article = (genre) => (genre === "f" ? "la" : "le");
+
+  let phrase;
+  let bonne;
+  if (estCM2() && Math.random() < 0.5) {
+    const [[nomA, genreA], [nomB, genreB]] = melanger(noms);
+    phrase = `${article(genreA)} ${nomA} et ${article(genreB)} ${nomB} sont`;
+    bonne = genreA === "f" && genreB === "f" ? formes[3] : formes[2];
+  } else {
+    const [nom, genre] = tirer(noms);
+    const pluriel = Math.random() < 0.6;
+    phrase = pluriel ? `les ${nom}s sont` : `${article(genre)} ${nom} est`;
+    bonne = formes[(genre === "f" ? 1 : 0) + (pluriel ? 2 : 0)];
+  }
 
   elQuestion.innerHTML =
-    "<p style='font-size:0.92rem;margin-bottom:0.35rem'>Choisis le bon mot pour compléter :</p>" +
-    `<p style="font-size:1.15rem;font-weight:700;color:var(--primaire);margin:0">${item.phrase}</p>`;
-
-  elChoix.innerHTML = "";
-  options.forEach((texte) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "btn-choix";
-    b.style.fontSize = "1rem";
-    b.textContent = texte;
-    b.dataset.valeur = texte;
-    b.addEventListener("click", () => apresReponseTexte(texte, b, getBonneReponse()));
-    elChoix.appendChild(b);
-  });
+    `<p>Accorde le mot <strong>${masculin}</strong> :</p>` +
+    `<p style="font-size:1.3rem;font-weight:700;color:var(--primaire);margin:0">${phrase[0].toUpperCase()}${phrase.slice(1)} ___.</p>`;
+  proposerMots(bonne, formes.filter((f) => f !== bonne));
 }
 
 export function lancerConjugaisonMission() {
@@ -237,9 +259,7 @@ export function lancerConjugaisonMission() {
 
 export function lancerMotsJungle() {
   elTitre.textContent = "🌴 Mots de la jungle";
-  const diff = getDifficulte();
-  const pool = diff === 0 ? MOTS_JUNGLE.slice(0, 5) : diff === 1 ? MOTS_JUNGLE.slice(0, 7) : MOTS_JUNGLE;
-  const item = pool[Math.floor(Math.random() * pool.length)];
+  const item = tirer(MOTS_JUNGLE);
   const options = melanger([item.bonne, ...item.fausses.slice(0, 3)]);
   setBonneReponse(item.bonne);
   elQuestion.innerHTML =
@@ -424,6 +444,14 @@ const PHRASES_GRAMMAIRE = [
   { phrase: "**L'**éléphant boit de l'eau.", mot: "L'", nature: "determinant" },
   { phrase: "Le **soleil** réchauffe la terre.", mot: "soleil", nature: "nom" },
   { phrase: "Les enfants **dessinent** des maisons.", mot: "dessinent", nature: "verbe" },
+  { phrase: "Ma **valise** est lourde.", mot: "valise", nature: "nom" },
+  { phrase: "Le **train** part à midi.", mot: "train", nature: "nom" },
+  { phrase: "Paul **lit** une histoire.", mot: "lit", nature: "verbe" },
+  { phrase: "Nous **aimons** les crêpes.", mot: "aimons", nature: "verbe" },
+  { phrase: "Le ciel est **bleu**.", mot: "bleu", nature: "adjectif" },
+  { phrase: "Un vent **froid** souffle.", mot: "froid", nature: "adjectif" },
+  { phrase: "**Ces** fleurs sentent bon.", mot: "Ces", nature: "determinant" },
+  { phrase: "**Notre** école est grande.", mot: "Notre", nature: "determinant" },
 ];
 
 const NATURES_LABELS = {
@@ -442,6 +470,15 @@ const PHRASES_CM1 = [
   { phrase: "Marie **mange** une pomme rouge.", mot: "mange", nature: "verbe" },
   { phrase: "**Le soleil** réchauffe la terre.", mot: "Le soleil", nature: "sujet" },
   { phrase: "Les fleurs **poussent** au printemps.", mot: "poussent", nature: "verbe" },
+  { phrase: "Dans le jardin chantent **les oiseaux**.", mot: "les oiseaux", nature: "sujet" },
+  { phrase: "Sous le lit dort **le chat**.", mot: "le chat", nature: "sujet" },
+  { phrase: "**Mon petit frère** pleure.", mot: "Mon petit frère", nature: "sujet" },
+  { phrase: "**Paul et Léa** préparent un gâteau.", mot: "Paul et Léa", nature: "sujet" },
+  { phrase: "Chaque soir, **nous** lisons une histoire.", mot: "nous", nature: "sujet" },
+  { phrase: "Le soir, mon père **raconte** une histoire.", mot: "raconte", nature: "verbe" },
+  { phrase: "Les nuages **cachent** le soleil.", mot: "cachent", nature: "verbe" },
+  { phrase: "Demain, vous **partirez** en vacances.", mot: "partirez", nature: "verbe" },
+  { phrase: "Au fond du jardin **pousse** un cerisier.", mot: "pousse", nature: "verbe" },
 ];
 
 const PHRASES_CM2 = [
@@ -458,6 +495,11 @@ const PHRASES_CM2 = [
   { phrase: "Nous regardons **un film**.", mot: "un film", nature: "cod" },
   { phrase: "Elle téléphone **à son ami**.", mot: "à son ami", nature: "coi" },
   { phrase: "Il **y** pense souvent.", mot: "y", nature: "coi" },
+  { phrase: "Le chien obéit **à son maître**.", mot: "à son maître", nature: "coi" },
+  { phrase: "Lucas range **sa chambre**.", mot: "sa chambre", nature: "cod" },
+  { phrase: "Je pense **à mes vacances**.", mot: "à mes vacances", nature: "coi" },
+  { phrase: "Nous avons vu **un écureuil**.", mot: "un écureuil", nature: "cod" },
+  { phrase: "Zoé rêve **d'un grand voyage**.", mot: "d'un grand voyage", nature: "coi" },
 ];
 
 export function lancerGrammaire() {
@@ -552,6 +594,12 @@ const SCENES_CP = [
   { emoji: "🚂🏔️", phrase: "Le train passe dans la montagne.", fausses: ["Le bateau navigue.", "L'avion vole.", "Le train est à l'arrêt."] },
   { emoji: "🌹🐝", phrase: "L'abeille butine la rose.", fausses: ["Le papillon vole.", "L'abeille dort.", "La fleur pousse."] },
   { emoji: "⛵🌊", phrase: "Le bateau vogue sur la mer.", fausses: ["Le train roule.", "L'oiseau vole.", "Le bateau est au port."] },
+  { emoji: "🐰🥕", phrase: "Le lapin mange une carotte.", fausses: ["Le lapin dort.", "Le chat boit du lait.", "La vache mange de l'herbe."] },
+  { emoji: "🌙⭐", phrase: "C'est la nuit.", fausses: ["C'est le matin.", "Il pleut.", "Il neige."] },
+  { emoji: "🎂🕯️", phrase: "C'est un gâteau d'anniversaire.", fausses: ["C'est une pomme.", "C'est un cahier.", "C'est un ballon."] },
+  { emoji: "🚗🛣️", phrase: "La voiture roule sur la route.", fausses: ["Le vélo est cassé.", "L'avion vole.", "Le bateau coule."] },
+  { emoji: "👶🍼", phrase: "Le bébé boit son lait.", fausses: ["Le bébé marche.", "Papa lit un livre.", "Le chat boit de l'eau."] },
+  { emoji: "🐟💧", phrase: "Le poisson nage dans l'eau.", fausses: ["L'oiseau vole.", "Le chien court.", "Le poisson dort au lit."] },
 ];
 
 const SCENES_CE1 = [
@@ -560,12 +608,34 @@ const SCENES_CE1 = [
   { emoji: "🐦🌳🍂", phrase: "L'oiseau chante dans le grand arbre automnal.", fausses: ["Le renard dort sous l'arbre.", "La feuille tombe dans l'eau.", "L'oiseau cherche de la nourriture."] },
   { emoji: "👩‍🍳🥣🌡️", phrase: "La cuisinière prépare une soupe chaude.", fausses: ["Le boulanger fait du pain.", "La cuisinière mange une salade.", "Le cuisinier prépare un gâteau."] },
   { emoji: "🚀⭐🌙", phrase: "La fusée voyage parmi les étoiles vers la lune.", fausses: ["Le satellite tourne autour de la Terre.", "L'astronaute marche sur Mars.", "La comète traverse le ciel."] },
+  { emoji: "⛄❄️🧣", phrase: "Le bonhomme de neige porte une écharpe.", fausses: ["Les enfants se baignent à la mer.", "Le bonhomme de neige a fondu.", "Il fait très chaud."] },
+  { emoji: "🐻🍯🌳", phrase: "L'ours a trouvé du miel dans l'arbre.", fausses: ["L'ours pêche un poisson.", "Le lapin mange du miel.", "L'ours dort dans sa grotte."] },
+  { emoji: "👨‍🚒🚒🔥", phrase: "Le pompier va éteindre le feu.", fausses: ["Le policier arrête un voleur.", "Le pompier mange à la caserne.", "Le facteur apporte une lettre."] },
+  { emoji: "🏖️☀️🏊", phrase: "Nous nageons à la plage au soleil.", fausses: ["Nous skions à la montagne.", "Nous lisons à la bibliothèque.", "Il pleut sur la plage."] },
+  { emoji: "👧🚲🌳", phrase: "La fille fait du vélo dans la forêt.", fausses: ["La fille prend le train.", "Le garçon grimpe à l'arbre.", "La fille nage dans le lac."] },
+  { emoji: "🐄🌾🥛", phrase: "La vache mange de l'herbe et donne du lait.", fausses: ["La poule pond un œuf.", "La vache dort dans la maison.", "Le mouton donne de la laine."] },
+  { emoji: "👨‍🌾🍅🧺", phrase: "Le jardinier récolte des tomates.", fausses: ["Le jardinier plante un arbre.", "Le boulanger vend du pain.", "Le pêcheur attrape un poisson."] },
+  { emoji: "📬✉️😊", phrase: "Elle est contente de recevoir une lettre.", fausses: ["Elle est triste de partir.", "Elle écrit au tableau.", "Elle a perdu ses clés."] },
+  { emoji: "⚽🥅🎉", phrase: "L'équipe est heureuse d'avoir marqué un but.", fausses: ["L'équipe a perdu son ballon.", "Le joueur dort sur le banc.", "Les enfants jouent aux cartes."] },
+  { emoji: "🌧️☂️👢", phrase: "Il pleut, alors je mets mes bottes.", fausses: ["Il neige, alors je mets mes gants.", "Il fait beau, je mets mes lunettes.", "Il y a du vent, je sors mon cerf-volant."] },
 ];
 
 const SCENES_CE2 = [
   { emoji: "🏛️📜🗺️", phrase: "Les explorateurs ont découvert une ancienne carte du trésor.", fausses: ["Les pirates ont caché leur or.", "Les archéologues ont trouvé une momie.", "Les savants ont inventé une machine."] },
   { emoji: "🌱💧☀️", phrase: "La plante a besoin d'eau et de lumière pour grandir.", fausses: ["L'animal hiberne pendant l'hiver.", "La graine devient un arbre en cent ans.", "La fleur s'épanouit uniquement la nuit."] },
   { emoji: "🎻🎼🎭", phrase: "L'orchestre joue une symphonie devant un grand public.", fausses: ["Le chanteur répète sa chanson seul.", "Les danseurs répètent leur chorégraphie.", "Le pianiste compose une nouvelle mélodie."] },
+  { emoji: "🧑‍🚀🚀🌍", phrase: "L'astronaute regarde la Terre depuis sa fusée.", fausses: ["L'astronaute répare sa voiture.", "Le pilote atterrit à l'aéroport.", "La fusée est restée au sol."] },
+  { emoji: "🐛➡️🦋", phrase: "La chenille s'est transformée en papillon.", fausses: ["Le papillon a mangé la chenille.", "La chenille est devenue une abeille.", "Le papillon pond ses œufs."] },
+  { emoji: "🏥🤕🩹", phrase: "Le blessé est soigné à l'hôpital.", fausses: ["Le malade est guéri et court.", "Le docteur part en vacances.", "Le blessé attend à la gare."] },
+  { emoji: "🗑️♻️🌍", phrase: "Trier ses déchets protège la planète.", fausses: ["Jeter par terre est une bonne idée.", "La poubelle est vide depuis hier.", "La planète est très loin du Soleil."] },
+  { emoji: "🌋🔥🏃", phrase: "Les habitants fuient l'éruption du volcan.", fausses: ["Les touristes dorment près du lac.", "Le volcan est éteint depuis longtemps.", "Les habitants fêtent l'été."] },
+  { emoji: "🕵️🔍👣", phrase: "Le détective suit les traces du voleur.", fausses: ["Le voleur se repose à la plage.", "Le détective a perdu sa loupe.", "Le facteur distribue le courrier."] },
+  { emoji: "🥇🏃🏟️", phrase: "La coureuse a gagné la médaille d'or au stade.", fausses: ["La coureuse est arrivée dernière.", "La nageuse plonge dans la piscine.", "Le stade est fermé pour travaux."] },
+  { emoji: "🍂🐿️🌰", phrase: "En automne, l'écureuil cache ses noisettes.", fausses: ["En été, l'écureuil nage dans la rivière.", "En hiver, les arbres fleurissent.", "Le hérisson mange une pomme."] },
+  { emoji: "🎨🖼️👏", phrase: "Le public admire le tableau du peintre.", fausses: ["Le peintre a déchiré sa toile.", "Le public écoute un concert.", "Le sculpteur taille une pierre."] },
+  { emoji: "🌾🚜🍞", phrase: "Le blé du champ servira à faire du pain.", fausses: ["Le tracteur est tombé en panne.", "Le boulanger plante des carottes.", "Le champ est couvert de neige."] },
+  { emoji: "🧊☀️💧", phrase: "La glace fond au soleil et devient de l'eau.", fausses: ["L'eau gèle dans le congélateur.", "Le soleil se cache derrière la lune.", "La glace flotte sur le lac gelé."] },
+  { emoji: "🚢🧭🌊", phrase: "Le capitaine utilise une boussole pour traverser l'océan.", fausses: ["Le capitaine a vendu son bateau.", "Le train traverse la montagne.", "Le navire reste au port tout l'hiver."] },
 ];
 
 export function lancerLecturePhrase() {
@@ -613,6 +683,14 @@ const PHRASES_TROU_CE1 = [
   { avant: "La rivière", trou: "coule", apres: "dans la vallée.", fausses: ["vole", "marche", "chante"] },
   { avant: "Les étoiles", trou: "brillent", apres: "dans la nuit noire.", fausses: ["aboient", "mangent", "nagent"] },
   { avant: "La bibliothèque est remplie de", trou: "livres", apres: "passionnants.", fausses: ["nuages", "poissons", "fourchettes"] },
+  { avant: "Le facteur", trou: "distribue", apres: "le courrier.", fausses: ["cuisine", "plante", "chante"] },
+  { avant: "Il pleut, je prends mon", trou: "parapluie", apres: ".", fausses: ["cartable", "vélo", "oreiller"] },
+  { avant: "La nuit, le ciel est", trou: "noir", apres: ".", fausses: ["vert", "carré", "bruyant"] },
+  { avant: "Pour couper le papier, je prends des", trou: "ciseaux", apres: ".", fausses: ["chaussettes", "cuillères", "lunettes"] },
+  { avant: "Le dentiste soigne les", trou: "dents", apres: ".", fausses: ["voitures", "chaussures", "fleurs"] },
+  { avant: "En hiver, il fait", trou: "froid", apres: ".", fausses: ["chaud", "rouge", "sucré"] },
+  { avant: "Le pompier", trou: "éteint", apres: "le feu.", fausses: ["mange", "dessine", "lave"] },
+  { avant: "Je dors dans mon", trou: "lit", apres: ".", fausses: ["assiette", "cartable", "verre"] },
 ];
 
 const PHRASES_TROU_CE2 = [
@@ -621,6 +699,16 @@ const PHRASES_TROU_CE2 = [
   { avant: "Le photographe a", trou: "immortalisé", apres: "ce magnifique coucher de soleil.", fausses: ["mangé", "conduit", "planté"] },
   { avant: "Les astronautes", trou: "flottent", apres: "en apesanteur dans la station.", fausses: ["aboient", "fleurissent", "rouillent"] },
   { avant: "Les abeilles", trou: "pollinisent", apres: "les fleurs en récoltant le nectar.", fausses: ["repassent", "conduisent", "chantent"] },
+  { avant: "Le mécanicien", trou: "répare", apres: "le moteur de la voiture.", fausses: ["arrose", "cuisine", "repasse"] },
+  { avant: "Pour voir les étoiles, l'astronome utilise un", trou: "télescope", apres: ".", fausses: ["marteau", "parapluie", "sécateur"] },
+  { avant: "Le médecin", trou: "examine", apres: "le malade.", fausses: ["repeint", "arrose", "démonte"] },
+  { avant: "Le jardinier", trou: "arrose", apres: "ses tomates chaque soir.", fausses: ["repasse", "dessine", "téléphone"] },
+  { avant: "Le musicien", trou: "accorde", apres: "sa guitare avant le concert.", fausses: ["cuisine", "arrose", "recoud"] },
+  { avant: "Après l'orage, un arc-en-ciel", trou: "apparaît", apres: "dans le ciel.", fausses: ["galope", "aboie", "cuisine"] },
+  { avant: "L'écureuil", trou: "grignote", apres: "une noisette.", fausses: ["conduit", "téléphone", "repasse"] },
+  { avant: "Le juge prend une décision", trou: "juste", apres: ".", fausses: ["sucrée", "ronde", "liquide"] },
+  { avant: "Au musée, il est", trou: "interdit", apres: "de toucher les tableaux.", fausses: ["délicieux", "liquide", "pointu"] },
+  { avant: "Pour traverser, attends que le feu soit", trou: "vert", apres: "pour les piétons.", fausses: ["fragile", "sucré", "bruyant"] },
 ];
 
 export function lancerPhraseMobile() {
@@ -632,7 +720,7 @@ export function lancerPhraseMobile() {
   elQuestion.innerHTML =
     `<p style="font-size:0.9rem;margin-bottom:0.5rem">Quel mot manque dans cette phrase ?</p>` +
     `<p style="font-size:1.2rem;font-weight:600;line-height:1.6">` +
-    `${item.avant} <span style="background:var(--primaire);color:white;padding:0.1em 0.5em;border-radius:0.4em">___</span> ${item.apres}` +
+    `${item.avant} <span style="background:var(--primaire);color:white;padding:0.1em 0.5em;border-radius:0.4em">___</span>${item.apres === "." ? "" : " "}${item.apres}` +
     `</p>`;
 
   const options = melanger([item.trou, ...item.fausses.slice(0, 3)]);
@@ -797,74 +885,6 @@ export function lancerLectureTexte() {
 }
 
 // ── lancerConjugaison ─────────────────────────────────────────────────────────
-const CONJ_CE1 = [
-  { phrase: "Je ___ (chanter) une chanson.", bonne: "chante", fausses: ["chantes", "chantons", "chantez"] },
-  { phrase: "Elle ___ (avoir) un chien.", bonne: "a", fausses: ["as", "avons", "ont"] },
-  { phrase: "Nous ___ (être) fatigués.", bonne: "sommes", fausses: ["êtes", "sont", "es"] },
-  { phrase: "Tu ___ (jouer) au foot.", bonne: "joues", fausses: ["joue", "jouons", "jouez"] },
-  { phrase: "Ils ___ (marcher) vite.", bonne: "marchent", fausses: ["marche", "marchons", "marchez"] },
-  { phrase: "Vous ___ (dessiner) bien.", bonne: "dessinez", fausses: ["dessine", "dessinons", "dessinent"] },
-  { phrase: "Le chien ___ (courir) dans le jardin.", bonne: "court", fausses: ["courent", "courrons", "coures"] },
-  { phrase: "Je ___ (être) content aujourd'hui.", bonne: "suis", fausses: ["es", "est", "sommes"] },
-  { phrase: "Nous ___ (avoir) deux chats.", bonne: "avons", fausses: ["avez", "ont", "ai"] },
-  { phrase: "Les enfants ___ (aimer) jouer dehors.", bonne: "aiment", fausses: ["aime", "aimons", "aimez"] },
-];
-
-const CONJ_CE2 = [
-  { phrase: "Demain, elle ___ (partir) en voyage.", bonne: "partira", fausses: ["partait", "est partie", "partirons"] },
-  { phrase: "Hier, nous ___ (manger) une pizza.", bonne: "avons mangé", fausses: ["mangeons", "mangerons", "avez mangé"] },
-  { phrase: "L'année prochaine, ils ___ (visiter) Paris.", bonne: "visiteront", fausses: ["visitera", "ont visité", "visitaient"] },
-  { phrase: "Hier, tu ___ (finir) tes devoirs.", bonne: "as fini", fausses: ["finis", "finiras", "a fini"] },
-  { phrase: "En ce moment, je ___ (lire) un livre.", bonne: "lis", fausses: ["lirai", "lit", "lisais"] },
-  { phrase: "La semaine prochaine, vous ___ (venir) chez moi.", bonne: "viendrez", fausses: ["viendront", "êtes venus", "veniez"] },
-  { phrase: "Hier soir, il ___ (regarder) un film.", bonne: "a regardé", fausses: ["regarde", "regardera", "ont regardé"] },
-  { phrase: "Bientôt, les oiseaux ___ (revenir) du Sud.", bonne: "reviendront", fausses: ["reviendra", "sont revenus", "revenaient"] },
-  { phrase: "La semaine dernière, elles ___ (chanter) sur scène.", bonne: "ont chanté", fausses: ["chantent", "chanteront", "a chanté"] },
-  { phrase: "Dans un an, je ___ (avoir) 10 ans.", bonne: "aurai", fausses: ["ai", "avais", "aie"] },
-];
-
-const CONJ_CM1 = [
-  { phrase: "Hier, il ___ (manger) une pomme.", bonne: "a mangé", fausses: ["mange", "mangera", "ont mangé"] },
-  { phrase: "Nous ___ (jouer) au foot hier.", bonne: "avons joué",   fausses: ["jouons", "jouerons", "avez joué"] },
-  { phrase: "En ce moment, elles ___ (chanter) une chanson.", bonne: "chantent", fausses: ["chante", "chanteront", "chantaient"] },
-  { phrase: "Hier soir, tu ___ (finir) tes devoirs.", bonne: "as fini", fausses: ["finis", "finiras", "a fini"] },
-  { phrase: "Je ___ (avoir) faim maintenant.", bonne: "ai",          fausses: ["avais", "aurai", "aie"] },
-  { phrase: "Hier, il ___ (être) malade.", bonne: "était", fausses: ["est", "sera", "étais"] },
-  { phrase: "Hier, ils ___ (partir) très tôt.", bonne: "sont partis", fausses: ["partent", "partiront", "est parti"] },
-  { phrase: "En ce moment, vous ___ (travailler) bien.", bonne: "travaillez", fausses: ["travaille", "travaillerez", "travailliez"] },
-];
-
-const CONJ_CM2 = [
-  { phrase: "Si j'avais le temps, je ___ (voyager).", bonne: "voyagerais", fausses: ["voyage", "voyagerai", "voyageais"] },
-  { phrase: "L'année prochaine, ils ___ (partir) en vacances.", bonne: "partiront", fausses: ["partira", "partaient", "partiraient"] },
-  { phrase: "Quand j'___ (être) petit, j'aimais les bonbons.", bonne: "étais", fausses: ["suis", "serai", "serais"] },
-  { phrase: "Si tu ___ (vouloir), tu pourrais réussir.", bonne: "voulais", fausses: ["veux", "voudras", "voudrais"] },
-  { phrase: "Demain, nous ___ (finir) ce projet.", bonne: "finirons", fausses: ["finirez", "finissions", "finirions"] },
-  { phrase: "Autrefois, les gens ___ (vivre) sans électricité.", bonne: "vivaient", fausses: ["vivent", "vivront", "vivraient"] },
-  { phrase: "Si elle était là, elle ___ (aider) tout le monde.", bonne: "aiderait", fausses: ["aide", "aidera", "aidait"] },
-  { phrase: "Vous ___ (choisir) votre métier quand vous serez grands.", bonne: "choisirez", fausses: ["choisiront", "choisiriez", "choisissiez"] },
-];
-
-export function lancerConjugaison() {
-  elTitre.textContent = "✍️ Conjugaison";
-  const pool = estCM2() ? CONJ_CM2 : estCM1() ? CONJ_CM1 : estCE2() ? CONJ_CE2 : CONJ_CE1;
-  const item = pool[Math.floor(Math.random() * pool.length)];
-  setBonneReponse(item.bonne);
-  elQuestion.innerHTML =
-    `<p style="font-size:0.9rem;margin-bottom:0.5rem">Quelle est la bonne conjugaison ?</p>` +
-    `<p style="font-size:1.2rem;font-weight:600;line-height:1.6;background:white;border-radius:0.8rem;padding:0.75rem 1rem;box-shadow:0 2px 8px var(--ombre)">${item.phrase}</p>`;
-  const options = melanger([item.bonne, ...item.fausses.slice(0, 3)]);
-  elChoix.innerHTML = "";
-  options.forEach(mot => {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "btn-choix";
-    b.style.fontSize = "1rem";
-    b.textContent = mot; b.dataset.valeur = mot;
-    b.addEventListener("click", () => apresReponseTexte(mot, b, getBonneReponse()));
-    elChoix.appendChild(b);
-  });
-}
-
 // ── lancerHomophones ──────────────────────────────────────────────────────────
 const HOMOPHONES_CE2 = [
   { phrase: "Le chat ___ dormi toute la journée.", bonne: "a", fausse: "à" },

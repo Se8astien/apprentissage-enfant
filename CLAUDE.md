@@ -33,9 +33,10 @@ games-registry.js       ~120 lignes  — registre dynamique des lanceurs de jeux
 games-maths.js         ~1120 lignes  — jeux mathématiques (CP→CM2)
 games-formes.js         ~900 lignes  — jeux géométrie/formes (CP→CM2)
 games-temps.js          ~820 lignes  — jeux temps/mesures (CP→CM2)
-games-argent.js         ~300 lignes  — jeux monnaie (CP→CE2)
+games-argent.js         ~400 lignes  — monnaie : compter, payer, rendre la monnaie (CP→CM2). Euros entiers au CP, centimes dès le CE1
 games-avance.js         ~550 lignes  — jeux calcul avancé (CE1→CM2)
 games-langage.js       ~1000 lignes  — jeux de français et de lecture (CP→CM2)
+games-conjugaison.js    ~140 lignes  — conjugaison (CE1→CM2) : phrases fabriquées à partir de tables de verbes
 games-langues.js        ~290 lignes  — jeux de langues étrangères : tables de mots communes aux 5 langues
 games-outils.js          ~20 lignes  — aides partagées : tirer() et proposerMots(bonne, fausses)
 games-algo.js           ~320 lignes  — jeux algorithmie/logique (CP→CM2)

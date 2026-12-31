@@ -2,24 +2,8 @@
 // Niveaux: CE1 (homophones) → CE2 (sons) → CM1 (pluriels) → CM2 (difficultés)
 // Pédagogie: Pattern + Exception (pas de règles abstraites)
 
-import {
-  elTitre,
-  elQuestion,
-  elChoix,
-  setBonneReponse,
-  getBonneReponse,
-  estCE1,
-  estCE2,
-  estCM1,
-  estCM2,
-  melanger,
-  afficherChoix,
-  getDifficulte,
-  getNiveauCourant,
-  NIVEAU,
-} from "./app-state.js";
-
-import { apresReponse, apresReponseTexte } from "./app-nav.js";
+import { elTitre, elQuestion, estCE2, estCM1, estCM2 } from "./app-state.js";
+import { proposerMots, tirer } from "./games-outils.js";
 
 // ============================================================================
 // CE1: Homophones simples (et/est, a/à, on/ont)
@@ -34,6 +18,14 @@ const HOMOPHONES_CE1 = [
   { reponse: "à", alt: "a", exemple: "Papa va ___ la piscine.", explication: "Remplace par « avait ». Si la phrase marche, écris « a ». Sinon, écris « à »." },
   { reponse: "on", alt: "ont", exemple: "Ce soir, ___ joue au parc.", explication: "Remplace par « avaient ». Si la phrase marche, écris « ont ». Sinon, écris « on »." },
   { reponse: "ont", alt: "on", exemple: "Les enfants ___ joué dehors.", explication: "Remplace par « avaient ». Si la phrase marche, écris « ont ». Sinon, écris « on »." },
+  { reponse: "est", alt: "et", exemple: "La porte ___ ouverte.", explication: "Remplace par « était ». Si la phrase marche, écris « est ». Sinon, écris « et »." },
+  { reponse: "et", alt: "est", exemple: "Le chien ___ le chat dorment.", explication: "Remplace par « était ». Si la phrase marche, écris « est ». Sinon, écris « et »." },
+  { reponse: "a", alt: "à", exemple: "Mon frère ___ sept ans.", explication: "Remplace par « avait ». Si la phrase marche, écris « a ». Sinon, écris « à »." },
+  { reponse: "à", alt: "a", exemple: "Je donne une pomme ___ Léa.", explication: "Remplace par « avait ». Si la phrase marche, écris « a ». Sinon, écris « à »." },
+  { reponse: "on", alt: "ont", exemple: "Demain, ___ mange des crêpes.", explication: "Remplace par « avaient ». Si la phrase marche, écris « ont ». Sinon, écris « on »." },
+  { reponse: "ont", alt: "on", exemple: "Mes parents ___ une voiture bleue.", explication: "Remplace par « avaient ». Si la phrase marche, écris « ont ». Sinon, écris « on »." },
+  { reponse: "son", alt: "sont", exemple: "Paul cherche ___ manteau.", explication: "Remplace par « étaient ». Si la phrase marche, écris « sont ». Sinon, écris « son »." },
+  { reponse: "sont", alt: "son", exemple: "Les fleurs ___ jolies.", explication: "Remplace par « étaient ». Si la phrase marche, écris « sont ». Sinon, écris « son »." },
 ];
 
 // ============================================================================
@@ -47,6 +39,16 @@ const SONS_CE2 = [
   { description: "Quelle est la bonne écriture ?", mot: "___ est mon cartable ?", options: ["Où", "Ou"], bonne: "Où", explication: "Si tu parles d'un endroit, mets un accent. Si tu peux dire « ou bien », n'en mets pas." },
   { description: "Quelle est la bonne écriture ?", mot: "Ce ___ joue au ballon.", options: ["garçon", "garcon"], bonne: "garçon", explication: "Devant a, o et u, le « c » a besoin d'une cédille pour faire [s]." },
   { description: "Quelle est la bonne écriture ?", mot: "Le ___ mange des miettes.", options: ["pigeon", "pigon"], bonne: "pigeon", explication: "Devant a, o et u, on ajoute un « e » après le « g » pour faire [j]." },
+  { description: "Quelle est la bonne écriture ?", mot: "Le ___ nage dans l'eau.", options: ["poisson", "poison"], bonne: "poisson", explication: "Entre deux voyelles, il faut « ss » pour faire le son [s]." },
+  { description: "Quelle est la bonne écriture ?", mot: "J'ai pris une ___ de français.", options: ["leçon", "lecon"], bonne: "leçon", explication: "Devant a, o et u, le « c » a besoin d'une cédille pour faire le son [s]." },
+  { description: "Quelle est la bonne écriture ?", mot: "Il fait de la ___ au parc.", options: ["balançoire", "balancoire"], bonne: "balançoire", explication: "Devant a, o et u, le « c » a besoin d'une cédille pour faire le son [s]." },
+  { description: "Quelle est la bonne écriture ?", mot: "Une ___ vole vers la fleur.", options: ["mouche", "mouge"], bonne: "mouche", explication: "Le son [ch] s'écrit « ch »." },
+  { description: "Quelle est la bonne écriture ?", mot: "Mon ___ est au crayon.", options: ["dessin", "desin"], bonne: "dessin", explication: "Entre deux voyelles, il faut « ss » pour faire le son [s]." },
+  { description: "Quelle est la bonne écriture ?", mot: "J'ai mal à la ___.", options: ["jambe", "janbe"], bonne: "jambe", explication: "Devant m, b et p, on écrit « m » et pas « n »." },
+  { description: "Quelle est la bonne écriture ?", mot: "Il y a une ___ sur la table.", options: ["lampe", "lanpe"], bonne: "lampe", explication: "Devant m, b et p, on écrit « m » et pas « n »." },
+  { description: "Quelle est la bonne écriture ?", mot: "Papa joue de la ___.", options: ["guitare", "gitare"], bonne: "guitare", explication: "Devant e et i, on écrit « gu » pour garder le son dur." },
+  { description: "Quelle est la bonne écriture ?", mot: "Nous ___ une tarte.", options: ["mangeons", "mangons"], bonne: "mangeons", explication: "Devant a, o et u, on ajoute un « e » après le « g » pour garder le son [j]." },
+  { description: "Quelle est la bonne écriture ?", mot: "La ___ brille au plafond.", options: ["lumière", "lumiére", "lumiere"], bonne: "lumière", explication: "« è » se dit la bouche ouverte, « é » la bouche presque fermée." },
 ];
 
 // ============================================================================
@@ -60,6 +62,20 @@ const PLURIELS_CM1 = [
   { singular: "un cheval", plural_options: ["les chevaux", "les chevals", "les cheveaux"], correct: "les chevaux", explication: "Beaucoup de mots en « -al » font « -aux » au pluriel." },
   { singular: "un gâteau", plural_options: ["les gâteaux", "les gâteaus", "les gâteau"], correct: "les gâteaux", explication: "Les mots en « -eau » prennent un « x » au pluriel." },
   { singular: "l'enfant", plural_options: ["les enfants", "les enfant", "les enfans"], correct: "les enfants", explication: "On ajoute un « s » sans enlever les lettres du mot." },
+  { singular: "un journal", plural_options: ["des journaux", "des journals", "des journeaux"], correct: "des journaux", explication: "Beaucoup de mots en « -al » font « -aux » au pluriel." },
+  { singular: "un animal", plural_options: ["des animaux", "des animals", "des animeaux"], correct: "des animaux", explication: "Beaucoup de mots en « -al » font « -aux » au pluriel." },
+  { singular: "un hôpital", plural_options: ["des hôpitaux", "des hôpitals", "des hôpiteaux"], correct: "des hôpitaux", explication: "Beaucoup de mots en « -al » font « -aux » au pluriel." },
+  { singular: "un bateau", plural_options: ["des bateaux", "des bateaus", "des bataux"], correct: "des bateaux", explication: "Les mots en « -eau » prennent un « x » au pluriel." },
+  { singular: "un oiseau", plural_options: ["des oiseaux", "des oiseaus", "des oisaux"], correct: "des oiseaux", explication: "Les mots en « -eau » prennent un « x » au pluriel." },
+  { singular: "un bijou", plural_options: ["des bijoux", "des bijous", "des bijou"], correct: "des bijoux", explication: "Sept mots en « -ou » prennent un « x » : bijou, caillou, chou, genou, hibou, joujou, pou." },
+  { singular: "un genou", plural_options: ["des genoux", "des genous", "des genou"], correct: "des genoux", explication: "Sept mots en « -ou » prennent un « x » : bijou, caillou, chou, genou, hibou, joujou, pou." },
+  { singular: "un clou", plural_options: ["des clous", "des cloux", "des clou"], correct: "des clous", explication: "La plupart des mots en « -ou » prennent un « s »." },
+  { singular: "un trou", plural_options: ["des trous", "des troux", "des trou"], correct: "des trous", explication: "La plupart des mots en « -ou » prennent un « s »." },
+  { singular: "une souris", plural_options: ["des souris", "des sourises", "des souriss"], correct: "des souris", explication: "Un mot qui finit par s, x ou z ne change pas au pluriel." },
+  { singular: "un nez", plural_options: ["des nez", "des nezs", "des nes"], correct: "des nez", explication: "Un mot qui finit par s, x ou z ne change pas au pluriel." },
+  { singular: "un jeu", plural_options: ["des jeux", "des jeus", "des jeu"], correct: "des jeux", explication: "Les mots en « -eu » prennent un « x » au pluriel, sauf pneu et bleu." },
+  { singular: "un pneu", plural_options: ["des pneus", "des pneux", "des pneu"], correct: "des pneus", explication: "« Pneu » et « bleu » prennent un « s »." },
+  { singular: "un œil", plural_options: ["des yeux", "des œils", "des yeuxs"], correct: "des yeux", explication: "« Œil » change complètement au pluriel." },
 ];
 
 // ============================================================================
@@ -74,290 +90,57 @@ const DIFFICULTES_CM2 = [
   { phrase: "Les enfants ___ tous venus.", options: ["sont", "est", "son"], correct: "sont", explication: "Cherche le sujet : qui fait l'action ? Le verbe s'accorde avec lui." },
   { phrase: "Je ___ donne un livre.", options: ["leur", "leurs"], correct: "leur", explication: "« leur » devant un verbe ne change jamais. Devant un nom au pluriel, écris « leurs »." },
   { phrase: "Les élèves rangent ___ cahiers.", options: ["leurs", "leur"], correct: "leurs", explication: "« leur » devant un verbe ne change jamais. Devant un nom au pluriel, écris « leurs »." },
+  { phrase: "Les filles sont ___ au parc.", options: ["allées", "allés", "aller"], correct: "allées", explication: "Avec « être », le participe passé s'accorde avec le sujet." },
+  { phrase: "Ma sœur est ___ hier.", options: ["partie", "parti", "partit"], correct: "partie", explication: "Avec « être », le participe passé s'accorde avec le sujet." },
+  { phrase: "Elles ont ___ une chanson.", options: ["chanté", "chantées", "chanter"], correct: "chanté", explication: "Avec « avoir », le participe passé ne s'accorde pas avec le sujet." },
+  { phrase: "Il veut ___ une glace.", options: ["manger", "mangé", "mangez"], correct: "manger", explication: "Remplace par « vendre » : si ça marche, écris « -er ». Si « vendu » marche, écris « -é »." },
+  { phrase: "J'ai ___ mon sac.", options: ["oublié", "oublier", "oubliez"], correct: "oublié", explication: "Remplace par « vendre » : si ça marche, écris « -er ». Si « vendu » marche, écris « -é »." },
+  { phrase: "Nous allons ___ au ballon.", options: ["jouer", "joué", "jouez"], correct: "jouer", explication: "Remplace par « vendre » : si ça marche, écris « -er ». Si « vendu » marche, écris « -é »." },
+  { phrase: "Il y a ___ de pain.", options: ["peu", "peux", "peut"], correct: "peu", explication: "« Peu » veut dire « pas beaucoup ». « Peux » et « peut » viennent du verbe pouvoir." },
+  { phrase: "Elle ___ venir demain.", options: ["peut", "peu", "peux"], correct: "peut", explication: "Remplace par « pouvait ». Avec « elle », écris « peut »." },
+  { phrase: "___ belle journée !", options: ["Quelle", "Quel", "Qu'elle"], correct: "Quelle", explication: "« Quel » s'accorde avec le nom : ici, « journée » est féminin." },
+  { phrase: "Je crois ___ est malade.", options: ["qu'elle", "quelle", "quel"], correct: "qu'elle", explication: "Si tu peux dire « qu'il », écris « qu'elle »." },
+  { phrase: "Il a mis ___ chaussures.", options: ["ses", "ces", "c'est"], correct: "ses", explication: "Ce sont les siennes : écris « ses »." },
+  { phrase: "___ tu veux, je viens.", options: ["Si", "S'y", "Ci"], correct: "Si", explication: "« Si » annonce une condition." },
 ];
 
 // ============================================================================
-// Orchestrateur: mini-jeux courts par niveau
+// Affichage
 // ============================================================================
 
-export async function lancerOrthoPuzzle() {
-  const niveau = getNiveauCourant();
-  const diff = getDifficulte();
-
-  let puzzle;
-
-  if (niveau === NIVEAU.CP || niveau === NIVEAU.CE1) {
-    puzzle = HOMOPHONES_CE1[Math.floor(Math.random() * HOMOPHONES_CE1.length)];
-    lancerHomophonesSimple(puzzle);
-  } else if (niveau === NIVEAU.CE2) {
-    // 50% homophones révision + 50% sons
-    const choix = Math.random() > 0.5 ? "homo" : "sons";
-    if (choix === "homo") {
-      puzzle = HOMOPHONES_CE1[Math.floor(Math.random() * HOMOPHONES_CE1.length)];
-      lancerHomophonesSimple(puzzle);
-    } else {
-      puzzle = SONS_CE2[Math.floor(Math.random() * SONS_CE2.length)];
-      lancerSonsComplexes(puzzle);
-    }
-  } else if (niveau === NIVEAU.CM1) {
-    puzzle = PLURIELS_CM1[Math.floor(Math.random() * PLURIELS_CM1.length)];
-    lancerPlurielAccord(puzzle);
-  } else if (niveau === NIVEAU.CM2) {
-    puzzle = DIFFICULTES_CM2[Math.floor(Math.random() * DIFFICULTES_CM2.length)];
-    lancerDifficulteCM2(puzzle);
-  }
-}
-
-// ============================================================================
-// CE1: Homophones simples avec contexte
-// ============================================================================
-
-function lancerHomophonesSimple(puzzle) {
-  const { alt, exemple, reponse, explication } = puzzle;
-
-  elTitre.textContent = "✏️ Orthographe : Homophones";
-
+function poserOrthographe(titre, consigne, phrase, bonne, options, explication) {
+  elTitre.textContent = titre;
   elQuestion.innerHTML = `
-    <div style="background: #fbfbff; border-radius: 0.8rem; padding: 1rem; margin-bottom: 0.8rem;">
-      <div style="font-size: 1rem; line-height: 1.7; color: #2d3436;">
-        <strong>Complète la phrase :</strong>
-        <br><br>
-        <span style="font-size: 1.05rem;">
-          ${exemple.replace(/___/g, '<span style="background: #ffe0b2; padding: 0.2rem 0.4rem; border-radius: 0.3rem;">___</span>')}
-        </span>
-      </div>
-
-      <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #ddd;">
-        <strong style="color: #6c5ce7;">💡 Astuce :</strong>
-        <p style="margin: 0.5rem 0 0; font-size: 0.9rem; color: #555;">
-          ${explication}
-        </p>
-      </div>
-    </div>
+    <p>${consigne}</p>
+    <p style="font-size:1.4rem;font-weight:700;color:var(--primaire);margin:0.3rem 0 0.7rem">${phrase}</p>
+    <p style="background:#f0eeff;color:#2d3436;border-radius:0.8rem;padding:0.6rem;margin:0;font-size:0.95rem">💡 ${explication}</p>
   `;
-
-  setBonneReponse(reponse);
-
-  // Options: le mot bon + alternative
-  const options = melanger([reponse, alt]);
-  elChoix.innerHTML = "";
-  options.forEach((opt) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "btn-choix";
-    btn.textContent = opt;
-    btn.dataset.valeur = opt;
-    btn.addEventListener("click", () => {
-      const correct = opt === reponse;
-      if (correct) {
-        const feedback = document.createElement("div");
-        feedback.style.cssText = "color: #00b894; font-size: 0.9rem; margin-top: 0.8rem; padding: 0.5rem; background: #f0fff5; border-radius: 0.5rem;";
-        feedback.innerHTML = `✅ Bravo ! C'est <strong>${reponse}</strong>. ${explication}`;
-        elQuestion.appendChild(feedback);
-      } else {
-        const feedback = document.createElement("div");
-        feedback.style.cssText = "color: #e17055; font-size: 0.9rem; margin-top: 0.8rem; padding: 0.5rem; background: #ffe5e0; border-radius: 0.5rem;";
-        feedback.innerHTML = `❌ Non. C'est <strong>${reponse}</strong>. ${explication}`;
-        elQuestion.appendChild(feedback);
-      }
-      setTimeout(() => apresReponseTexte(opt, btn, reponse), 2000);
-    });
-    elChoix.appendChild(btn);
-  });
+  proposerMots(bonne, options.filter((o) => o !== bonne));
 }
 
-// ============================================================================
-// CE2: Sons complexes avec discrimination
-// ============================================================================
-
-function lancerSonsComplexes(puzzle) {
-  const { mot, description, options, bonne, explication } = puzzle;
-
-  elTitre.textContent = "🔤 Orthographe : Sons Complexes";
-
-  elQuestion.innerHTML = `
-    <div style="background: #fbfbff; border-radius: 0.8rem; padding: 1rem; margin-bottom: 0.8rem;">
-      <div style="font-size: 1rem; color: #2d3436;">
-        <strong>${description}</strong>
-        <br><br>
-        <span style="font-size: 1.3rem; font-weight: 700; color: #6c5ce7;">
-          ${mot}
-        </span>
-      </div>
-
-      <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #ddd;">
-        <strong style="color: #6c5ce7;">💡 Astuce :</strong>
-        <p style="margin: 0.5rem 0 0; font-size: 0.9rem; color: #555;">
-          ${explication}
-        </p>
-      </div>
-    </div>
-  `;
-
-  setBonneReponse(bonne);
-  const shuffledOpts = melanger(options);
-  elChoix.innerHTML = "";
-  shuffledOpts.forEach((opt) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "btn-choix";
-    btn.textContent = opt;
-    btn.dataset.valeur = opt;
-    btn.addEventListener("click", () => {
-      const correct = opt === bonne;
-      if (correct) {
-        const feedback = document.createElement("div");
-        feedback.style.cssText = "color: #00b894; font-size: 0.9rem; margin-top: 0.8rem; padding: 0.5rem; background: #f0fff5; border-radius: 0.5rem;";
-        feedback.innerHTML = `✅ Exact ! ${explication}`;
-        elQuestion.appendChild(feedback);
-      } else {
-        const feedback = document.createElement("div");
-        feedback.style.cssText = "color: #e17055; font-size: 0.9rem; margin-top: 0.8rem; padding: 0.5rem; background: #ffe5e0; border-radius: 0.5rem;";
-        feedback.innerHTML = `❌ Non. La bonne réponse est <strong>${bonne}</strong>. ${explication}`;
-        elQuestion.appendChild(feedback);
-      }
-      setTimeout(() => apresReponseTexte(opt, btn, bonne), 2000);
-    });
-    elChoix.appendChild(btn);
-  });
+export function lancerOrthopuzzleCE1() {
+  const p = tirer(HOMOPHONES_CE1);
+  poserOrthographe("✏️ Orthographe : homophones", "Complète la phrase :", p.exemple, p.reponse, [p.alt], p.explication);
 }
 
-// ============================================================================
-// CM1: Pluriels et accords
-// ============================================================================
-
-function lancerPlurielAccord(puzzle) {
-  const { singular, plural_options, correct, explication } = puzzle;
-
-  elTitre.textContent = "📝 Orthographe : Pluriels & Accords";
-
-  elQuestion.innerHTML = `
-    <div style="background: #fbfbff; border-radius: 0.8rem; padding: 1rem; margin-bottom: 0.8rem;">
-      <div style="font-size: 1rem; color: #2d3436;">
-        <strong>Mets au pluriel :</strong>
-        <br><br>
-        <span style="font-size: 1.2rem; color: #6c5ce7;">
-          ${singular}
-        </span>
-        <br><br>
-        <span style="font-size: 0.9rem; color: #666;">
-          ↓ devient…
-        </span>
-      </div>
-
-      <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #ddd;">
-        <strong style="color: #6c5ce7;">💡 Astuce :</strong>
-        <p style="margin: 0.5rem 0 0; font-size: 0.9rem; color: #555;">
-          ${explication}
-        </p>
-      </div>
-    </div>
-  `;
-
-  setBonneReponse(correct);
-  const shuffledPlural = melanger(plural_options);
-  elChoix.innerHTML = "";
-  shuffledPlural.forEach((opt) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "btn-choix";
-    btn.textContent = opt;
-    btn.dataset.valeur = opt;
-    btn.addEventListener("click", () => {
-      const correct_val = opt === correct;
-      if (correct_val) {
-        const feedback = document.createElement("div");
-        feedback.style.cssText = "color: #00b894; font-size: 0.9rem; margin-top: 0.8rem; padding: 0.5rem; background: #f0fff5; border-radius: 0.5rem;";
-        feedback.innerHTML = `✅ Juste ! <strong>${correct}</strong>. ${explication}`;
-        elQuestion.appendChild(feedback);
-      } else {
-        const feedback = document.createElement("div");
-        feedback.style.cssText = "color: #e17055; font-size: 0.9rem; margin-top: 0.8rem; padding: 0.5rem; background: #ffe5e0; border-radius: 0.5rem;";
-        feedback.innerHTML = `❌ Non. La bonne réponse est <strong>${correct}</strong>. ${explication}`;
-        elQuestion.appendChild(feedback);
-      }
-      setTimeout(() => apresReponseTexte(opt, btn, correct), 2000);
-    });
-    elChoix.appendChild(btn);
-  });
+export function lancerOrthopuzzleCE2() {
+  const p = tirer(SONS_CE2);
+  poserOrthographe("🔤 Orthographe : les sons", p.description, p.mot, p.bonne, p.options, p.explication);
 }
 
-// ============================================================================
-// CM2: Difficultés hautes fréquence
-// ============================================================================
-
-function lancerDifficulteCM2(puzzle) {
-  const { phrase, options, correct, explication } = puzzle;
-
-  elTitre.textContent = "🎯 Orthographe : Difficultés CM2";
-
-  elQuestion.innerHTML = `
-    <div style="background: #fbfbff; border-radius: 0.8rem; padding: 1rem; margin-bottom: 0.8rem;">
-      <div style="font-size: 1rem; color: #2d3436; line-height: 1.8;">
-        <strong>Complète :</strong>
-        <br><br>
-        <span style="font-size: 1.05rem;">
-          ${phrase.replace(/___/, '<span style="background: #ffe0b2; padding: 0.2rem 0.4rem; border-radius: 0.3rem;">___</span>')}
-        </span>
-      </div>
-
-      <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #ddd;">
-        <strong style="color: #6c5ce7;">💡 Astuce :</strong>
-        <p style="margin: 0.5rem 0 0; font-size: 0.9rem; color: #555;">
-          ${explication}
-        </p>
-      </div>
-    </div>
-  `;
-
-  setBonneReponse(correct);
-  const shuffledOpts2 = melanger(options);
-  elChoix.innerHTML = "";
-  shuffledOpts2.forEach((opt) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "btn-choix";
-    btn.textContent = opt;
-    btn.dataset.valeur = opt;
-    btn.addEventListener("click", () => {
-      const correct_val = opt === correct;
-      if (correct_val) {
-        const feedback = document.createElement("div");
-        feedback.style.cssText = "color: #00b894; font-size: 0.9rem; margin-top: 0.8rem; padding: 0.5rem; background: #f0fff5; border-radius: 0.5rem;";
-        feedback.innerHTML = `✅ Bravo ! <strong>${correct}</strong>. ${explication}`;
-        elQuestion.appendChild(feedback);
-      } else {
-        const feedback = document.createElement("div");
-        feedback.style.cssText = "color: #e17055; font-size: 0.9rem; margin-top: 0.8rem; padding: 0.5rem; background: #ffe5e0; border-radius: 0.5rem;";
-        feedback.innerHTML = `❌ Non. La bonne réponse est <strong>${correct}</strong>. ${explication}`;
-        elQuestion.appendChild(feedback);
-      }
-      setTimeout(() => apresReponseTexte(opt, btn, correct), 2000);
-    });
-    elChoix.appendChild(btn);
-  });
+export function lancerOrthopuzzleCM1() {
+  const p = tirer(PLURIELS_CM1);
+  poserOrthographe("📝 Orthographe : les pluriels", "Mets au pluriel :", p.singular, p.correct, p.plural_options, p.explication);
 }
 
-// ============================================================================
-// Variantes spécialisées par niveau
-// ============================================================================
-
-export async function lancerOrthopuzzleCE1() {
-  const puzzle = HOMOPHONES_CE1[Math.floor(Math.random() * HOMOPHONES_CE1.length)];
-  lancerHomophonesSimple(puzzle);
+export function lancerOrthopuzzleCM2() {
+  const p = tirer(DIFFICULTES_CM2);
+  poserOrthographe("🎯 Orthographe : les pièges", "Complète la phrase :", p.phrase, p.correct, p.options, p.explication);
 }
 
-export async function lancerOrthopuzzleCE2() {
-  const puzzle = SONS_CE2[Math.floor(Math.random() * SONS_CE2.length)];
-  lancerSonsComplexes(puzzle);
-}
-
-export async function lancerOrthopuzzleCM1() {
-  const puzzle = PLURIELS_CM1[Math.floor(Math.random() * PLURIELS_CM1.length)];
-  lancerPlurielAccord(puzzle);
-}
-
-export async function lancerOrthopuzzleCM2() {
-  const puzzle = DIFFICULTES_CM2[Math.floor(Math.random() * DIFFICULTES_CM2.length)];
-  lancerDifficulteCM2(puzzle);
+export function lancerOrthoPuzzle() {
+  if (estCM2()) return lancerOrthopuzzleCM2();
+  if (estCM1()) return lancerOrthopuzzleCM1();
+  if (estCE2()) return tirer([lancerOrthopuzzleCE1, lancerOrthopuzzleCE2])();
+  return lancerOrthopuzzleCE1();
 }

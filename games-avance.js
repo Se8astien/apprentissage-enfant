@@ -18,6 +18,7 @@ import {
 } from "./app-state.js";
 
 import { apresReponse, apresReponseTexte } from "./app-nav.js";
+import { tirer } from "./games-outils.js";
 
 // ── lancerMultiplication ──────────────────────────────────────────────────────
 export function lancerMultiplication() {
@@ -489,13 +490,13 @@ export function lancerFractionsCM() {
   }
 
   // CM1 : fraction d'une quantité
-  const couples = [
-    { num: 1, denom: 2, qty: 10 }, { num: 1, denom: 2, qty: 20 }, { num: 3, denom: 4, qty: 20 },
-    { num: 2, denom: 5, qty: 25 }, { num: 3, denom: 4, qty: 12 }, { num: 2, denom: 3, qty: 15 },
-    { num: 1, denom: 4, qty: 20 }, { num: 3, denom: 5, qty: 30 },
-  ];
-  const item = couples[Math.floor(Math.random() * couples.length)];
-  const rep = Math.round(item.qty * item.num / item.denom);
+  const denom = tirer([2, 3, 4, 5, 10]);
+  const item = {
+    denom,
+    num: 1 + Math.floor(Math.random() * (denom - 1)),
+    qty: denom * (2 + Math.floor(Math.random() * 9)),
+  };
+  const rep = item.qty / item.denom * item.num;
   setBonneReponse(rep);
   elQuestion.innerHTML =
     `<p style="font-size:0.9rem;margin:0 0 0.4rem">Calcule :</p>` +
