@@ -23,8 +23,9 @@ jobs:
         run: npm run ci
 
   e2e:
-    runs-on: ubuntu-latest
-    continue-on-error: true
+    # Playwright 1.59 ne prend pas en charge Ubuntu 26.04 (ubuntu-latest)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -36,15 +37,9 @@ jobs:
       - run: npm ci
 
       - name: Playwright Chromium
-        run: npx playwright install --with-deps chromium || echo "Playwright browser download unavailable in this environment"
-        continue-on-error: true
+        run: npx playwright install --with-deps chromium
 
       - name: Tests smoke E2E
-        run: npm run test:e2e
+        run: npm run test:e2e -- --fully-parallel --workers=2
         env:
           CI: true
-        continue-on-error: true
-
-      - name: Note on E2E tests
-        if: always()
-        run: echo "E2E tests require network access to Playwright CDN. Run locally with 'npm run test:e2e' before deployment."
