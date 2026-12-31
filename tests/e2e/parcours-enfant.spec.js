@@ -90,6 +90,7 @@ for (const [nom, viewport] of [
     await fermerHistoire(page);
     await expect(page.locator("#aides-jeu")).toBeHidden();
     await expect(page.locator(".toast-progression")).toHaveCount(0);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
     const bas = await page.locator("#zone-choix .btn-choix").last().evaluate((b) => b.getBoundingClientRect().bottom);
     expect(bas).toBeLessThanOrEqual(viewport.height);
   });

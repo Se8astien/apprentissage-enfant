@@ -6911,7 +6911,7 @@ body:has(#ecran-landing.actif) .header-compte-row { display: none; }
 }
 
 /* Tablette ou ordinateur peu haut : les réponses tiennent sans défiler */
-@media (min-width: 601px) and (max-height: 900px) {
+@media (min-width: 601px) and (max-height: 1100px) {
   body:has(#ecran-jeu.actif) .app { padding-top: 0.6rem; }
   body:has(#ecran-jeu.actif) header.top { padding: 0.25rem 0.8rem; margin-bottom: 0.3rem; }
   body:has(#ecran-jeu.actif) header.top .mascotte,
@@ -6922,7 +6922,7 @@ body:has(#ecran-landing.actif) .header-compte-row { display: none; }
   #ecran-jeu .jeu-titre { margin: -2.1rem 7rem 0.5rem; }
   #ecran-jeu .barre-session { margin: 0 0 0.35rem; }
   #ecran-jeu .zone-question { padding: 0.7rem 1rem; margin-bottom: 0.5rem; }
-  #ecran-jeu .zone-choix { gap: 0.3rem 0.65rem; }
+  #ecran-jeu .zone-choix { grid-template-columns: repeat(2, 1fr); gap: 0.3rem 0.65rem; }
   #ecran-jeu .btn-choix { padding: 0.6rem 1rem; }
 }
 

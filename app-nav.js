@@ -1983,6 +1983,7 @@ export function montrerJeu(nom, lanceurs) {
   _snapBonnesAuDebutJeu = bonnesSession;
   _snapErreursAuDebutJeu = erreursSession;
   revelerSeulEcran(jeu);
+  window.scrollTo({ top: 0, behavior: "instant" });
   setBadgeVisible(true);
   const diffBadge = document.getElementById("diff-badge");
   if (diffBadge) { diffBadge.hidden = false; diffBadge.textContent = getDiffLabel(); }
