@@ -28,7 +28,6 @@ services:
     restart: unless-stopped
     logging: *logging
     environment:
-      STATS_SECRET: ${STATS_SECRET:?}
       STATS_ORIGINES: https://${DOMAIN:?},https://www.${DOMAIN:?}
     volumes:
       - donnees:/donnees

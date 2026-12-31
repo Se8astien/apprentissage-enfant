@@ -6,13 +6,12 @@ import { join } from "node:path";
 import { ouvrirBase, jourParis } from "../../stats/base.mjs";
 import { creerServeur } from "../../stats/serveur.mjs";
 
-const SECRET = "secret-de-test-assez-long-0123456789";
 const ORIGINE = "https://apprentissage-magique.fr";
 const MIDI = new Date("2026-12-30T11:00:00Z");
 
 async function avecServeur(fn, { optionsBase, ...options } = {}) {
   const base = ouvrirBase(":memory:", optionsBase);
-  const serveur = creerServeur({ base, secret: SECRET, origines: [ORIGINE], maintenant: () => MIDI, ...options });
+  const serveur = creerServeur({ base, origines: [ORIGINE], maintenant: () => MIDI, ...options });
   await new Promise((r) => serveur.listen(0, "127.0.0.1", r));
   const url = `http://127.0.0.1:${serveur.address().port}`;
   const envoyer = (e, headers = {}) =>
@@ -42,21 +41,30 @@ test("les événements envoyés ressortent dans le résumé", () =>
       { t: "erreur", jeu: "addition", niveau: "cp" },
     ]);
     assert.equal(rep.status, 204);
-    const d = await (await fetch(`${url}/t/${SECRET}/donnees?jours=7`)).json();
-    assert.deepEqual(d.totaux, { visites: 1, vues: 1, parties: 1, questions: 4, taux: 75, indices: 0, duels: 0 });
-    assert.equal(d.parJour.length, 7);
-    assert.deepEqual(d.parJour.at(-1), { jour: "2026-12-30", visites: 1, parties: 1 });
-    assert.deepEqual(d.jeux, [{ jeu: "addition", nom: "🎈 Addition", parties: 1, questions: 4, taux: 75 }]);
-    assert.deepEqual(d.niveaux.find((n) => n.niveau === "cp"), { niveau: "cp", parties: 1, questions: 4, taux: 75 });
-    assert.deepEqual(d.pages, [{ nom: "/", total: 1 }]);
-    assert.deepEqual(d.sources, [{ nom: "google", total: 1 }]);
+    const d = await (await fetch(`${url}/chiffres.json`)).json();
+    const unJour = (n) => ({ semaine: n, semaine_avant: 0, jours: [0, 0, 0, 0, 0, 0, n] });
+    assert.deepEqual(d, {
+      maj: MIDI.toISOString(),
+      du: "2026-12-24",
+      au: "2026-12-30",
+      visites: unJour(1),
+      parties: unJour(1),
+      questions: unJour(4),
+      reussite: { semaine: 75, semaine_avant: null },
+      jeux: [{ jeu: "addition", nom: "🎈 Addition", parties: 1 }],
+    });
   }));
 
-test("sans question posée, le taux est absent et non 0", () =>
-  avecServeur(async ({ url }) => {
-    const d = await (await fetch(`${url}/t/${SECRET}/donnees`)).json();
-    assert.equal(d.totaux.taux, null);
-    assert.equal(d.parJour.length, 30);
+test("la semaine d'avant est comptée à part, le reste est ignoré", () =>
+  avecServeur(async ({ base, url }) => {
+    const partie = (cle) => ({ type: "partie", cle, niveau: "cp" });
+    base.ajouter("2026-12-16", [partie("addition")]);
+    base.ajouter("2026-12-17", [partie("addition")]);
+    base.ajouter("2026-12-23", [partie("addition")]);
+    base.ajouter("2026-12-24", [partie("compte"), partie("compte"), partie("suite")]);
+    const d = await (await fetch(`${url}/chiffres.json`)).json();
+    assert.deepEqual(d.parties, { semaine: 3, semaine_avant: 2, jours: [3, 0, 0, 0, 0, 0, 0] });
+    assert.deepEqual(d.jeux.map((j) => [j.jeu, j.parties]), [["compte", 2], ["suite", 1]]);
   }));
 
 test("les événements inconnus ou mal formés sont ignorés", () =>
@@ -99,22 +107,17 @@ test("le nombre de lignes par jour est plafonné", () =>
     assert.deepEqual(base.lignes().map((l) => [l.cle, l.total]), [["/a", 2], ["/b", 1]]);
   }, { optionsBase: { maxLignesParJour: 2 } }));
 
-test("le tableau n'est visible qu'avec le lien secret", () =>
-  avecServeur(async ({ url }) => {
+test("seuls les totaux sont publics", () =>
+  avecServeur(async ({ url, envoyer }) => {
+    await envoyer([{ t: "vue", page: "/page-privee" }, { t: "visite", source: "google" }]);
     for (const chemin of ["/", "/t", "/t/mauvais", "/t/mauvais/donnees", "/donnees"])
       assert.equal((await fetch(url + chemin)).status, 404, chemin);
-    const page = await fetch(`${url}/t/${SECRET}`);
-    assert.equal(page.status, 200);
-    assert.equal(page.headers.get("referrer-policy"), "no-referrer");
-    assert.match(page.headers.get("x-robots-tag"), /noindex/);
+    const rep = await fetch(`${url}/chiffres.json`);
+    assert.equal(rep.status, 200);
+    assert.match(rep.headers.get("x-robots-tag"), /noindex/);
+    assert.doesNotMatch(await rep.text(), /page-privee|google|niveau/);
     assert.equal((await fetch(`${url}/sante`)).status, 200);
   }));
-
-test("un secret trop court empêche le démarrage", () => {
-  const base = ouvrirBase(":memory:");
-  assert.throws(() => creerServeur({ base, secret: "court", origines: [ORIGINE] }), /STATS_SECRET/);
-  base.fermer();
-});
 
 test("la sauvegarde est lisible, quotidienne et limitée en nombre", () => {
   const dossier = mkdtempSync(join(tmpdir(), "stats-"));

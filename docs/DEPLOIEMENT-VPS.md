@@ -37,14 +37,12 @@ Garder Vercel quelques jours : remettre l'ancien DNS suffit pour revenir en arri
 `www` redirige vers l'adresse sans `www`, comme Mur de mots. La progression étant enregistrée par adresse, un enfant
 qui jouait sur `www` repart de zéro (choix assumé).
 
-## 3. Voir les stats
+## 3. Lire les stats
 
-```bash
-deploy/apprentissage.sh lien
-```
-
-Ce lien remplace le mot de passe : toute personne qui l'a voit les stats. Ne pas le publier. Pour le changer :
-nouveau `STATS_SECRET` dans `deploy/env/apprentissage.env`, puis `deploy/apprentissage.sh up`.
+`https://apprentissage-magique.fr/stats/chiffres.json` : visites, parties, questions, taux de réussite et jeux les plus
+joués, sur 7 jours glissants avec la semaine d'avant. Même forme que `/api/chiffres.json` des autres sites ; le widget
+iPhone lit cette adresse. Elle est publique : n'y mettre que des totaux. Les pages vues, la provenance et le détail par
+niveau restent dans la base.
 
 « Visites » compte les arrivées sur le site, pas des personnes uniques.
 

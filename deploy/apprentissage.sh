@@ -2,10 +2,9 @@
 # Apprentissage Magique sur le VPS commun (avec Mur de mots, jepeche, lecoinpeche, grenier-vide).
 # Même modèle que mur-de-mots : le Caddy de co-passion-next sert le site, aucun port n'est ouvert ici.
 #
-#   deploy/apprentissage.sh env [domaine]          secret neuf dans deploy/env/apprentissage.env (une seule fois)
+#   deploy/apprentissage.sh env [domaine]          crée deploy/env/apprentissage.env (une seule fois)
 #   deploy/apprentissage.sh up                     construit, contrôle, puis met en ligne le site et les stats
 #   deploy/apprentissage.sh caddy                  ajoute le site au Caddy commun (une fois le DNS changé)
-#   deploy/apprentissage.sh lien                   affiche le lien secret des stats
 #   deploy/apprentissage.sh update                 git pull, sauvegarde, up
 #   deploy/apprentissage.sh rollback               remet la version précédente
 #   deploy/apprentissage.sh backup [dossier]       sauvegarde chiffrée des stats (défaut : ~/sauvegardes)
@@ -45,19 +44,18 @@ cmd_env() {
   [[ "$domain" =~ ^[a-z0-9.-]+\.[a-z]{2,}$ ]] || die "Nom de domaine invalide : $domain"
   [ ! -f "$ENVF" ] || die "deploy/env/apprentissage.env existe déjà : rien n'a été changé."
   mkdir -p "$HERE/env"
-  printf 'DOMAIN=%s\nSTATS_SECRET=%s\n' "$domain" "$(openssl rand -hex 24)" > "$ENVF"
-  log "Créé deploy/env/apprentissage.env (à copier aussi hors du serveur)."
+  printf 'DOMAIN=%s\n' "$domain" > "$ENVF"
+  log "Créé deploy/env/apprentissage.env"
 }
 
 # Démarre l'image candidate à côté, sans visiteur, et vérifie qu'elle sert vraiment les pages et les stats.
 controle() {
-  local nom="apprentissage-controle-$$" secret i ok=0
-  secret="$(get_env STATS_SECRET)"
+  local nom="apprentissage-controle-$$" i ok=0
   docker run -d --rm --name "$nom-web" --network none apprentissage-web:candidat >/dev/null
-  docker run -d --rm --name "$nom-stats" --network none --tmpfs /donnees:mode=1777 -e STATS_SECRET="$secret" apprentissage-stats:candidat >/dev/null
+  docker run -d --rm --name "$nom-stats" --network none --tmpfs /donnees:mode=1777 apprentissage-stats:candidat >/dev/null
   for i in $(seq 1 20); do
     if docker exec "$nom-web" sh -c 'for f in / /app-init.js /app-mesure.js /style.css /jeux-educatifs-cp.html /polices/fredoka.css; do wget -qO/dev/null "http://127.0.0.1:3000$f" || exit 1; done' 2>/dev/null \
-      && docker exec "$nom-stats" wget -qO/dev/null "http://127.0.0.1:8787/t/$secret/donnees" 2>/dev/null; then ok=1; break; fi
+      && docker exec "$nom-stats" wget -qO/dev/null "http://127.0.0.1:8787/chiffres.json" 2>/dev/null; then ok=1; break; fi
     sleep 1
   done
   [ "$ok" = 1 ] || { docker logs --tail 30 "$nom-web" || true; docker logs --tail 30 "$nom-stats" || true; } 2>&1 | sed 's/^/    /'
@@ -146,7 +144,6 @@ case "${1:-}" in
   env) shift; cmd_env "$@" ;;
   up) cmd_up ;;
   caddy) cmd_caddy ;;
-  lien) echo "https://$(get_env DOMAIN)/stats/t/$(get_env STATS_SECRET)" ;;
   update)
     git -C "$ROOT" pull --ff-only
     # Le script vient peut-être de changer : la suite tourne avec le nouveau.

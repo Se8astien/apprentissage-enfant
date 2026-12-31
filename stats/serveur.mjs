@@ -1,5 +1,4 @@
 import { createServer } from "node:http";
-import { createHash, timingSafeEqual } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { decalerJour, jourParis, ouvrirBase } from "./base.mjs";
@@ -7,13 +6,10 @@ import { decalerJour, jourParis, ouvrirBase } from "./base.mjs";
 const NIVEAUX = ["cp", "ce1", "ce2", "cm1", "cm2"];
 const SOURCES = new Set(["direct", "google", "autre-moteur", "reseaux-sociaux", "autre-site"]);
 const TYPES_JEU = new Set(["partie", "bonne", "erreur", "indice", "duel"]);
-const PERIODES = new Set([7, 30, 90, 365]);
 const TAILLE_MAX = 16 * 1024;
 const EVENEMENTS_MAX = 100;
 
-const lire = (nom) => readFileSync(new URL(nom, import.meta.url), "utf8");
-const TABLEAU = lire("tableau.html");
-const NOMS_JEUX = new Map(Object.entries(JSON.parse(lire("noms-jeux.json"))));
+const NOMS_JEUX = new Map(Object.entries(JSON.parse(readFileSync(new URL("noms-jeux.json", import.meta.url), "utf8"))));
 
 export function validerEvenement(e) {
   if (!e || typeof e !== "object") return null;
@@ -28,63 +24,42 @@ export function validerEvenement(e) {
   return { type: e.t, cle: e.jeu, niveau: e.niveau };
 }
 
-const taux = (bonnes, erreurs) =>
-  bonnes + erreurs > 0 ? Math.round((bonnes / (bonnes + erreurs)) * 100) : null;
+const JOURS = 7;
+const JEUX_MAX = 10;
 
-function grouper(lignes, champ) {
-  const groupes = new Map();
-  for (const l of lignes) {
-    if (!groupes.has(l[champ])) groupes.set(l[champ], {});
-    const g = groupes.get(l[champ]);
-    g[l.type] = (g[l.type] || 0) + l.total;
+// Adresse publique : seulement des totaux, sur 7 jours glissants (heure de Paris) avec les 7 jours d'avant.
+// Même forme que /api/chiffres.json des autres sites. Les pages vues, la provenance et les niveaux n'en sortent pas.
+export function chiffres(base, aujourdhui, maj = new Date()) {
+  const debut = decalerJour(aujourdhui, 1 - 2 * JOURS);
+  const jours = Array.from({ length: 2 * JOURS }, (_, i) => decalerJour(debut, i));
+  const rang = new Map(jours.map((jour, i) => [jour, i]));
+  const parType = {};
+  const jeux = new Map();
+  for (const l of base.lignes(debut, aujourdhui)) {
+    const i = rang.get(l.jour);
+    (parType[l.type] ??= Array(2 * JOURS).fill(0))[i] += l.total;
+    if (l.type === "partie" && i >= JOURS) jeux.set(l.cle, (jeux.get(l.cle) || 0) + l.total);
   }
-  return groupes;
-}
-
-function bilan(g = {}) {
-  const bonnes = g.bonne || 0;
-  const erreurs = g.erreur || 0;
-  return { parties: g.partie || 0, questions: bonnes + erreurs, taux: taux(bonnes, erreurs) };
-}
-
-export function resumer(base, aujourdhui, jours) {
-  const debut = decalerJour(aujourdhui, 1 - jours);
-  const lignes = base.lignes(debut, aujourdhui);
-  const total = {};
-  for (const l of lignes) total[l.type] = (total[l.type] || 0) + l.total;
-  const parJour = grouper(lignes, "jour");
-  const deJeu = lignes.filter((l) => TYPES_JEU.has(l.type));
-  const parNiveau = grouper(deJeu, "niveau");
-  const classement = (type) =>
-    [...grouper(lignes.filter((l) => l.type === type), "cle")]
-      .map(([nom, g]) => ({ nom, total: g[type] }))
-      .sort((a, b) => b.total - a.total)
-      .slice(0, 10);
-  const { parties, questions, taux: reussite } = bilan(total);
-
+  const somme = (t) => t.reduce((n, v) => n + v, 0);
+  const serie = (...types) => {
+    const t = jours.map((_, i) => somme(types.map((type) => parType[type]?.[i] || 0)));
+    return { semaine: somme(t.slice(JOURS)), semaine_avant: somme(t.slice(0, JOURS)), jours: t.slice(JOURS) };
+  };
+  const bonnes = serie("bonne");
+  const questions = serie("bonne", "erreur");
+  const taux = (periode) => (questions[periode] > 0 ? Math.round((bonnes[periode] / questions[periode]) * 100) : null);
   return {
-    jours,
-    totaux: {
-      visites: total.visite || 0,
-      vues: total.vue || 0,
-      parties,
-      questions,
-      taux: reussite,
-      indices: total.indice || 0,
-      duels: total.duel || 0,
-    },
-    parJour: Array.from({ length: jours }, (_, i) => {
-      const jour = decalerJour(debut, i);
-      const g = parJour.get(jour) || {};
-      return { jour, visites: g.visite || 0, parties: g.partie || 0 };
-    }),
-    jeux: [...grouper(deJeu, "cle")]
-      .map(([jeu, g]) => ({ jeu, nom: NOMS_JEUX.get(jeu) || jeu, ...bilan(g) }))
-      .sort((a, b) => b.parties - a.parties || b.questions - a.questions)
-      .slice(0, 10),
-    niveaux: NIVEAUX.map((niveau) => ({ niveau, ...bilan(parNiveau.get(niveau)) })),
-    pages: classement("vue"),
-    sources: classement("visite"),
+    maj: maj.toISOString(),
+    du: jours[JOURS],
+    au: aujourdhui,
+    visites: serie("visite"),
+    parties: serie("partie"),
+    questions,
+    reussite: { semaine: taux("semaine"), semaine_avant: taux("semaine_avant") },
+    jeux: [...jeux]
+      .map(([jeu, parties]) => ({ jeu, nom: NOMS_JEUX.get(jeu) || jeu, parties }))
+      .sort((a, b) => b.parties - a.parties)
+      .slice(0, JEUX_MAX),
   };
 }
 
@@ -116,15 +91,19 @@ function lireCorps(req) {
   });
 }
 
-const empreinte = (texte) => createHash("sha256").update(texte).digest();
-
-export function creerServeur({ base, secret, origines, limiteParMinute = 600, maintenant = () => new Date() }) {
-  if (!secret || secret.length < 24 || !/^[\w-]+$/.test(secret)) {
-    throw new Error("STATS_SECRET doit contenir au moins 24 lettres, chiffres, - ou _ (ex. : openssl rand -hex 24)");
-  }
-  const attendu = empreinte(secret);
+export function creerServeur({ base, origines, limiteParMinute = 600, maintenant = () => new Date() }) {
   const autorisees = new Set(origines);
   const frein = creerFrein(limiteParMinute);
+
+  // La base est lue au plus une fois par minute, quel que soit le nombre de demandes.
+  let copie = null;
+  const lireChiffres = () => {
+    const date = maintenant();
+    if (!copie || Math.abs(date - copie.date) >= 60_000) {
+      copie = { date, corps: JSON.stringify(chiffres(base, jourParis(date), date)) };
+    }
+    return copie.corps;
+  };
 
   async function recevoir(req) {
     if (!autorisees.has(req.headers.origin)) return 403;
@@ -146,15 +125,14 @@ export function creerServeur({ base, secret, origines, limiteParMinute = 600, ma
   }
 
   const serveur = createServer(async (req, res) => {
-    const repondre = (statut, type, corps) => {
+    const repondre = (statut, type, corps, cache = "no-store") => {
       res.writeHead(statut, {
         "content-type": `${type}; charset=utf-8`,
-        "cache-control": "no-store",
+        "cache-control": cache,
         "referrer-policy": "no-referrer",
         "x-robots-tag": "noindex, nofollow",
         "x-content-type-options": "nosniff",
-        "content-security-policy":
-          "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+        "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
       });
       res.end(corps);
     };
@@ -165,14 +143,10 @@ export function creerServeur({ base, secret, origines, limiteParMinute = 600, ma
         return res.end();
       }
       if (req.method === "GET" && url.pathname === "/sante") return repondre(200, "text/plain", "ok");
-      const m = /^\/t\/([\w-]+)(\/donnees)?$/.exec(url.pathname);
-      if (req.method !== "GET" || !m || !timingSafeEqual(empreinte(m[1]), attendu)) {
-        return repondre(404, "text/plain", "Introuvable");
+      if (req.method === "GET" && url.pathname === "/chiffres.json") {
+        return repondre(200, "application/json", lireChiffres(), "public, max-age=60");
       }
-      if (!m[2]) return repondre(200, "text/html", TABLEAU);
-      const demande = Number(url.searchParams.get("jours"));
-      const jours = PERIODES.has(demande) ? demande : 30;
-      return repondre(200, "application/json", JSON.stringify(resumer(base, jourParis(maintenant()), jours)));
+      return repondre(404, "text/plain", "Introuvable");
     } catch (err) {
       console.error(err);
       if (!res.headersSent) res.writeHead(500);
@@ -188,7 +162,6 @@ if (import.meta.main ?? process.argv[1]?.endsWith("serveur.mjs")) {
   const base = ouvrirBase(join(dossier, "stats.db"));
   const serveur = creerServeur({
     base,
-    secret: process.env.STATS_SECRET,
     origines: (process.env.STATS_ORIGINES || "https://apprentissage-magique.fr,https://www.apprentissage-magique.fr").split(","),
   });
   const entretenir = () => {

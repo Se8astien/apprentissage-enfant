@@ -39,7 +39,7 @@ games-algo.js           ~320 lignes  — jeux algorithmie/logique (CP→CM2)
 games-musique.js        ~120 lignes  — jeux musique/rythme (CP→CM2)
 seo-pages.css            ~90 lignes  — style partagé des landing pages SEO
 app-mesure.js            ~75 lignes  — compteurs anonymes envoyés à notre serveur (actif seulement sur apprentissage-magique.fr)
-stats/                               — serveur de stats Node + SQLite + widgets
+stats/                               — serveur de stats Node + SQLite, totaux publics sur /stats/chiffres.json
 deploy/                              — mise en ligne sur le VPS commun, même modèle que mur-de-mots (voir docs/DEPLOIEMENT-VPS.md)
 ```
 
