@@ -1,0 +1,22 @@
+# Apprentissage Magique, servi par le Caddy commun de co-passion-next (deploy/caddy/sites/).
+# Gabarit écrit par « deploy/apprentissage.sh caddy ».
+__DOMAINE__ {
+	encode zstd gzip
+
+	handle_path /stats/* {
+		reverse_proxy apprentissage-stats:8787
+	}
+	handle {
+		# Pendant une mise à jour, le conteneur est remplacé en quelques secondes : Caddy réessaie.
+		reverse_proxy apprentissage-web:3000 {
+			lb_try_duration 15s
+			lb_try_interval 250ms
+		}
+	}
+
+	header -Server
+}
+
+www.__DOMAINE__ {
+	redir https://__DOMAINE__{uri} permanent
+}

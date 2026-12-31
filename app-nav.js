@@ -52,6 +52,7 @@ import { texteAccrocheAleatoire } from "./app-accroches.js";
 import { rafraichirBarreFunMenu } from "./app-fun-menu.js";
 
 import { track } from "./app-analytics.js";
+import { mesurer } from "./app-mesure.js";
 import { enregistrerReponse } from "./app-analytics-tracking.js";
 import { montrerMenuOuAventureApresRevision } from "./app-aventure.js";
 import { signalerReponseDuel, annulerDuelSiActif } from "./app-duel.js";
@@ -2001,6 +2002,7 @@ export function montrerJeu(nom, lanceurs) {
   const jeu = elJeu || document.getElementById("ecran-jeu");
   if (!jeu || !nom || !lanceurs || typeof lanceurs[nom] !== "function") return;
   setJeuCourant(nom);
+  mesurer("partie", { jeu: nom, niveau: getNiveauCourant() });
   jeu.dataset.jeuActif = nom;
   comboActuel = 0;
   erreursSerie = 0;

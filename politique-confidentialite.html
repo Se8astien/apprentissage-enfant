@@ -21,7 +21,7 @@
   <a href="/" class="retour">← Retour au jeu</a>
 
   <h1>Politique de confidentialité</h1>
-  <p><em>Dernière mise à jour : 1<sup>er</sup> mai 2026</em></p>
+  <p><em>Dernière mise à jour : 30 décembre 2026</em></p>
 
   <p>
     Apprentissage Magique (<strong>apprentissage-magique.fr</strong>) est un site éducatif gratuit
@@ -40,7 +40,7 @@
     Ces données sont enregistrées uniquement dans votre navigateur
     (<code>localStorage</code> et un peu de <code>sessionStorage</code> pour afficher ou masquer certains écrans).
     Elles ne sont <strong>pas enregistrées sur nos serveurs</strong>.
-    Une partie peut être envoyée à Google Analytics uniquement si vous acceptez explicitement les cookies audience (voir section 3).
+    Seuls des compteurs anonymes sont envoyés à notre serveur (voir section 3).
   </p>
   <table>
     <thead><tr><th>Donnée</th><th>Utilité</th><th>Durée</th></tr></thead>
@@ -68,49 +68,33 @@
     Dans l’<strong>Espace parents</strong> (code défini par le parent), le bouton
     « Effacer la progression (ce profil) » réinitialise la progression du profil actif
     : étoiles, badges, statistiques, missions du jour cumulées, maîtrise par jeu,
-    difficultés par jeu, accessoires et jauges du renard sur cet appareil, ainsi que la petite file locale
-    d’événements de mesure (voir ci-dessous). Sont conservés notamment :
+    difficultés par jeu, accessoires et jauges du renard sur cet appareil. Sont conservés notamment :
     niveau et genre choisis pour adapter les jeux, prénom du renard pour la personnalisation,
-    préférences générales (thème clair ou sombre, sons, consentement RGPD affichés dans l’application),
+    préférences générales (thème clair ou sombre, sons, refus éventuel de la mesure),
     code parent et liste des jeux masqués.
   </p>
 
-  <h2>3. Cookies de mesure d'audience (avec consentement)</h2>
+  <h2>3. Mesure d'audience anonyme, sans cookie</h2>
   <p>
-    Avec votre accord, nous utilisons <strong>Google Analytics 4</strong> (Google LLC) pour
-    mesurer l’audience du site (par exemple événements de session, jeux utilisés ou réponses générales
-    agrégées, sans contenu personnel saisi dans les réponses aux exercices).
-    Le chargement du script GA4 est <strong>différé tant que vous n’avez pas accepté</strong> :
-    jusqu’à l’acceptation, le navigateur utilise le consentement défaut (« pas de stockage analytics » conforme au mode Consent Mode de Google).
+    Nous n’utilisons aucun outil de mesure externe. Nous comptons, sur notre propre serveur, le nombre de visites, de pages vues, de parties et de réponses
+    justes ou fausses, par jeu et par classe, ainsi que le type de site d’où vient la visite (moteur de recherche,
+    réseau social…). Seuls des <strong>totaux par jour</strong> sont enregistrés, pendant 25 mois au maximum :
+    ni cookie, ni identifiant, ni prénom, ni adresse IP. L’adresse IP sert uniquement à bloquer les abus, en
+    mémoire, pendant une minute au plus.
   </p>
   <p>
-    Si vous acceptez puis que la connexion est instable ou absente momentanément, de petits événements
-    peuvent être mis en attente uniquement dans le navigateur (clé <code>analytics-queue</code>),
-    puis envoyés lorsque vous êtes de nouveau connecté avec le même consentement.
-  </p>
-  <table>
-    <thead><tr><th>Service</th><th>Finalité</th><th>Durée de conservation</th></tr></thead>
-    <tbody>
-      <tr><td>Google Analytics 4</td><td>Mesure d'audience anonyme</td><td>14 mois (paramètre Google)</td></tr>
-    </tbody>
-  </table>
-  <p>
-    Vous pouvez retirer votre consentement à tout moment en cliquant sur
-    <strong>"Refuser"</strong> dans le bandeau qui s'affiche en bas du site, ou en
-    vidant les données de votre navigateur pour ce site.
-  </p>
-  <p>
-    Google Analytics est soumis à la politique de confidentialité de Google :
-    <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">policies.google.com/privacy</a>
+    Ces compteurs fonctionnent sans demande d’accord, sauf si votre navigateur
+    demande à ne pas être suivi, ou si vous cliquez ici :
+    <button type="button" id="btn-refuser-mesure">Refuser toute mesure sur cet appareil</button>
+    <span id="refus-mesure-ok" role="status"></span>
   </p>
 
   <h2>4. Protection des mineurs</h2>
   <p>
     Ce site s'adresse aux enfants de 6 à 11 ans. Conformément au RGPD et à la
     recommandation CNIL, nous ne collectons <strong>aucune donnée personnelle</strong>
-    directement auprès des enfants. La mesure d'audience par Google Analytics ne
-    traite que des données agrégées et anonymisées, soumises au consentement du
-    parent ou tuteur légal.
+    directement auprès des enfants. La mesure d'audience ne conserve
+    que des totaux anonymes, que le parent peut refuser à tout moment.
   </p>
 
   <h2>5. Vos droits</h2>
@@ -119,7 +103,7 @@
     <li><strong>Accès</strong> : consulter les données vous concernant</li>
     <li><strong>Rectification</strong> : corriger des données inexactes</li>
     <li><strong>Effacement</strong> : utilisez « Effacer la progression (ce profil) » dans l’espace parents, ou videz les données du site dans les réglages du navigateur pour un effacement complet sur l’appareil</li>
-    <li><strong>Opposition</strong> : refuser le traitement analytics via le bandeau de consentement</li>
+    <li><strong>Opposition</strong> : refuser la mesure avec le bouton de la section 3</li>
     <li><strong>Réclamation</strong> : saisir la CNIL sur <a href="https://www.cnil.fr" target="_blank" rel="noopener">cnil.fr</a></li>
   </ul>
   <p>Pour exercer vos droits : <a href="mailto:sebastien_mansion@hotmail.com">sebastien_mansion@hotmail.com</a></p>
@@ -130,8 +114,14 @@
   <h2>7. Modification de cette politique</h2>
   <p>
     Cette politique peut être mise à jour. La date de dernière modification est indiquée
-    en haut de cette page. En cas de changement significatif, le bandeau de consentement
-    sera réaffiché.
+    en haut de cette page. 
   </p>
+  <script>
+    document.getElementById("btn-refuser-mesure").addEventListener("click", function () {
+      localStorage.setItem("rgpd-consent", "refuse");
+      document.getElementById("refus-mesure-ok").textContent = "C’est noté : plus aucune mesure sur cet appareil.";
+    });
+  </script>
+  <script type="module" src="app-mesure.js"></script>
 </body>
 </html>

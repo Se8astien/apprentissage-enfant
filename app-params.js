@@ -919,7 +919,7 @@ function brancherSettings(overlay, onFermer) {
         titre: "Tout effacer pour ce profil ?",
         message:
           "Cette action efface la progression du profil sur cet appareil : étoiles, badges, stats, missions, maîtrise, file d’analyse locale.\n\n" +
-          "Les réglages (thème, sons, consentement, code parent, jeux masqués) restent. L’appli va se recharger.",
+          "Les réglages (thème, sons, refus de la mesure, code parent, jeux masqués) restent. L’appli va se recharger.",
         annulerLib: "Non, garder",
         confirmerLib: "Oui, tout effacer",
         dangereux: true,
