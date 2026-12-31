@@ -58,23 +58,11 @@ test("après une erreur, le bouton 'Montre-moi pas à pas' révèle les étapes 
   await page.locator('.carte-jeu[data-jeu="addition"]').click();
   await fermerIntro(page);
 
-  let trouve = false;
-  for (let tentative = 0; tentative < 8 && !trouve; tentative++) {
-    await page.locator(".zone-choix .btn-choix").first().waitFor({ timeout: 10_000 });
-    await fermerIntro(page);
-    // Le dernier bouton est rarement la bonne réponse pour une addition générée aléatoirement
-    await page.locator(".zone-choix .btn-choix").last().click();
-    await page.locator("#btn-suivant").waitFor({ state: "visible", timeout: 10_000 });
+  await page.locator(".zone-choix .btn-choix").first().waitFor({ timeout: 10_000 });
+  await fermerIntro(page);
+  const bonne = await page.evaluate(async () => String((await import("/app-state.js")).getBonneReponse()));
+  await page.locator(`.zone-choix .btn-choix:not([data-valeur="${bonne}"])`).first().click();
 
-    if (await page.locator(".btn-pas-a-pas").count()) {
-      trouve = true;
-      break;
-    }
-    await fermerIntro(page);
-    await page.locator("#btn-suivant").click();
-  }
-
-  expect(trouve).toBe(true);
   const btnPasAPas = page.locator(".btn-pas-a-pas");
   await expect(btnPasAPas).toBeVisible();
   await btnPasAPas.click();
