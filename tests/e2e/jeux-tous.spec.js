@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-const SANS_BOUTON_REPONSE = ["phraseOrdre", "abeille"];
+const SANS_BOUTON_REPONSE = ["phraseOrdre", "abeille", "rendMonnaie"];
 
 for (const niveau of ["cp", "ce1", "ce2", "cm1", "cm2"]) {
   test(`tous les jeux de ${niveau} se lancent et acceptent leur bonne réponse`, async ({ page }) => {

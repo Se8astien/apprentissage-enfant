@@ -6756,6 +6756,40 @@ body.mode-daltonisme .barre-progression { background: #1565c0; }
 .abeille-effacer, .abeille-reset { background: #e8e2d8; box-shadow: 0 3px 0 #c9c0b2; }
 .abeille-verifier { font-size: 1.05rem; }
 
+/* ── Rends la monnaie ────────────────────────────────────────────────────── */
+.rendu-tas, .rendu-caisse {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+  align-items: center;
+}
+.rendu-question { gap: 0.15rem; font-size: 1.1rem; line-height: 1.3; }
+.rendu-question p { margin: 0; font-size: 1rem; }
+.rendu-valider { grid-column: 1 / -1; }
+.rendu-tas {
+  min-height: 5rem;
+  padding: 0.3rem;
+  margin: 0.4rem auto;
+  background: #f7f4ef;
+  color: #2d3436;
+  border-radius: 12px;
+}
+.rendu-somme { flex-basis: 100%; font-size: 1.1rem; }
+.rendu-vide { color: #6b6b6b; }
+.rendu-piece {
+  min-width: 50px;
+  min-height: 50px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+.rendu-piece:active { transform: scale(0.92); }
+
 /* ── Remets la phrase ────────────────────────────────────────────────────── */
 .phrase-consigne { font-size: 0.95rem; margin: 0 0 0.7rem; }
 .phrase-zone {

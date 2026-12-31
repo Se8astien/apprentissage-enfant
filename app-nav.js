@@ -271,10 +271,12 @@ const LIBELLE_THEME_JEU = {
 
 // ── Mode chrono ───────────────────────────────────────────────────────────────
 let _chronoTimer = null;
+const JEUX_PLUSIEURS_GESTES = ["rendMonnaie", "abeille", "phraseOrdre"];
 
 function secondesChrono() {
   if (!lireChronoJeuActif()) return 0;
   if (!estMinuteurDisponible()) return 0;
+  if (JEUX_PLUSIEURS_GESTES.includes(getJeuCourant())) return 90;
   const base = 30 + Math.min(4, erreursSerie) * 7;
   const max = estGrand() ? 56 : 64;
   return Math.min(max, base);
@@ -705,6 +707,7 @@ function rappelErreur(jeu) {
     mesures: "Astuce : vérifie l'unité avant de calculer 📏",
     masse: "Astuce : compare les plateaux de la balance ⚖️",
     monnaiecp: "Astuce : additionne d'abord les plus grosses pièces 🪙",
+    rendMonnaie: "Astuce : pars du prix et avance jusqu'à l'argent donné 🪙",
     monnaiece1: "Astuce : compte les euros puis les centimes 💶",
     probleme: "Astuce : cherche ce qu'on demande avant de calculer 📖",
     decimaux: "Astuce : regarde bien la virgule ,",

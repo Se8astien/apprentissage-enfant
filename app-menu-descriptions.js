@@ -191,7 +191,7 @@ const PAR_JEU = {
     cm2: "Problèmes de pesée",
   },
   monnaiecp: {
-    cp: "Reconnaître les pièces",
+    cp: "Pièces et billets en euros",
     ce1: "Plusieurs pièces",
     ce2: "Petites sommes",
     cm1: "Total en euros",
@@ -203,6 +203,13 @@ const PAR_JEU = {
     ce2: "Plusieurs billets",
     cm1: "Budgets",
     cm2: "Problèmes d'argent",
+  },
+  rendMonnaie: {
+    cp: "En euros entiers",
+    ce1: "Euros et centimes",
+    ce2: "Des prix à virgule",
+    cm1: "Au centime près",
+    cm2: "Deux achats, un billet",
   },
   marcheMalin: {
     cp: "Additionne 2 prix simples",
