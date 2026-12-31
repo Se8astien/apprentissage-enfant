@@ -179,7 +179,7 @@ function svgFraction(num, denom, taille) {
 }
 
 export function lancerFractions() {
-  elTitre.textContent = "🍕";
+  elTitre.textContent = "🍕 Fractions";
 
   if (estCM2()) {
     // CM2 : addition de fractions même dénominateur

@@ -2,7 +2,6 @@ import {
   lireEtoiles,
   getNiveauCourant,
   confetti,
-  lireDernierJeuMenu,
 } from "./app-state.js";
 import { ajouterEtoiles } from "./app-renard.js";
 import { track } from "./app-analytics.js";
@@ -21,17 +20,7 @@ function estWeekEnd() {
 }
 
 function cartesJeuxVisibles() {
-  return [...document.querySelectorAll(".carte-jeu[data-jeu]:not([hidden])")].map((b) => b.dataset.jeu).filter(Boolean);
-}
-
-function pulseCarte(jeuId) {
-  const carte = document.querySelector(`.carte-jeu[data-jeu="${jeuId}"]`);
-  if (!carte) return;
-  try {
-    carte.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  } catch { /* ignore */ }
-  carte.classList.add("carte-jeu--pulse");
-  setTimeout(() => carte.classList.remove("carte-jeu--pulse"), 2200);
+  return [...document.querySelectorAll('.grille-jeux[data-tabs="jeux"] .carte-jeu[data-jeu]:not([hidden])')].map((b) => b.dataset.jeu).filter(Boolean);
 }
 
 export function rafraichirBarreFunMenu() {
@@ -102,30 +91,10 @@ export function initFunMenuBar({ montrerJeu, assurerLanceurDansMap, lanceurs }) 
       const ids = cartesJeuxVisibles();
       if (!ids.length) return;
       const pick = ids[Math.floor(Math.random() * ids.length)];
-      const ok = await assurerLanceurDansMap(pick, lanceurs);
-      if (!ok) return;
-      pulseCarte(pick);
-      toastFun("Jeu au hasard", "La carte s'est arrêtée !");
+      await assurerLanceurDansMap(pick, lanceurs);
+      if (typeof lanceurs[pick] !== "function") return;
       track("fun_roue", { jeu: pick, niveau: getNiveauCourant() });
-      setTimeout(async () => {
-        await assurerLanceurDansMap(pick, lanceurs);
-        if (typeof lanceurs[pick] === "function") montrerJeu(pick, lanceurs);
-      }, 650);
-    });
-  }
-  const sug = document.getElementById("btn-fun-suggestion");
-  if (sug && sug.dataset.amFunBound !== "1") {
-    sug.dataset.amFunBound = "1";
-    sug.addEventListener("click", async () => {
-      const last = lireDernierJeuMenu();
-      const ids = cartesJeuxVisibles();
-      const cible = last && ids.includes(last) ? last : ids[0];
-      if (!cible) return;
-      const ok = await assurerLanceurDansMap(cible, lanceurs);
-      if (!ok) return;
-      pulseCarte(cible);
-      track("fun_suggestion", { jeu: cible, niveau: getNiveauCourant() });
-      document.querySelector(`.carte-jeu[data-jeu="${cible}"]`)?.click();
+      montrerJeu(pick, lanceurs);
     });
   }
 }

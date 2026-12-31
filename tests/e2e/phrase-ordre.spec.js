@@ -15,6 +15,7 @@ async function ouvrirJeu(page) {
   await page.goto("/index.html");
   await page.waitForFunction(() => window.__amModuleReady === true, null, { timeout: 20_000 });
   await page.locator('.menu-tab[data-tab="jeux"]').click();
+  await page.locator(".jeux-cat--tout").evaluate((b) => b.click());
   await page.locator('.carte-jeu[data-jeu="phraseOrdre"]').click();
   await expect(page.locator("#ecran-jeu")).toBeVisible();
   await expect(page.locator("#phrase-mots")).toBeVisible();

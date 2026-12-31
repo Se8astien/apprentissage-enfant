@@ -23,6 +23,7 @@ async function goToMenu(page, extra = {}) {
 async function goToGame(page, jeu = "addition", extra = {}) {
   await goToMenu(page, extra);
   await page.locator('.menu-tab[data-tab="jeux"]').click();
+  await page.locator(".jeux-cat--tout").evaluate((b) => b.click());
   await page.locator(`.grille-jeux[data-tabs="jeux"] .carte-jeu[data-jeu="${jeu}"]`).click();
   await expect(page.locator("#ecran-jeu")).toBeVisible();
   // Fermer intro histoire si présente
@@ -30,15 +31,11 @@ async function goToGame(page, jeu = "addition", extra = {}) {
   if (await btnJouer.isVisible({ timeout: 1500 }).catch(() => false)) {
     await btnJouer.click();
   }
-  // Fermer mini-leçon intégrée si présente
-  const btnLeconInterne = page.locator("#mini-lecon-jeu .mini-lecon-btn");
-  if (await btnLeconInterne.isVisible({ timeout: 1000 }).catch(() => false)) {
-    await btnLeconInterne.click();
-  }
+  await page.locator("#btn-aide-jeu").click();
 }
 
 // ── 1. Bouton Rappel visible dès le début ──────────────────────────────────────
-test("bouton Rappel visible dans la barre d'outils du jeu", async ({ page }) => {
+test("bouton Rappel visible une fois l'aide ouverte", async ({ page }) => {
   await goToGame(page, "addition");
   const btnRappel = page.locator("#btn-rappel-lecon");
   await expect(btnRappel).toBeVisible();
@@ -215,18 +212,21 @@ test("choisir un objectif l'enregistre et affiche la barre de progression", asyn
 test("le jeu Pourquoi est visible pour CM1", async ({ page }) => {
   await goToMenu(page, { "maths-cp-niveau": "cm1" });
   await page.locator('.menu-tab[data-tab="jeux"]').click();
+  await page.locator(".jeux-cat--tout").evaluate((b) => b.click());
   await expect(page.locator('.grille-jeux[data-tabs="jeux"] .carte-jeu[data-jeu="pourquoi"]')).toBeVisible();
 });
 
 test("le jeu Pourquoi est visible pour CM2", async ({ page }) => {
   await goToMenu(page, { "maths-cp-niveau": "cm2" });
   await page.locator('.menu-tab[data-tab="jeux"]').click();
+  await page.locator(".jeux-cat--tout").evaluate((b) => b.click());
   await expect(page.locator('.grille-jeux[data-tabs="jeux"] .carte-jeu[data-jeu="pourquoi"]')).toBeVisible();
 });
 
 test("le jeu Pourquoi est masqué pour CP", async ({ page }) => {
   await goToMenu(page, { "maths-cp-niveau": "cp" });
   await page.locator('.menu-tab[data-tab="jeux"]').click();
+  await page.locator(".jeux-cat--tout").evaluate((b) => b.click());
   await expect(page.locator('.grille-jeux[data-tabs="jeux"] .carte-jeu[data-jeu="pourquoi"]')).not.toBeVisible();
 });
 

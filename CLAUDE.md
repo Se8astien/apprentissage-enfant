@@ -28,6 +28,7 @@ app-renard.js           ~400 lignes  — compagnon renard (accessoires, dressing
 app-nav.js              ~640 lignes  — navigation menu/jeu, combo, apresReponse, révision
 app-init.js             ~660 lignes  — point d’entrée : init état, routeur, listeners boutons
 app-gamification.js     ~270 lignes  — badges (27), missions du jour, stats de jeu
+app-conseils.js          ~45 lignes  — choix des jeux conseillés (« Pour toi ») et du jeu lancé par « Jouer »
 games-registry.js       ~120 lignes  — registre dynamique des lanceurs de jeux (source de vérité)
 games-maths.js         ~1120 lignes  — jeux mathématiques (CP→CM2)
 games-formes.js         ~900 lignes  — jeux géométrie/formes (CP→CM2)
@@ -112,7 +113,7 @@ afficherChoix(props, (val, btn) => apresReponse(val, btn, getBonneReponse()));
 ### Ajouter un jeu
 1. Créer `lancerMonJeu()` dans le fichier `games-*.js` approprié, puis l'exporter
 2. Déclarer le jeu dans `games-registry.js` (clé `data-jeu` → `[module, nomExport]`)
-3. Ajouter un bouton `.carte-jeu` dans `index.html` avec `data-jeu="monJeu"` et `data-niveaux="..."`
+3. Ajouter un bouton `.carte-jeu` dans `index.html`, dans la bonne section, avec `data-jeu="monJeu"`, `data-cat="..."` (présente dans un filtre `.jeux-cat`) et `data-niveaux="..."`
 4. Ajouter sa description par classe dans `app-menu-descriptions.js`
 
 ## Niveaux et difficulté
@@ -148,7 +149,10 @@ afficherChoix(props, (val, btn) => apresReponse(val, btn, getBonneReponse()));
 
 ## Mises à jour UX/IA récentes
 
-- Outils de question enrichis : `💡 Indice` en 2 niveaux + `🐢 Relire lentement` (CP/CE1)
+- Écran de jeu : question et réponses visibles sans défiler, puis `🦊 Aide` (indice en 2 niveaux, rappel, relire lentement, pas à pas) et `🔊 Écouter`. Aucune notification pendant une question
+- Accueil : un gros bouton `Jouer` (séance de 5 questions, jeu choisi par `app-conseils.js`) + 3 raccourcis au maximum
+- Onglet Jeux : 8 jeux « Pour toi » par défaut, puis filtres par matière et `Voir tous les jeux`
+- Mode nuit : la carte question garde un fond clair, car les visuels des jeux sont dessinés pour ce fond
 - Lecture auto de la consigne en CP (Web Speech quand dispo) : activable/désactivable dans l’espace parents (`localStorage` `am-lecture-auto-cp`, désactivé si `'0'`)
 - Révision espacée : après erreur, rappels automatiques vers `+5` et `+15` questions avec mise en avant du bouton `🔁`
 - Mission intelligente : une mission du jour peut cibler le jeu le plus fragile (`focus_jeu`) selon les stats, avec une courte phrase « pourquoi » dans le widget
@@ -162,7 +166,7 @@ afficherChoix(props, (val, btn) => apresReponse(val, btn, getBonneReponse()));
 - Décoration de la maison : boutique `🎨 Décorer` (`DECOR_DEF`, clé `renard-decor`) pour acheter des objets avec les étoiles, affichés dans la maison
 - Aide visuelle pas à pas : après une erreur, bouton `🦊 Montre-moi pas à pas` qui révèle la méthode étape par étape
 - Bonus surprise : ~8 % de chance d'une étoile bonus avec confettis sur une bonne réponse (événement `surprise_bonus`)
-- Refonte conversion parent-centric : landing et pages SEO orientées problèmes parents (lecture difficile, concentration, écrans passifs), avec promesse claire, trust immédiat, preuves sociales, FAQ objections et CTA explicites
+- Refonte conversion parent-centric : landing et pages SEO orientées problèmes parents (lecture difficile, concentration, écrans passifs), avec promesse claire, trust immédiat, aperçu réel du jeu (`apercu-jeu.png`), FAQ objections et CTA explicites
 
 ## Conventions
 
@@ -173,6 +177,7 @@ afficherChoix(props, (val, btn) => apresReponse(val, btn, getBonneReponse()));
 - **Pas de bundler** — les modules ES natifs suffisent, tester dans un navigateur récent
 - **Copy IA/SEO** : parler d’abord au parent décideur (résultat concret + effort/temps), puis à l’enfant dans l’expérience de jeu
 - **Structure des pages SEO** : problème parent → solution/pédagogie → preuves → FAQ objections → CTA
+- **Témoignages** : uniquement de vrais avis de parents, avec leur accord
 - **Trust obligatoire au-dessus de la ligne de flottaison** : gratuité, sans inscription, espace parents protégé, compatibilité tablette/ordinateur
 
 ## Workflow de développement
@@ -200,7 +205,7 @@ Ce workflow garantit :
 - **Playwright** : `tests/e2e/smoke-menu.spec.js` vérifie :
   - menu + rythme affiché et synchronisation des boutons CP–CM2 (`aria-pressed` sur `#niveau-cp` …)
   - affichage d’aide douce après erreur sur un jeu
-  - présence des éléments conversion de landing (promesse parent, trust, preuve sociale, CTA principal)
+  - présence des éléments conversion de landing (promesse parent, trust, aperçu du jeu, CTA principal)
 - **Tests unitaires** du serveur de stats : `npm run test:unit` (inclus dans `npm run ci`)
 - Première installation : `npm install` puis `npx playwright install chromium`.
 - Lancer : `npm run test:e2e` (démarre un serveur HTTP statique sur le dossier du projet, comme pour un navigateur réel).

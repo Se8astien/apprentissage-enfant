@@ -17,6 +17,7 @@ test("le jeu Histoire est jouable depuis le menu", async ({ page }) => {
   await expect(page.locator("#ecran-menu")).toBeVisible();
 
   await page.locator('.menu-tab[data-tab="jeux"]').click();
+  await page.locator(".jeux-cat--tout").evaluate((b) => b.click());
   await page.locator('.carte-jeu[data-jeu="histoire"]').click();
 
   await expect(page.locator("#ecran-jeu")).toBeVisible();

@@ -53,18 +53,17 @@ test("une mauvaise réponse affiche une aide douce et la bonne réponse", async 
   });
 
   await page.locator('.menu-tab[data-tab="jeux"]').click();
+  await page.locator(".jeux-cat--tout").evaluate((b) => b.click());
   await page.locator('.carte-jeu[data-jeu="addition"]').click();
   await expect(page.locator("#ecran-jeu")).toBeVisible();
   const jouerHistoire = page.getByRole("button", { name: /Jouer/i });
   if (await jouerHistoire.isVisible()) {
     await jouerHistoire.click();
   }
-  const miniLeconOk = page.locator("#mini-lecon-jeu .mini-lecon-btn");
-  if (await miniLeconOk.isVisible()) {
-    await miniLeconOk.click();
-  }
 
-  await expect(page.locator("#outils-jeu #btn-indice-question")).toBeVisible();
+  await expect(page.locator("#btn-indice-question")).toBeHidden();
+  await page.locator("#btn-aide-jeu").click();
+  await expect(page.locator("#btn-indice-question")).toBeVisible();
   await expect(page.locator("#btn-lecture-facile")).toBeVisible();
   await page.locator("#outils-jeu #btn-indice-question").click();
   await expect(page.locator("#aide-douce")).toBeVisible();
@@ -100,7 +99,7 @@ test("une mauvaise réponse affiche une aide douce et la bonne réponse", async 
   await expect(page.locator("#btn-reviser-erreurs")).toBeVisible();
 });
 
-test("landing parent-centric affiche promesse, trust et preuve sociale", async ({
+test("landing parent-centric affiche promesse, trust et aperçu du jeu", async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -116,6 +115,8 @@ test("landing parent-centric affiche promesse, trust et preuve sociale", async (
   await expect(page.locator(".landing-titre")).toContainText("Aidez votre enfant à progresser");
   await expect(page.locator(".landing-gratuit")).toContainText("Sans inscription");
   await expect(page.locator(".landing-trust-row")).toContainText("Espace parents protégé");
-  await expect(page.locator(".landing-social-proof")).toContainText("Ce que disent les parents");
+  await expect(page.locator(".landing-trust-row")).toContainText("Sans publicité");
+  await page.locator(".landing-apercu img").scrollIntoViewIfNeeded();
+  await expect.poll(() => page.locator(".landing-apercu img").evaluate((i) => i.naturalWidth)).toBeGreaterThan(0);
   await expect(page.locator("#btn-landing-cta")).toContainText("Tester gratuitement maintenant");
 });

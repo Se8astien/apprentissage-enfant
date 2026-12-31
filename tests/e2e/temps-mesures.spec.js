@@ -33,7 +33,7 @@ async function fermerOverlays(page) {
   for (const sel of fermerBtns) {
     try {
       const btn = page.locator(sel);
-      if (await btn.isVisible({ timeout: 2_000 })) await btn.click({ force: true });
+      if (await btn.isVisible({ timeout: 2_000 })) await btn.click();
     } catch { /* overlay absent */ }
   }
   // Attendre que les overlays disparaissent
@@ -49,6 +49,7 @@ async function fermerOverlays(page) {
  */
 async function lancerJeu(page, jeuId) {
   await page.locator('.menu-tab[data-tab="jeux"]').click();
+  await page.locator(".jeux-cat--tout").evaluate((b) => b.click());
   const carte = page.locator(`.grille-jeux[data-tabs="jeux"] .carte-jeu[data-jeu="${jeuId}"]`);
   await expect(carte).toBeVisible({ timeout: 5_000 });
   await carte.click();
@@ -289,6 +290,7 @@ test("homophones CE2 : deux choix, la bonne réponse est bien reconnue", async (
   await ouvrirMenu(page, "ce2");
 
   await page.locator('.menu-tab[data-tab="jeux"]').click();
+  await page.locator(".jeux-cat--tout").evaluate((b) => b.click());
   const carte = page.locator('.grille-jeux[data-tabs="jeux"] .carte-jeu[data-jeu="homophones"]');
   await expect(carte).toBeVisible({ timeout: 5_000 });
   await carte.click();
@@ -335,6 +337,7 @@ test("homophones CE2 : deux choix, la bonne réponse est bien reconnue", async (
 test("homophones CE2 : explication du mot 'homophone' visible", async ({ page }) => {
   await ouvrirMenu(page, "ce2");
   await page.locator('.menu-tab[data-tab="jeux"]').click();
+  await page.locator(".jeux-cat--tout").evaluate((b) => b.click());
   const carte = page.locator('.grille-jeux[data-tabs="jeux"] .carte-jeu[data-jeu="homophones"]');
   await expect(carte).toBeVisible();
   await carte.click();
@@ -349,6 +352,7 @@ test("homophones CE2 : explication du mot 'homophone' visible", async ({ page })
 test("homophones CM1 : fonctionne avec le pool étendu (ce/se, là/la)", async ({ page }) => {
   await ouvrirMenu(page, "cm1");
   await page.locator('.menu-tab[data-tab="jeux"]').click();
+  await page.locator(".jeux-cat--tout").evaluate((b) => b.click());
   const carte = page.locator('.grille-jeux[data-tabs="jeux"] .carte-jeu[data-jeu="homophones"]');
   await expect(carte).toBeVisible();
   await carte.click();
@@ -365,6 +369,7 @@ test("homophones CM1 : fonctionne avec le pool étendu (ce/se, là/la)", async (
 test("homophones : cliquer la bonne réponse donne un feedback positif", async ({ page }) => {
   await ouvrirMenu(page, "ce2");
   await page.locator('.menu-tab[data-tab="jeux"]').click();
+  await page.locator(".jeux-cat--tout").evaluate((b) => b.click());
   const carte = page.locator('.grille-jeux[data-tabs="jeux"] .carte-jeu[data-jeu="homophones"]');
   await expect(carte).toBeVisible();
   await carte.click();
