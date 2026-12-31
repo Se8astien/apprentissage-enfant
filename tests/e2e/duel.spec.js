@@ -88,6 +88,29 @@ test("le duel se termine par un écran de résultat puis retour menu", async ({ 
   await expect(page.locator("#ecran-menu")).toBeVisible();
 });
 
+test("les erreurs d'un duel n'ouvrent pas la mini-leçon par-dessus le résultat", async ({ page }) => {
+  await ouvrirMenu(page);
+  await page.locator("#btn-duel").click();
+  await page.locator(".duel-choix-jeu").first().click();
+  await expect(page.locator("#duel-banner")).toBeVisible();
+
+  for (let i = 0; i < 6; i++) {
+    await page.locator("#zone-choix .btn-choix").first().waitFor();
+    await fermerIntroHistoire(page);
+    const bonne = await page.evaluate(async () => String((await import("/app-state.js")).getBonneReponse()));
+    await page.locator(`#zone-choix .btn-choix:not([data-valeur="${bonne}"])`).first().click();
+    await page.locator("#btn-suivant").waitFor({ state: "visible", timeout: 10_000 });
+    await expect(page.locator(".mini-lecon-overlay")).toHaveCount(0);
+    if (i < 5) {
+      await fermerIntroHistoire(page);
+      await page.locator("#btn-suivant").click();
+    }
+  }
+
+  await expect(page.locator("#duel-resultat-overlay")).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator(".mini-lecon-overlay")).toHaveCount(0);
+});
+
 test("quitter le jeu annule le duel (pas de bannière au prochain jeu)", async ({ page }) => {
   await ouvrirMenu(page);
   await page.locator("#btn-duel").click();

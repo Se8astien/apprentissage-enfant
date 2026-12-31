@@ -55,7 +55,7 @@ import { track } from "./app-analytics.js";
 import { mesurer } from "./app-mesure.js";
 import { enregistrerReponse } from "./app-analytics-tracking.js";
 import { montrerMenuOuAventureApresRevision } from "./app-aventure.js";
-import { signalerReponseDuel, annulerDuelSiActif } from "./app-duel.js";
+import { signalerReponseDuel, annulerDuelSiActif, duelEnCours } from "./app-duel.js";
 import { progresserEte, majEteWidget } from "./app-ete.js";
 import { sonBonne, sonMauvaise, sonCombo, sonMission, sonAccessoire } from "./app-sons.js";
 
@@ -1689,7 +1689,7 @@ function _apresReponseImpl(choix, bouton, correct, isText) {
     const idJeuErreur = jeuActifId();
     erreursSession++;
     erreursSerie++;
-    signalerErreurLecon(getJeuCourant());
+    if (!duelEnCours()) signalerErreurLecon(getJeuCourant());
     mauvaisesDepuisDebutJeu++;
     essaisDepuisEncouragement++;
     recompenserCorrectionSiBesoin(false);
