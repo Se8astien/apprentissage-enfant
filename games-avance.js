@@ -333,7 +333,7 @@ const PROBLEMES = {
       const total = prixU * qte;
       const paye = Math.ceil(total / 100) * 100 + [0, 100, 200][Math.floor(Math.random() * 3)];
       const rendu = paye - total;
-      return { texte: `Hugo achète <strong>${qte}</strong> autocollants 🏷️ à <strong>${prixU} centimes</strong> chacun. Il paie avec <strong>${(paye / 100).toFixed(0)}€</strong>. Combien lui rend-on ?`, rep: rendu, min: Math.max(0, rendu - 100), max: rendu + 200 };
+      return { texte: `Hugo achète <strong>${qte}</strong> autocollants 🏷️ à <strong>${prixU} centimes</strong> chacun. Il paie avec <strong>${(paye / 100).toFixed(0)}€</strong>. Combien de centimes lui rend-on ?`, rep: rendu, min: Math.max(0, rendu - 100), max: rendu + 200 };
     } },
   ],
   ce2: [
@@ -385,14 +385,14 @@ const PROBLEMES_CM1 = [
     return { texte: `Un livre coûte <strong>${prix}€</strong>. Paul achète <strong>${nb}</strong> livres et bénéficie d'une remise de <strong>${remise}€</strong>. Combien paie-t-il en tout ?`, rep, min: Math.max(0, rep - 20), max: rep + 20 };
   } },
   { generer() {
-    const vitesse = 4 + Math.floor(Math.random() * 6);
+    const vitesse = 10 + Math.floor(Math.random() * 11);
     const temps = 2 + Math.floor(Math.random() * 4);
     const rep = vitesse * temps;
     return { texte: `Un cycliste roule à <strong>${vitesse} km/h</strong> pendant <strong>${temps} heures</strong>. Quelle distance a-t-il parcourue ?`, rep, min: Math.max(0, rep - 15), max: rep + 15 };
   } },
   { generer() {
     const largeur = 5 + Math.floor(Math.random() * 15);
-    const longueur = 10 + Math.floor(Math.random() * 20);
+    const longueur = largeur + 1 + Math.floor(Math.random() * 15);
     const rep = 2 * (largeur + longueur);
     return { texte: `Un jardin rectangulaire mesure <strong>${longueur} m</strong> de long et <strong>${largeur} m</strong> de large. Quel est son périmètre ?`, rep, min: Math.max(0, rep - 20), max: rep + 20 };
   } },
@@ -422,7 +422,7 @@ const PROBLEMES_CM2 = [
     return { texte: `<strong>${n}</strong> cahiers coûtent <strong>${n * prixUnit}€</strong>. Quel est le prix de <strong>${qte}</strong> cahiers ?`, rep, min: Math.max(0, rep - 15), max: rep + 15 };
   } },
   { generer() {
-    const vitesse = 60 + Math.floor(Math.random() * 40) * 10;
+    const vitesse = 50 + Math.floor(Math.random() * 9) * 10;
     const temps = 1 + Math.floor(Math.random() * 4);
     const rep = vitesse * temps;
     return { texte: `Une voiture roule à <strong>${vitesse} km/h</strong>. Quelle distance parcourt-elle en <strong>${temps} heure${temps > 1 ? "s" : ""}</strong> ?`, rep, min: Math.max(0, rep - 100), max: rep + 100 };
@@ -522,20 +522,21 @@ export function lancerProportionnalite() {
   }
 
   const situations = [
-    { contexte: (n, pu, q) => `${n} stylos coûtent <strong>${n * pu}€</strong>. Combien coûtent <strong>${q}</strong> stylos ?`, n: null, pu: null },
-    { contexte: (n, pu, q) => `${n} cahiers coûtent <strong>${n * pu}€</strong>. Quel est le prix de <strong>${q}</strong> cahiers ?`, n: null, pu: null },
-    { contexte: (n, pu, q) => `Pour faire ${n} gâteaux il faut <strong>${n * pu} œufs</strong>. Combien d'œufs pour <strong>${q}</strong> gâteaux ?`, n: null, pu: null },
-    { contexte: (n, pu, q) => `${n} pommes pèsent <strong>${n * pu} g</strong>. Combien pèsent <strong>${q}</strong> pommes ?`, n: null, pu: null },
+    { contexte: (n, pu, q) => `${n} stylos coûtent <strong>${n * pu}€</strong>. Combien coûtent <strong>${q}</strong> stylos ?` },
+    { contexte: (n, pu, q) => `${n} cahiers coûtent <strong>${n * pu}€</strong>. Quel est le prix de <strong>${q}</strong> cahiers ?` },
+    { contexte: (n, pu, q) => `Pour faire ${n} gâteaux il faut <strong>${n * pu} œufs</strong>. Combien d'œufs pour <strong>${q}</strong> gâteaux ?` },
+    { unite: 100, contexte: (n, pu, q) => `${n} pommes pèsent <strong>${n * pu} g</strong>. Combien pèsent <strong>${q}</strong> pommes ?` },
   ];
   const sit = situations[Math.floor(Math.random() * situations.length)];
   const n = 2 + Math.floor(Math.random() * 4);
-  const prixUnit = 1 + Math.floor(Math.random() * 5);
+  const unite = sit.unite || 1;
+  const prixUnit = (1 + Math.floor(Math.random() * (unite > 1 ? 3 : 5))) * unite;
   const q = n + 1 + Math.floor(Math.random() * (n * 3));
   const rep = prixUnit * q;
   setBonneReponse(rep);
   elQuestion.innerHTML =
     `<div class="probleme-question"><p>${sit.contexte(n, prixUnit, q)}</p></div>`;
-  const props = propositionsAvecBonne(rep, Math.max(1, rep - 10), rep + 10, 3);
+  const props = propositionsAvecBonne(rep / unite, Math.max(1, rep / unite - 10), rep / unite + 10, 3).map((v) => v * unite);
   afficherChoix(props, (val, btn) => apresReponse(val, btn, getBonneReponse()));
 }
 
@@ -557,14 +558,14 @@ export function lancerPourcentages() {
   setBonneReponse(rep);
 
   const contextes = [
-    `Un jouet coûte <strong>${N}€</strong>. Les soldes donnent <strong>${pct}%</strong> de réduction. Combien économises-tu ?`,
-    `Il y a <strong>${N}</strong> élèves dans l'école. <strong>${pct}%</strong> sont des filles. Combien de filles ?`,
-    `Un vélo vaut <strong>${N}€</strong>. Tu as une remise de <strong>${pct}%</strong>. Quel est le montant de la remise ?`,
-    `Dans une classe de <strong>${N}</strong> enfants, <strong>${pct}%</strong> ont un animal. Combien ont un animal ?`,
-    `Un livre coûte <strong>${N}€</strong>. Tu paies <strong>${pct}%</strong> de moins. Combien paies-tu en moins ?`,
-  ];
-  const contexte = contextes[Math.floor(Math.random() * contextes.length)];
-  const rappel = pct === 50 ? "50% = la moitié" : pct === 25 ? "25% = le quart" : "10% = diviser par 10";
+    { min: 20, max: 60, texte: `Un jouet coûte <strong>${N} €</strong>. Il est soldé à <strong>−${pct} %</strong>. Combien d'euros économises-tu ?` },
+    { min: 60, max: 200, texte: `Un manteau coûte <strong>${N} €</strong>. Il est soldé à <strong>−${pct} %</strong>. Combien d'euros économises-tu ?` },
+    { min: 100, max: 200, texte: `Il y a <strong>${N}</strong> élèves dans l'école. <strong>${pct} %</strong> mangent à la cantine. Combien d'élèves mangent à la cantine ?` },
+    { min: 100, max: 200, texte: `Un vélo coûte <strong>${N} €</strong>. Tu as une remise de <strong>${pct} %</strong>. De combien d'euros est la remise ?` },
+    { min: 20, max: 30, texte: `Dans une classe de <strong>${N}</strong> élèves, <strong>${pct} %</strong> ont un animal. Combien d'élèves ont un animal ?` },
+  ].filter((c) => N >= c.min && N <= c.max);
+  const contexte = contextes[Math.floor(Math.random() * contextes.length)].texte;
+  const rappel = pct === 50 ? "50 % = la moitié" : pct === 25 ? "25 % = le quart" : "10 % = diviser par 10";
 
   elQuestion.innerHTML =
     `<p style="font-size:0.82rem;margin:0 0 0.3rem;color:#888">💡 ${rappel}</p>` +

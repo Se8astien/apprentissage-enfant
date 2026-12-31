@@ -47,7 +47,7 @@ const ARTICLES_BOUTIQUE = [
   { nom: "un cahier", emoji: "📓" },
   { nom: "des crayons", emoji: "✏️" },
   { nom: "un ballon", emoji: "⚽" },
-  { nom: "une gomme", emoji: "🖊️" },
+  { nom: "une gomme", emoji: "🧽" },
   { nom: "un gâteau", emoji: "🍰" },
 ];
 

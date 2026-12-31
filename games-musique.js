@@ -13,6 +13,7 @@ import {
 } from "./app-state.js";
 
 import { apresReponse, apresReponseTexte } from "./app-nav.js";
+import { proposerMots, tirer } from "./games-outils.js";
 
 const RYTHMES = [
   { motif: "🥁 👏 🥁 👏", bonne: 4, fausses: [3, 5, 6] },
@@ -23,15 +24,12 @@ const RYTHMES = [
   { motif: "👏 🥁 👏 🥁 👏", bonne: 5, fausses: [3, 4, 6] },
 ];
 
-const NOTES_ORDRE = ["do", "re", "mi", "fa", "sol", "la", "si"];
+const NOTES_ORDRE = ["do", "ré", "mi", "fa", "sol", "la", "si"];
 
 const TEMPOS = [
-  { bpm: 68, bonne: "lent", fausses: ["moyen", "rapide", "très rapide"] },
-  { bpm: 84, bonne: "moyen", fausses: ["lent", "rapide", "très rapide"] },
-  { bpm: 112, bonne: "rapide", fausses: ["lent", "moyen", "très rapide"] },
-  { bpm: 140, bonne: "très rapide", fausses: ["lent", "moyen", "rapide"] },
-  { bpm: 76, bonne: "lent", fausses: ["moyen", "rapide", "très rapide"] },
-  { bpm: 98, bonne: "moyen", fausses: ["lent", "rapide", "très rapide"] },
+  { nom: "lent", duree: 1400 },
+  { nom: "moyen", duree: 700 },
+  { nom: "rapide", duree: 300 },
 ];
 
 export function lancerRythmeMagique() {
@@ -42,7 +40,7 @@ export function lancerRythmeMagique() {
   const options = melanger([item.bonne, ...item.fausses.slice(0, 3)]);
   setBonneReponse(options.indexOf(item.bonne));
   elQuestion.innerHTML =
-    "<p style='font-size:0.92rem;margin-bottom:0.35rem'>Combien de sons entends-tu dans ce rythme ?</p>" +
+    "<p style='font-size:0.92rem;margin-bottom:0.35rem'>Combien de sons y a-t-il ? (⏸️ = silence)</p>" +
     `<p style="font-size:1.45rem;font-weight:700;color:var(--primaire);margin:0">${item.motif}</p>`;
   elChoix.innerHTML = "";
   options.forEach((opt, idx) => {
@@ -61,10 +59,11 @@ export function lancerNotesMelodie() {
   elTitre.textContent = "🎼 Notes mélodie";
   const diff = getDifficulte();
   const maxIndex = estCM2() ? 6 : estCM1() ? 5 : estCE2() ? 4 : estCE1() ? 3 : 2;
-  const index = Math.floor(Math.random() * (maxIndex + 1));
-  const note = NOTES_ORDRE[index];
   const questionType = diff === 0 ? "apres" : Math.random() < 0.5 ? "apres" : "avant";
-  const bonneNote = questionType === "apres" ? NOTES_ORDRE[Math.min(index + 1, maxIndex)] : NOTES_ORDRE[Math.max(index - 1, 0)];
+  const rang = Math.floor(Math.random() * maxIndex);
+  const [note, bonneNote] = questionType === "apres"
+    ? [NOTES_ORDRE[rang], NOTES_ORDRE[rang + 1]]
+    : [NOTES_ORDRE[rang + 1], NOTES_ORDRE[rang]];
   const banque = NOTES_ORDRE.slice(0, maxIndex + 1).filter((n) => n !== bonneNote);
   const fausses = melanger(banque).slice(0, 3);
   const options = melanger([bonneNote, ...fausses]);
@@ -72,7 +71,7 @@ export function lancerNotesMelodie() {
   const texteQuestion = questionType === "apres" ? "Quelle note vient après" : "Quelle note vient avant";
   elQuestion.innerHTML =
     `<p style="font-size:0.92rem;margin-bottom:0.35rem">${texteQuestion} <strong>${note}</strong> ?</p>` +
-    "<p style='font-size:0.82rem;color:#888;margin:0'>Gammes : do re mi fa sol la si</p>";
+    "<p style='font-size:0.82rem;color:#888;margin:0'>Gammes : do ré mi fa sol la si</p>";
   elChoix.innerHTML = "";
   options.forEach((opt) => {
     const b = document.createElement("button");
@@ -88,23 +87,13 @@ export function lancerNotesMelodie() {
 
 export function lancerTempoSprint() {
   elTitre.textContent = "🎵 Tempo sprint";
-  const diff = getDifficulte();
-  const pool = diff === 0 ? TEMPOS.slice(0, 4) : diff === 1 ? TEMPOS.slice(0, 5) : TEMPOS;
-  const item = pool[Math.floor(Math.random() * pool.length)];
-  const options = melanger([item.bonne, ...item.fausses.slice(0, 3)]);
-  setBonneReponse(item.bonne);
+  const tempo = tirer(TEMPOS);
   elQuestion.innerHTML =
-    "<p style='font-size:0.92rem;margin-bottom:0.35rem'>Comment est ce tempo ?</p>" +
-    `<p style="font-size:1.2rem;font-weight:800;color:var(--primaire);margin:0">${item.bpm} BPM</p>`;
-  elChoix.innerHTML = "";
-  options.forEach((opt) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "btn-choix";
-    b.style.fontSize = "0.98rem";
-    b.textContent = opt;
-    b.dataset.valeur = opt;
-    b.addEventListener("click", () => apresReponseTexte(opt, b, getBonneReponse()));
-    elChoix.appendChild(b);
-  });
+    "<p>Regarde le tambour. Il bat comment&nbsp;?</p>" +
+    `<span id="tempo-tambour" style="font-size:5rem;line-height:1.3;display:inline-block">🥁</span>`;
+  elQuestion.querySelector("#tempo-tambour").animate(
+    [{ transform: "scale(1)" }, { transform: "scale(1.35)", offset: 0.15 }, { transform: "scale(1)", offset: 0.4 }, { transform: "scale(1)" }],
+    { duration: tempo.duree, iterations: Infinity }
+  );
+  proposerMots(tempo.nom, TEMPOS.filter((t) => t !== tempo).map((t) => t.nom));
 }

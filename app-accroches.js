@@ -34,7 +34,7 @@ const ACCROCHES = {
   lectureTexte: ["La réponse est dans le texte.", "Relis le passage utile."],
   grammaire: ["Nature du mot : qui fait l'action ?", "Repère le verbe d'abord."],
   homophones: ["Deux mots qui se ressemblent…", "Le sens t'aide à choisir."],
-  synonymes: ["Presque le même sens.", "Un mot qui se rapproche."],
+  synonymes: ["Même sens ou contraire ? Lis bien la question.", "Imagine le mot dans une phrase."],
   conjugaison: ["Quelle terminaison pour cette personne ?", "Pense au temps de l'action."],
   anglais: ["What is it in English ?", "Regarde l'image, dis le mot."],
   traduction: ["Du français vers l'anglais.", "Souviens-toi du mot vu en cours."],

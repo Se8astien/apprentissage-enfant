@@ -86,10 +86,10 @@ export async function lancerOrthoPuzzle() {
 
   let puzzle;
 
-  if (niveau === NIVEAU.cp || niveau === NIVEAU.ce1) {
+  if (niveau === NIVEAU.CP || niveau === NIVEAU.CE1) {
     puzzle = HOMOPHONES_CE1[Math.floor(Math.random() * HOMOPHONES_CE1.length)];
     lancerHomophonesSimple(puzzle);
-  } else if (niveau === NIVEAU.ce2) {
+  } else if (niveau === NIVEAU.CE2) {
     // 50% homophones révision + 50% sons
     const choix = Math.random() > 0.5 ? "homo" : "sons";
     if (choix === "homo") {
@@ -99,10 +99,10 @@ export async function lancerOrthoPuzzle() {
       puzzle = SONS_CE2[Math.floor(Math.random() * SONS_CE2.length)];
       lancerSonsComplexes(puzzle);
     }
-  } else if (niveau === NIVEAU.cm1) {
+  } else if (niveau === NIVEAU.CM1) {
     puzzle = PLURIELS_CM1[Math.floor(Math.random() * PLURIELS_CM1.length)];
     lancerPlurielAccord(puzzle);
-  } else if (niveau === NIVEAU.cm2) {
+  } else if (niveau === NIVEAU.CM2) {
     puzzle = DIFFICULTES_CM2[Math.floor(Math.random() * DIFFICULTES_CM2.length)];
     lancerDifficulteCM2(puzzle);
   }

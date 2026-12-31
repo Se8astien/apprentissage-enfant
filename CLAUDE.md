@@ -35,7 +35,9 @@ games-formes.js         ~900 lignes  — jeux géométrie/formes (CP→CM2)
 games-temps.js          ~820 lignes  — jeux temps/mesures (CP→CM2)
 games-argent.js         ~300 lignes  — jeux monnaie (CP→CE2)
 games-avance.js         ~550 lignes  — jeux calcul avancé (CE1→CM2)
-games-langage.js       ~2250 lignes  — jeux langage/français/langues (CP→CM2)
+games-langage.js       ~1000 lignes  — jeux de français et de lecture (CP→CM2)
+games-langues.js        ~290 lignes  — jeux de langues étrangères : tables de mots communes aux 5 langues
+games-outils.js          ~20 lignes  — aides partagées : tirer() et proposerMots(bonne, fausses)
 games-algo.js           ~320 lignes  — jeux algorithmie/logique (CP→CM2)
 games-musique.js        ~120 lignes  — jeux musique/rythme (CP→CM2)
 seo-pages.css            ~90 lignes  — style partagé des landing pages SEO
@@ -109,6 +111,13 @@ import { propositionsAvecBonne, afficherChoix } from './app-state.js';
 const props = propositionsAvecBonne(bonne, min, max, 3); // 3 fausses + 1 bonne
 afficherChoix(props, (val, btn) => apresReponse(val, btn, getBonneReponse()));
 ```
+
+### Proposer des mots ou des phrases
+```js
+import { proposerMots } from './games-outils.js';
+proposerMots(bonne, fausses); // boutons mélangés, une seule bonne réponse
+```
+Une question par lancement : c'est `apresReponse` qui passe à la suivante. Une seule réponse doit être juste (attention aux synonymes et aux phrases sans indice de temps).
 
 ### Ajouter un jeu
 1. Créer `lancerMonJeu()` dans le fichier `games-*.js` approprié, puis l'exporter
@@ -206,6 +215,7 @@ Ce workflow garantit :
   - menu + rythme affiché et synchronisation des boutons CP–CM2 (`aria-pressed` sur `#niveau-cp` …)
   - affichage d’aide douce après erreur sur un jeu
   - présence des éléments conversion de landing (promesse parent, trust, aperçu du jeu, CTA principal)
+- `tests/e2e/jeux-tous.spec.js` lance tous les jeux de chaque classe (3 difficultés) : pas de page figée, pas d’écran vide, choix tous différents, bonne réponse proposée et acceptée
 - **Tests unitaires** du serveur de stats : `npm run test:unit` (inclus dans `npm run ci`)
 - Première installation : `npm install` puis `npx playwright install chromium`.
 - Lancer : `npm run test:e2e` (démarre un serveur HTTP statique sur le dossier du projet, comme pour un navigateur réel).

@@ -12,37 +12,49 @@ import {
 
 import { apresReponse } from "./app-nav.js";
 
+// Le point collé au dernier mot évite les phrases à plusieurs ordres possibles.
 const PHRASES = {
   cp: [
-    ["Le", "chat", "dort"],
-    ["Papa", "lit", "un", "livre"],
-    ["La", "balle", "est", "rouge"],
-    ["Je", "mange", "une", "pomme"],
-    ["Le", "chien", "court", "vite"],
-    ["Maman", "fait", "un", "gâteau"],
-    ["Le", "soleil", "brille"],
-    ["Léa", "joue", "au", "parc"],
+    ["Le", "chat", "dort."],
+    ["Papa", "lit", "un", "livre."],
+    ["La", "balle", "est", "rouge."],
+    ["Je", "mange", "une", "pomme."],
+    ["Le", "chien", "court", "vite."],
+    ["Maman", "fait", "un", "gâteau."],
+    ["Le", "soleil", "brille."],
+    ["Léa", "joue", "au", "parc."],
   ],
   ce1: [
-    ["Le", "petit", "oiseau", "chante", "dans", "l'arbre"],
-    ["Nous", "allons", "à", "l'école", "ensemble"],
-    ["Le", "chat", "noir", "dort", "sur", "le", "lit"],
-    ["Tom", "dessine", "un", "beau", "soleil", "jaune"],
-    ["La", "maîtresse", "raconte", "une", "belle", "histoire"],
-    ["Mon", "frère", "joue", "avec", "le", "ballon"],
-    ["Les", "enfants", "courent", "dans", "le", "jardin"],
+    ["Le", "petit", "oiseau", "chante", "dans", "l'arbre."],
+    ["Nous", "allons", "à", "l'école", "ensemble."],
+    ["Le", "chat", "noir", "dort", "sur", "le", "lit."],
+    ["Tom", "dessine", "un", "beau", "soleil", "jaune."],
+    ["La", "maîtresse", "raconte", "une", "belle", "histoire."],
+    ["Mon", "frère", "joue", "avec", "le", "ballon."],
+    ["Les", "enfants", "courent", "dans", "le", "jardin."],
   ],
   ce2: [
-    ["Le", "renard", "rusé", "traverse", "la", "forêt", "sombre"],
-    ["Chaque", "matin", "je", "bois", "un", "verre", "de", "lait"],
-    ["Les", "élèves", "écoutent", "attentivement", "la", "leçon"],
-    ["Pendant", "les", "vacances", "nous", "irons", "à", "la", "mer"],
-    ["Le", "vieux", "marin", "raconte", "ses", "voyages", "lointains"],
+    ["Le", "renard", "traverse", "la", "forêt", "pendant", "la", "nuit."],
+    ["Chaque", "matin,", "je", "bois", "un", "verre", "de", "lait."],
+    ["Les", "élèves", "écoutent", "la", "leçon", "de", "musique."],
+    ["Pendant", "les", "vacances,", "nous", "irons", "à", "la", "mer."],
+    ["Le", "vieux", "marin", "raconte", "ses", "voyages", "lointains."],
+    ["Ma", "sœur", "a", "oublié", "son", "cahier", "à", "l'école."],
+  ],
+  cm: [
+    ["Quand", "il", "pleut,", "les", "escargots", "sortent", "de", "leur", "coquille."],
+    ["Si", "tu", "travailles", "bien,", "tu", "réussiras", "ton", "contrôle."],
+    ["Avant", "de", "partir,", "Lina", "ferme", "la", "porte", "à", "clé."],
+    ["Le", "train", "que", "nous", "attendons", "arrive", "dans", "dix", "minutes."],
+    ["Dès", "que", "la", "cloche", "sonne,", "les", "élèves", "se", "rangent."],
+    ["Mon", "grand-père", "répare", "les", "vélos", "qui", "sont", "cassés."],
+    ["Comme", "il", "fait", "froid,", "je", "mets", "mon", "écharpe."],
   ],
 };
 
 function listePour(niveau) {
-  if (niveau === "ce2" || niveau === "cm1" || niveau === "cm2") return PHRASES.ce2;
+  if (niveau === "cm1" || niveau === "cm2") return PHRASES.cm;
+  if (niveau === "ce2") return PHRASES.ce2;
   if (niveau === "ce1") return PHRASES.ce1;
   return PHRASES.cp;
 }
@@ -115,7 +127,7 @@ export function lancerPhraseOrdre() {
       setTimeout(() => zoneEl.classList.remove("phrase-secousse"), 400);
       return;
     }
-    const reussi = construit.every((idx, pos) => idx === pos);
+    const reussi = construit.every((idx, pos) => phrase[idx] === phrase[pos]);
     if (!reussi) {
       zoneEl.classList.add("phrase-secousse");
       setTimeout(() => zoneEl.classList.remove("phrase-secousse"), 400);

@@ -50,21 +50,21 @@ const DRAPEAUX_DONNEES = [
 
 // ── Capitales (CE2 → CM2) ────────────────────────────────────────────────────
 const CAPITALES_DONNEES = [
-  { pays: "France", capitale: "Paris", niveau: "ce2" },
-  { pays: "Italie", capitale: "Rome", niveau: "ce2" },
-  { pays: "Espagne", capitale: "Madrid", niveau: "ce2" },
-  { pays: "Allemagne", capitale: "Berlin", niveau: "ce2" },
-  { pays: "Royaume-Uni", capitale: "Londres", niveau: "ce2" },
-  { pays: "Portugal", capitale: "Lisbonne", niveau: "cm1" },
-  { pays: "Belgique", capitale: "Bruxelles", niveau: "cm1" },
-  { pays: "Pays-Bas", capitale: "Amsterdam", niveau: "cm1" },
-  { pays: "Suisse", capitale: "Berne", niveau: "cm1" },
-  { pays: "États-Unis", capitale: "Washington", niveau: "cm1" },
-  { pays: "Japon", capitale: "Tokyo", niveau: "cm2" },
-  { pays: "Chine", capitale: "Pékin", niveau: "cm2" },
-  { pays: "Égypte", capitale: "Le Caire", niveau: "cm2" },
-  { pays: "Russie", capitale: "Moscou", niveau: "cm2" },
-  { pays: "Grèce", capitale: "Athènes", niveau: "cm2" },
+  { du: "de la France", capitale: "Paris", niveau: "ce2" },
+  { du: "de l'Italie", capitale: "Rome", niveau: "ce2" },
+  { du: "de l'Espagne", capitale: "Madrid", niveau: "ce2" },
+  { du: "de l'Allemagne", capitale: "Berlin", niveau: "ce2" },
+  { du: "du Royaume-Uni", capitale: "Londres", niveau: "ce2" },
+  { du: "du Portugal", capitale: "Lisbonne", niveau: "cm1" },
+  { du: "de la Belgique", capitale: "Bruxelles", niveau: "cm1" },
+  { du: "des Pays-Bas", capitale: "Amsterdam", niveau: "cm1" },
+  { du: "de la Suisse", capitale: "Berne", niveau: "cm1" },
+  { du: "des États-Unis", capitale: "Washington", niveau: "cm1" },
+  { du: "du Japon", capitale: "Tokyo", niveau: "cm2" },
+  { du: "de la Chine", capitale: "Pékin", niveau: "cm2" },
+  { du: "de l'Égypte", capitale: "Le Caire", niveau: "cm2" },
+  { du: "de la Russie", capitale: "Moscou", niveau: "cm2" },
+  { du: "de la Grèce", capitale: "Athènes", niveau: "cm2" },
 ];
 
 // ── Régions de France (CE1 → CM2) ────────────────────────────────────────────
@@ -116,7 +116,7 @@ function poserQuestionCapitale() {
   const nbChoix = 2 + diff;
 
   elTitre.textContent = "🌍 Capitales du monde";
-  elQuestion.innerHTML = `<p>Quelle est la capitale de <strong>${item.pays}</strong> ?</p>`;
+  elQuestion.innerHTML = `<p>Quelle est la capitale <strong>${item.du}</strong> ?</p>`;
 
   const distracteurs = melanger(donnees.filter(d => d.capitale !== item.capitale)).slice(0, nbChoix - 1).map(d => d.capitale);
   const options = melanger([item.capitale, ...distracteurs]);

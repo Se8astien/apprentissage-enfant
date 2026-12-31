@@ -79,10 +79,9 @@ export function afficherChoixHorloge(options) {
 }
 
 export function labelHeure(totalMin) {
-  const h = Math.floor(totalMin / 60) || 12;
-  const m = totalMin % 60;
-  if (m === 0) return String(h);
-  return h + "h" + String(m).padStart(2, "0");
+  const jour = ((totalMin % 1440) + 1440) % 1440;
+  const m = jour % 60;
+  return Math.floor(jour / 60) + "h" + (m === 0 ? "" : String(m).padStart(2, "0"));
 }
 
 function svgHorlogeAnnotee(heure, minute, taille) {
@@ -154,19 +153,28 @@ export function lancerHeure() {
 
   if (estCM2()) {
     // CM2 : fuseaux horaires simples
-    const offsets = [1, 2, -1, -2, -5, 3, -3];
-    const decalage = offsets[Math.floor(Math.random() * offsets.length)];
+    const VILLES = [
+      { lieu: "À New York", decalage: -6 },
+      { lieu: "À Londres", decalage: -1 },
+      { lieu: "À Athènes", decalage: 1 },
+      { lieu: "À Montréal", decalage: -6 },
+      { lieu: "En Martinique (en hiver)", decalage: -5 },
+      { lieu: "À La Réunion (en hiver)", decalage: 3 },
+      { lieu: "À Tokyo (en hiver)", decalage: 8 },
+    ];
+    const { lieu, decalage } = VILLES[Math.floor(Math.random() * VILLES.length)];
     const heureDepart = 8 + Math.floor(Math.random() * 12);
     const minuteDepart = [0, 15, 30, 45][Math.floor(Math.random() * 4)];
     const heureArr = ((heureDepart + decalage + 24) % 24);
     const bonneVal = heureArr * 60 + minuteDepart;
     setBonneReponse(bonneVal);
     const heureStr = heureDepart + "h" + String(minuteDepart).padStart(2, "0");
-    const sens = decalage > 0 ? "+" : "";
+    const nb = Math.abs(decalage);
+    const ecart = `${nb} heure${nb > 1 ? "s" : ""} ${decalage > 0 ? "de plus" : "de moins"}`;
     elQuestion.innerHTML =
       `<div class="grande-horloge">${svgHorloge(heureDepart || 12, minuteDepart, 150)}</div>` +
       `<p style="font-size:0.9rem;margin:0.4rem 0 0.2rem;font-weight:700">Il est <strong>${heureStr}</strong> à Paris.</p>` +
-      `<p style="font-size:0.88rem">À New York le décalage est <strong>${sens}${decalage}h</strong>. Quelle heure est-il là-bas ?</p>`;
+      `<p style="font-size:0.88rem">${lieu}, il est <strong>${ecart}</strong>. Quelle heure est-il là-bas ?</p>`;
     const fausses = [-2, -1, 1, 2, -3, 3].map(d => {
       const h = ((heureArr + d + 24) % 24);
       return h * 60 + minuteDepart;
@@ -182,7 +190,7 @@ export function lancerHeure() {
     const durees = [30, 45, 60, 90, 120, 150];
     const dureeMin = durees[Math.floor(Math.random() * durees.length)];
     const totalDepart = heureDepart * 60 + minuteDepart;
-    const bonneVal = totalDepart + dureeMin;
+    const bonneVal = (totalDepart + dureeMin) % 1440;
     const bonneH = Math.floor(bonneVal / 60) % 24;
     const bonneM = bonneVal % 60;
     setBonneReponse(bonneVal);
@@ -192,8 +200,7 @@ export function lancerHeure() {
       `<div class="grande-horloge">${svgHorloge(heureDepart || 12, minuteDepart, 150)}</div>` +
       `<p style="font-size:0.88rem;margin:0.4rem 0 0">Il est <strong>${heureStr}</strong>. Dans <strong>${dureeStr}</strong>, quelle heure sera-t-il ?</p>`;
     const fausses = [-60, -45, -30, -15, 15, 30, 45, 60]
-      .map(d => bonneVal + d)
-      .filter(t => t > 0 && t !== bonneVal);
+      .map(d => (bonneVal + d + 1440) % 1440);
     afficherChoixHorloge(melanger([bonneVal, ...melanger(fausses).slice(0, 3)]));
     return;
   }
@@ -363,9 +370,9 @@ export function lancerMesures() {
     elQuestion.innerHTML =
       `<p style="font-size:0.9rem;margin:0 0 0.35rem">💡 Rappel : <strong>${rappel}</strong></p>` +
       `<p class="equation" style="font-size:1.9rem;font-weight:700;margin-top:0.5rem">${question}</p>`;
-    const minVal = Math.max(1, Math.round(answer * 0.6));
-    const maxVal = Math.round(answer * 1.4);
-    const props = propositionsAvecBonne(answer, minVal, maxVal, 3);
+    const props = type === 0
+      ? propositionsAvecBonne(answer, Math.max(1, Math.round(answer * 0.6)), Math.round(answer * 1.4) + 3, 3)
+      : melanger([answer, answer * 10, answer / 10, answer / 100]);
     afficherChoix(props, (val, btn) => apresReponse(val, btn, getBonneReponse()));
     return;
   }
@@ -380,15 +387,12 @@ export function lancerMesures() {
       question = `Combien de mètres dans <strong>${km} km</strong> ?`;
       rappel = "1 km = 1 000 m";
     } else if (type === 1) {
-      const m = 1 + Math.floor(Math.random() * 20);
-      answer = m / 1000;
-      const mStr = m + " m = ? km";
-      question = mStr;
-      setBonneReponse(answer);
+      const km = 1 + Math.floor(Math.random() * 20);
+      setBonneReponse(km);
       elQuestion.innerHTML =
         `<p style="font-size:0.9rem;margin:0 0 0.35rem">💡 Rappel : <strong>1 000 m = 1 km</strong></p>` +
-        `<p class="equation" style="font-size:1.9rem;font-weight:700;margin-top:0.5rem">${m} m = ? km</p>`;
-      const props = propositionsAvecBonne(answer, Math.max(0, answer - 5), answer + 10, 3);
+        `<p class="equation" style="font-size:1.9rem;font-weight:700;margin-top:0.5rem">${km * 1000} m = ? km</p>`;
+      const props = propositionsAvecBonne(km, Math.max(1, km - 5), km + 10, 3);
       afficherChoix(props, (val, btn) => apresReponse(val, btn, getBonneReponse()));
       return;
     } else if (type === 2) {
@@ -411,9 +415,7 @@ export function lancerMesures() {
     elQuestion.innerHTML =
       `<p style="font-size:0.9rem;margin:0 0 0.35rem">💡 Rappel : <strong>${rappel}</strong></p>` +
       `<p class="equation" style="font-size:1.9rem;font-weight:700;margin-top:0.5rem">${question}</p>`;
-    const minVal = Math.max(1, Math.round(answer * 0.6));
-    const maxVal = Math.round(answer * 1.4);
-    const props = propositionsAvecBonne(answer, minVal, maxVal, 3);
+    const props = melanger([answer, answer * 10, answer / 10, answer / 100]);
     afficherChoix(props, (val, btn) => apresReponse(val, btn, getBonneReponse()));
     return;
   }
@@ -446,9 +448,7 @@ export function lancerMesures() {
     elQuestion.innerHTML =
       `<p style="font-size:0.9rem;margin:0 0 0.35rem">💡 Rappel : <strong>${rappel}</strong></p>` +
       `<p class="equation" style="font-size:1.9rem;font-weight:700;margin-top:0.5rem">${question}</p>`;
-    const minVal = Math.max(1, Math.round(answer * 0.6));
-    const maxVal = Math.round(answer * 1.4);
-    const props = propositionsAvecBonne(answer, minVal, maxVal, 3);
+    const props = melanger([answer, answer * 10, answer / 10, answer / 100]);
     afficherChoix(props, (val, btn) => apresReponse(val, btn, getBonneReponse()));
     return;
   }
@@ -552,7 +552,7 @@ const OBJETS_MASSE = [
   { emoji: "⚽", nom: "un ballon",    masse: 400 },
   { emoji: "🍌", nom: "une banane",   masse: 150 },
   { emoji: "🥛", nom: "1 L de lait", masse: 1000 },
-  { emoji: "🍫", nom: "un chocolat", masse: 100 },
+  { emoji: "🍫", nom: "une tablette de chocolat", masse: 100 },
   { emoji: "🎒", nom: "un cartable",  masse: 2000 },
   { emoji: "🐱", nom: "un chat",      masse: 4000 },
   { emoji: "🐶", nom: "un chien",     masse: 6000 },
@@ -742,7 +742,7 @@ export function lancerCalendrier() {
       setBonneReponse(jours);
       elQuestion.innerHTML =
         `<p style="font-size:0.9rem;margin-bottom:0.5rem">Combien de jours dans <strong>${MOIS_AN[idx]}</strong> ?</p>`;
-      const fausses = [28, 29, 30, 31].filter(n => n !== jours);
+      const fausses = [28, 29, 30, 31].filter(n => n !== jours && !(jours === 28 && n === 29));
       const options = melanger([jours, ...melanger(fausses).slice(0, 3)]);
       afficherChoix(options, (val, btn) => apresReponse(val, btn, getBonneReponse()));
     }

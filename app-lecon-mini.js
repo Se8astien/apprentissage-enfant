@@ -255,9 +255,9 @@ const LECONS = {
   },
   lectureExpress: {
     emoji: "⚡",
-    titre: "Rappel : lecture express",
-    texte: "Entraîne-toi à reconnaître les mots rapidement.",
-    etapes: ["Regarde la forme globale du mot", "Repère les premières et dernières lettres", "Le sens de la phrase t'aide à deviner"],
+    titre: "Rappel : lire et répondre",
+    texte: "Lis le texte, puis réponds à la question.",
+    etapes: ["Lis le texte en entier", "Lis la question", "Retourne voir dans le texte si tu hésites"],
   },
   lecturePhrase: {
     emoji: "📝",
@@ -411,10 +411,10 @@ const LECONS = {
     etapes: ["Identifie qui parle et depuis quel point de vue", "Cherche le ton (humoristique, dramatique, informatif…)", "Les inférences te demandent de relier plusieurs informations"],
   },
   comprehensionAudio: {
-    emoji: "🎧",
-    titre: "Rappel : écoute et compréhension",
-    texte: "Écoute attentivement et retiens les informations importantes.",
-    etapes: ["Écoute d'abord sans chercher à tout noter", "Identifie les mots-clés : qui, quoi, où, quand", "Réponds en utilisant ce que tu as entendu"],
+    emoji: "📖",
+    titre: "Rappel : bien comprendre un texte",
+    texte: "La réponse est cachée dans le texte.",
+    etapes: ["Lis le texte une première fois", "Lis la question", "Cherche la phrase du texte qui donne la réponse"],
   },
   // ── Langues vivantes ─────────────────────────────────────────────────────────
   anglais: {
@@ -518,8 +518,8 @@ const LECONS = {
   tempoSprint: {
     emoji: "⏱️",
     titre: "Rappel : le tempo",
-    texte: "Le tempo = la vitesse de la musique, mesurée en battements par minute.",
-    etapes: ["Lent (largo) ≈ 50 bpm, rapide (allegro) ≈ 140 bpm", "Le chef d'orchestre bat la mesure pour maintenir le tempo", "Entraîne-toi en tapant le rythme régulièrement"],
+    texte: "Le tempo, c'est la vitesse de la musique.",
+    etapes: ["Lent : le tambour attend longtemps entre deux coups", "Moyen : il bat comme quand tu marches", "Rapide : il bat comme quand tu cours"],
   },
   // ── Malo (jeux de déduction/stratégie) ───────────────────────────────────────
   aller10Malo: {
