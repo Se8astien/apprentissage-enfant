@@ -13,14 +13,18 @@ import {
 const PIN_CLE = "parent-pin";
 const MASQUES_CLE = "jeux-masques";
 
-const ORDRE_CAT_JEUX = ["maths", "formes", "temps", "argent", "avance", "langage", "cm", "algo", "autre"];
+const ORDRE_CAT_JEUX = ["maths", "formes", "temps", "argent", "avance", "langage", "langues", "monde", "cm", "algo", "musique", "creatif", "autre"];
 const ENTETE_CAT_JEUX = {
   maths: { lib: "Maths", emoji: "🔢" },
   formes: { lib: "Formes & géométrie", emoji: "🔷" },
   temps: { lib: "Temps & mesures", emoji: "📅" },
   argent: { lib: "Monnaie", emoji: "🪙" },
   avance: { lib: "Calcul avancé", emoji: "✖️" },
-  langage: { lib: "Français & langues", emoji: "📚" },
+  langage: { lib: "Français", emoji: "📚" },
+  langues: { lib: "Langues", emoji: "💬" },
+  monde: { lib: "Découverte du monde", emoji: "🌍" },
+  musique: { lib: "Musique", emoji: "🎵" },
+  creatif: { lib: "Art", emoji: "🎨" },
   cm: { lib: "Niveau CM", emoji: "🏆" },
   algo: { lib: "Logique & code", emoji: "🤖" },
   autre: { lib: "Autres", emoji: "🎮" },

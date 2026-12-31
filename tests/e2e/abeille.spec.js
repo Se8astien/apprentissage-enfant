@@ -17,6 +17,7 @@ test("on guide l'abeille jusqu'à la ruche avec les flèches", async ({ page }) 
   await expect(page.locator("#ecran-menu")).toBeVisible();
 
   await page.locator('.menu-tab[data-tab="jeux"]').click();
+  await page.locator(".jeux-cat--tout").evaluate((b) => b.click());
   await page.locator('.carte-jeu[data-jeu="abeille"]').click();
 
   await expect(page.locator("#ecran-jeu")).toBeVisible();
@@ -54,6 +55,7 @@ test("la grille grandit avec la difficulté (CP expert = 5×5)", async ({ contex
   await page.goto("/index.html");
   await page.waitForFunction(() => window.__amModuleReady === true, null, { timeout: 20_000 });
   await page.locator('.menu-tab[data-tab="jeux"]').click();
+  await page.locator(".jeux-cat--tout").evaluate((b) => b.click());
   await page.locator('.carte-jeu[data-jeu="abeille"]').click();
   await expect(page.locator("#abeille-grille")).toBeVisible();
 
@@ -67,6 +69,7 @@ test("un mauvais programme ne fait pas gagner", async ({ page }) => {
   await page.goto("/index.html");
   await page.waitForFunction(() => window.__amModuleReady === true, null, { timeout: 20_000 });
   await page.locator('.menu-tab[data-tab="jeux"]').click();
+  await page.locator(".jeux-cat--tout").evaluate((b) => b.click());
   await page.locator('.carte-jeu[data-jeu="abeille"]').click();
   await expect(page.locator("#abeille-grille")).toBeVisible();
 

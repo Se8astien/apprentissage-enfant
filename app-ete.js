@@ -88,8 +88,8 @@ export function jeuEteConseille(lanceursDispos) {
     let pireJeu = null;
     let pireTaux = 1;
     for (const [jeu, s] of Object.entries(stats)) {
-      if (s && s.joues >= 5 && (!lanceursDispos || lanceursDispos[jeu])) {
-        const taux = s.bonnes / s.joues;
+      if (s && s.total >= 5 && (!lanceursDispos || lanceursDispos[jeu])) {
+        const taux = s.bonnes / s.total;
         if (taux < pireTaux) { pireTaux = taux; pireJeu = jeu; }
       }
     }

@@ -79,8 +79,8 @@ function activerIndiceGraduel(indice1, indice2) {
   if (old) old.remove();
   const box = document.createElement("div");
   box.id = "indice-graduel";
-  box.style.marginTop = "0.5rem";
-  box.innerHTML = '<button type="button" class="btn-choix" style="font-size:0.95rem;padding:0.5rem 0.8rem;min-height:44px">🔎 Aide pas à pas</button><p style="margin:0.35rem 0 0;font-size:0.85rem;color:#5c5c5c"></p>';
+  box.className = "indice-graduel-box";
+  box.innerHTML = '<button type="button" class="btn-outil-jeu">🔎 Aide pas à pas</button><p class="indice-graduel-texte" aria-live="polite"></p>';
   const btn = box.querySelector("button");
   const txt = box.querySelector("p");
   let niveau = 0;
@@ -89,7 +89,7 @@ function activerIndiceGraduel(indice1, indice2) {
     if (niveau === 1) txt.textContent = indice1;
     else txt.textContent = indice2;
   });
-  elQuestion.appendChild(box);
+  document.getElementById("aides-jeu")?.appendChild(box);
 }
 
 function reponseAvecSuivi(jeu, val, btn, bonne, isText = false) {

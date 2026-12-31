@@ -82,6 +82,8 @@ test("le duel se termine par un écran de résultat puis retour menu", async ({ 
   }
 
   await expect(page.locator("#duel-resultat-overlay")).toBeVisible({ timeout: 10_000 });
+  const badge = page.locator(".badge-notif-overlay .btn-evolution-fermer");
+  await badge.first().click({ timeout: 3_000 }).catch(() => { /* aucun trophée gagné */ });
   await page.locator("#btn-duel-retour-menu").click();
   await expect(page.locator("#ecran-menu")).toBeVisible();
 });

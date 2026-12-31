@@ -240,11 +240,11 @@
         <div class="landing-hero">
           <div class="landing-fox" aria-hidden="true">🦊</div>
           <h2 class="landing-titre">Aidez votre enfant à progresser<br>en 10 minutes par jour</h2>
-          <p class="landing-sous-titre">Activités éducatives <strong>inspirées Montessori</strong> pour les 6–11 ans : lecture, maths, logique et concentration, sans conflit autour des devoirs.</p>
+          <p class="landing-sous-titre">Des exercices courts de <strong>maths, lecture et logique</strong> pour les 6–11 ans, que votre enfant fait seul, sans conflit autour des devoirs.</p>
           <button type="button" class="btn-landing-cta" id="btn-landing-cta">Tester gratuitement maintenant</button>
           <p class="landing-gratuit">100% gratuit · Sans inscription · Sans installation</p>
           <div class="landing-trust-row" aria-label="Garanties et confiance">
-            <span>✔ Sans pub intrusive</span>
+            <span>✔ Sans publicité</span>
             <span>✔ Espace parents protégé</span>
             <span>✔ Fonctionne sur tablette et ordinateur</span>
           </div>
@@ -282,23 +282,12 @@
           </div>
         </div>
 
-        <div class="landing-social-proof" aria-label="Preuves sociales">
-          <p class="landing-social-proof-titre">Ce que disent les parents</p>
-          <div class="landing-social-proof-list">
-            <blockquote>
-              <p>“Mon fils refusait la lecture. Maintenant il accepte 10 minutes chaque soir sans négociation.”</p>
-              <cite>Parent de Léo, 7 ans</cite>
-            </blockquote>
-            <blockquote>
-              <p>“On cherchait un écran utile. Ici il joue, mais surtout il révise vraiment ses bases.”</p>
-              <cite>Maman de Sofia, 8 ans</cite>
-            </blockquote>
-            <blockquote>
-              <p>“Le format court aide beaucoup sa concentration. C'est devenu notre routine après l'école.”</p>
-              <cite>Parent de Noah, 9 ans</cite>
-            </blockquote>
-          </div>
-        </div>
+        <figure class="landing-apercu">
+          <figcaption class="landing-apercu-titre">Un vrai exercice de CP</figcaption>
+          <img src="apercu-jeu.png" width="780" height="1200" loading="lazy" decoding="async"
+            alt="Exercice d'addition : une grille de dix cases colorées, le calcul à trouver, quatre réponses au choix et un bouton Aide." />
+          <p class="landing-apercu-texte">Une question à la fois, une aide si ça bloque, une explication après chaque erreur.</p>
+        </figure>
 
         <div class="landing-matieres" aria-label="Matières disponibles">
           <span>🔢 Maths</span>
@@ -455,26 +444,18 @@
         </div>
       </div>
 
-        <div class="menu-barre-liens menu-bloc" data-tabs="progres" role="group" aria-label="Trophées, parents et partage">
+        <div class="menu-barre-liens menu-bloc" data-tabs="progres" role="group" aria-label="Erreurs, trophées, parents et partage">
+          <button type="button" id="btn-mes-erreurs" class="btn-badges-menu">🔁 Mes erreurs</button>
           <button type="button" id="btn-badges" class="btn-badges-menu" aria-label="Voir mes trophées">🏅 Trophées</button>
           <button type="button" id="btn-params" class="btn-params-menu" aria-label="Espace parents (code requis)">👪 Parents</button>
           <button type="button" id="btn-partager" class="btn-partager-menu" aria-label="Partager l'application">📤 Partager</button>
           <button type="button" id="btn-certificat-menu" class="btn-certificat btn-certificat--menu" aria-label="Voir mon bulletin (à imprimer)">🎓 Mon Bulletin</button>
         </div>
 
-        <div class="menu-surprises-encart menu-bloc" data-tabs="accueil" aria-label="Autres façons de jouer">
-          <p class="menu-surprises-titre">Si tu hésites…</p>
-          <div class="aventure-raccourci">
-            <button type="button" id="btn-aventure" class="btn-aventure-menu">🗺️ Aventure</button>
-            <button type="button" id="btn-duel" class="btn-aventure-menu btn-duel-menu">⚔️ Duel à deux</button>
-          </div>
-          <div class="menu-fun-bar" id="menu-fun-bar">
-            <p class="menu-fun-weekend" id="menu-fun-weekend" hidden></p>
-            <div class="menu-fun-btns">
-              <button type="button" class="btn-fun-menu" id="btn-fun-mystere">🎁 Carte du jour</button>
-              <button type="button" class="btn-fun-menu" id="btn-fun-roue">🎡 Jeu au hasard</button>
-              <button type="button" class="btn-fun-menu" id="btn-fun-suggestion">🦊 Encore ce jeu ?</button>
-            </div>
+        <div class="menu-fun-bar menu-bloc" id="menu-fun-bar" data-tabs="renard">
+          <p class="menu-fun-weekend" id="menu-fun-weekend" hidden></p>
+          <div class="menu-fun-btns">
+            <button type="button" class="btn-fun-menu" id="btn-fun-mystere">🎁 Carte du jour</button>
           </div>
         </div>
 
@@ -489,7 +470,7 @@
 
         <div id="ete-section" class="menu-bloc" data-tabs="accueil" hidden aria-label="Parcours d'été"></div>
 
-        <div class="menu-secondaire menu-bloc" data-tabs="accueil" aria-label="Missions, parcours et profil">
+        <div class="menu-secondaire menu-bloc" data-tabs="accueil" aria-label="Missions et profil">
           <div class="missions-section">
             <div class="missions-entete-ligne">
               <h3 class="missions-titre">🎯 Missions du jour</h3>
@@ -500,13 +481,13 @@
             </div>
             <div id="missions-widget"></div>
           </div>
-          <div id="guidage-jour" class="guidage-jour" hidden></div>
-          <div id="objectif-session" class="objectif-session" hidden>
-            <p class="objectif-titre">🎯 Mon objectif</p>
-            <button type="button" data-objectif="etoiles3">3 étoiles</button>
-            <button type="button" data-objectif="questions5">5 questions</button>
-            <button type="button" data-objectif="revision">Réviser</button>
-          </div>
+        </div>
+
+        <div id="objectif-session" class="objectif-session menu-bloc" data-tabs="progres" hidden>
+          <p class="objectif-titre">🎯 Mon objectif du moment</p>
+          <button type="button" data-objectif="etoiles3">3 étoiles</button>
+          <button type="button" data-objectif="questions5">5 questions</button>
+          <button type="button" data-objectif="revision">Réviser</button>
         </div>
 
         <div id="bilan-session" class="bilan-session menu-bloc" data-tabs="accueil" hidden></div>
@@ -526,23 +507,27 @@
         </div>
       </button>
 
-      <!-- ── Hero raccourcis ─────────────────────────────── -->
-      <div class="menu-hero" data-tabs="accueil" aria-label="Raccourcis">
-        <button type="button" class="menu-hero-btn" id="btn-hero-mission">
-          <span class="menu-hero-ico">🎯</span>
-          <span class="menu-hero-txt">Mission du jour</span>
+      <!-- ── Jouer + 3 raccourcis ─────────────────────────── -->
+      <div class="menu-hero" data-tabs="accueil" role="group" aria-label="Jouer">
+        <button type="button" class="btn-jouer" id="btn-jouer">
+          <span class="btn-jouer-ico" id="btn-jouer-emoji" aria-hidden="true">🎮</span>
+          <span class="btn-jouer-textes">
+            <span class="btn-jouer-titre">Jouer</span>
+            <span class="btn-jouer-detail" id="btn-jouer-detail">5 questions</span>
+          </span>
+          <span class="btn-jouer-fleche" aria-hidden="true">▶</span>
         </button>
-        <button type="button" class="menu-hero-btn" id="btn-hero-hasard">
-          <span class="menu-hero-ico">🎲</span>
+        <button type="button" class="menu-hero-btn" id="btn-aventure">
+          <span class="menu-hero-ico" aria-hidden="true">🗺️</span>
+          <span class="menu-hero-txt">Aventure</span>
+        </button>
+        <button type="button" class="menu-hero-btn" id="btn-duel">
+          <span class="menu-hero-ico" aria-hidden="true">⚔️</span>
+          <span class="menu-hero-txt">Duel à deux</span>
+        </button>
+        <button type="button" class="menu-hero-btn" id="btn-fun-roue">
+          <span class="menu-hero-ico" aria-hidden="true">🎲</span>
           <span class="menu-hero-txt">Jeu surprise</span>
-        </button>
-        <button type="button" class="menu-hero-btn" id="btn-hero-erreurs">
-          <span class="menu-hero-ico">🔁</span>
-          <span class="menu-hero-txt">Mes erreurs</span>
-        </button>
-        <button type="button" class="menu-hero-btn" id="btn-hero-5questions">
-          <span class="menu-hero-ico">⚡</span>
-          <span class="menu-hero-txt">5 questions</span>
         </button>
       </div>
 
@@ -554,19 +539,20 @@
 
       <!-- ── Catégories de jeux ─────────────────────────────── -->
       <div class="jeux-cats" id="jeux-cats" data-tabs="jeux" role="group" aria-label="Catégories de jeux">
-        <button type="button" class="jeux-cat actif" data-cats="*"><span class="jeux-cat-ico" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14 3l2.4 6.6L23 12l-6.6 2.4L14 21l-2.4-6.6L5 12l6.6-2.4L14 3z" fill="currentColor"/><circle cx="22" cy="6" r="1.6" fill="currentColor"/><circle cx="5" cy="20" r="1.4" fill="currentColor"/></svg></span><span>Tout</span></button>
+        <button type="button" class="jeux-cat actif" data-cats="conseils"><span class="jeux-cat-ico" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14 3l2.4 6.6L23 12l-6.6 2.4L14 21l-2.4-6.6L5 12l6.6-2.4L14 3z" fill="currentColor"/><circle cx="22" cy="6" r="1.6" fill="currentColor"/><circle cx="5" cy="20" r="1.4" fill="currentColor"/></svg></span><span>Pour toi</span></button>
         <button type="button" class="jeux-cat" data-cats="maths avance cm argent"><span class="jeux-cat-ico" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="22" height="22" rx="6" fill="currentColor" opacity="0.18"/><path d="M9 18V10m0 0l-2.5 2M9 10l2.5 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.5 18v-2.2c0-1.5 1.2-2.4 2.5-2.4s2.5 0.9 2.5 2.4S18.3 18 17 18h-2.5z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Nombres</span></button>
-        <button type="button" class="jeux-cat" data-cats="formes"><span class="jeux-cat-ico" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="9" cy="9" r="5" fill="currentColor" opacity="0.85"/><rect x="15" y="15" width="10" height="10" rx="2" fill="currentColor" opacity="0.55"/><path d="M9 25l6-10 6 10H9z" fill="currentColor" opacity="0.3"/></svg></span><span>Formes</span></button>
-        <button type="button" class="jeux-cat" data-cats="temps"><span class="jeux-cat-ico" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="14" cy="14" r="11" fill="currentColor" opacity="0.18"/><circle cx="14" cy="14" r="11" stroke="currentColor" stroke-width="2"/><path d="M14 8v6l4 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Temps</span></button>
+        <button type="button" class="jeux-cat" data-cats="formes temps"><span class="jeux-cat-ico" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="9" cy="9" r="5" fill="currentColor" opacity="0.85"/><rect x="15" y="15" width="10" height="10" rx="2" fill="currentColor" opacity="0.55"/><path d="M9 25l6-10 6 10H9z" fill="currentColor" opacity="0.3"/></svg></span><span>Formes et temps</span></button>
         <button type="button" class="jeux-cat" data-cats="langage"><span class="jeux-cat-ico" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 5h8a3 3 0 013 3v15a2.5 2.5 0 00-2.5-2.5H5V5z" fill="currentColor" opacity="0.45"/><path d="M23 5h-8a3 3 0 00-3 3v15a2.5 2.5 0 012.5-2.5H23V5z" fill="currentColor" opacity="0.85"/></svg></span><span>Français</span></button>
-        <button type="button" class="jeux-cat" data-cats="musique"><span class="jeux-cat-ico" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M11 19V6.5l11-2.5v13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="20" r="3" fill="currentColor"/><circle cx="19" cy="17" r="3" fill="currentColor"/></svg></span><span>Musique</span></button>
+        <button type="button" class="jeux-cat" data-cats="langues"><span class="jeux-cat-ico" aria-hidden="true">💬</span><span>Langues</span></button>
+        <button type="button" class="jeux-cat" data-cats="monde"><span class="jeux-cat-ico" aria-hidden="true">🌍</span><span>Monde</span></button>
+        <button type="button" class="jeux-cat" data-cats="musique creatif"><span class="jeux-cat-ico" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M11 19V6.5l11-2.5v13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="20" r="3" fill="currentColor"/><circle cx="19" cy="17" r="3" fill="currentColor"/></svg></span><span>Musique et art</span></button>
         <button type="button" class="jeux-cat" data-cats="algo"><span class="jeux-cat-ico" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="8" width="16" height="13" rx="3" fill="currentColor" opacity="0.18"/><rect x="6" y="8" width="16" height="13" rx="3" stroke="currentColor" stroke-width="2"/><circle cx="11" cy="14.5" r="1.6" fill="currentColor"/><circle cx="17" cy="14.5" r="1.6" fill="currentColor"/><path d="M14 5v3M10 21v2M18 21v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span>Logique</span></button>
       </div>
 
       <!-- ── Grille des jeux ─────────────────────────────────── -->
       <div class="grille-jeux" data-tabs="jeux">
 
-        <h3 class="grille-section">🔢 Mathématiques</h3>
+        <h3 class="grille-section">🔢 Nombres et calcul</h3>
         <button type="button" class="carte-jeu" data-jeu="compte"        data-cat="maths" data-niveaux="cp ce1"><span class="emoji-jeu">🐱</span><span class="nom-jeu">Compte-moi ça !</span><span class="desc-jeu">Combien d'animaux ?</span></button>
         <button type="button" class="carte-jeu" data-jeu="addition"      data-cat="maths" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🎈</span><span class="nom-jeu">Addition</span><span class="desc-jeu" id="desc-addition">Jusqu'à 10</span></button>
         <button type="button" class="carte-jeu" data-jeu="soustraction"  data-cat="maths" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🍎</span><span class="nom-jeu">Soustraction</span><span class="desc-jeu">On enlève, combien reste ?</span></button>
@@ -580,7 +566,32 @@
         <button type="button" class="carte-jeu" data-jeu="perlesDorees"  data-cat="maths" data-niveaux="cp ce1 ce2"><span class="emoji-jeu">🟡</span><span class="nom-jeu">Perles dorées</span><span class="desc-jeu">Système décimal</span></button>
         <button type="button" class="carte-jeu" data-jeu="planche100"    data-cat="maths" data-niveaux="cp ce1 ce2"><span class="emoji-jeu">🔢</span><span class="nom-jeu">Planche des cent</span><span class="desc-jeu">Suite de nombres</span></button>
 
-        <h3 class="grille-section">📐 Formes &amp; Géométrie</h3>
+        <h3 class="grille-section">✖️ Calcul avancé</h3>
+        <button type="button" class="carte-jeu" data-jeu="multiplication" data-cat="avance" data-niveaux="ce1 ce2 cm1 cm2"><span class="emoji-jeu">✖️</span><span class="nom-jeu">Tables ×</span><span class="desc-jeu">×2 ×3 ×4 ×5 ×10</span></button>
+        <button type="button" class="carte-jeu" data-jeu="division"      data-cat="avance" data-niveaux="ce2 cm1 cm2"><span class="emoji-jeu">➗</span><span class="nom-jeu">Partage</span><span class="desc-jeu">En groupes égaux</span></button>
+        <button type="button" class="carte-jeu" data-jeu="probleme"      data-cat="avance" data-niveaux="ce1 ce2 cm1 cm2"><span class="emoji-jeu">📖</span><span class="nom-jeu">Problème du jour</span><span class="desc-jeu">Résous le problème</span></button>
+        <button type="button" class="carte-jeu" data-jeu="problemesProgressifs" data-cat="maths" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">📊</span><span class="nom-jeu">Problèmes Progressifs</span><span class="desc-jeu">Résous étape par étape</span></button>
+        <button type="button" class="carte-jeu" data-jeu="decimaux"          data-cat="cm" data-niveaux="cm1 cm2"><span class="emoji-jeu">🔢</span><span class="nom-jeu">Décimaux</span><span class="desc-jeu">Virgules et dixièmes</span></button>
+        <button type="button" class="carte-jeu" data-jeu="fractionsCM"       data-cat="cm" data-niveaux="cm1 cm2"><span class="emoji-jeu">½</span><span class="nom-jeu">Fractions CM</span><span class="desc-jeu">Calcul sur fractions</span></button>
+        <button type="button" class="carte-jeu" data-jeu="courseFractions"    data-cat="cm" data-niveaux="ce2 cm1 cm2"><span class="emoji-jeu">🏁</span><span class="nom-jeu">Course des fractions</span><span class="desc-jeu">Trouve la fraction équivalente</span></button>
+        <button type="button" class="carte-jeu" data-jeu="proportionnalite"  data-cat="cm" data-niveaux="cm2"><span class="emoji-jeu">⚖️</span><span class="nom-jeu">Proportionnalité</span><span class="desc-jeu">Règle de trois</span></button>
+        <button type="button" class="carte-jeu" data-jeu="pourcentages"      data-cat="cm" data-niveaux="cm2"><span class="emoji-jeu">%</span><span class="nom-jeu">Pourcentages</span><span class="desc-jeu">50%, 25%, 10%</span></button>
+        <button type="button" class="carte-jeu" data-jeu="pourquoi"          data-cat="cm" data-niveaux="cm1 cm2"><span class="emoji-jeu">🤔</span><span class="nom-jeu">Pourquoi ?</span><span class="desc-jeu">Comprendre le raisonnement</span></button>
+        <button type="button" class="carte-jeu" data-jeu="aires"             data-cat="cm" data-niveaux="cm1 cm2"><span class="emoji-jeu">📐</span><span class="nom-jeu">Aires</span><span class="desc-jeu">Surface des figures</span></button>
+
+        <h3 class="grille-section">🧠 Astuces de calcul mental</h3>
+        <button type="button" class="carte-jeu" data-jeu="strategieMalo"  data-cat="maths" data-niveaux="ce1 ce2 cm1 cm2"><span class="emoji-jeu">🎯</span><span class="nom-jeu">StratégieMalo</span><span class="desc-jeu">Calcule vite &amp; malin !</span></button>
+        <button type="button" class="carte-jeu" data-jeu="doublesMalo"    data-cat="maths" data-niveaux="ce1"><span class="emoji-jeu">👯</span><span class="nom-jeu">Doubles (stratégie)</span><span class="desc-jeu">2+2, 5+5, 7+7…</span></button>
+        <button type="button" class="carte-jeu" data-jeu="aller10Malo"    data-cat="maths" data-niveaux="ce2"><span class="emoji-jeu">🔟</span><span class="nom-jeu">Aller à 10</span><span class="desc-jeu">9+6 = 9+1+5 = 10+5</span></button>
+        <button type="button" class="carte-jeu" data-jeu="compensationMalo" data-cat="maths" data-niveaux="cm1"><span class="emoji-jeu">⚖️</span><span class="nom-jeu">Compensation</span><span class="desc-jeu">Arrondis pour calculer</span></button>
+        <button type="button" class="carte-jeu" data-jeu="estimationMalo"  data-cat="maths" data-niveaux="cm2"><span class="emoji-jeu">📊</span><span class="nom-jeu">Estimation</span><span class="desc-jeu">Estime, puis vérifie</span></button>
+
+        <h3 class="grille-section">🪙 Argent</h3>
+        <button type="button" class="carte-jeu" data-jeu="monnaiecp"     data-cat="argent" data-niveaux="cp ce1"><span class="emoji-jeu">🪙</span><span class="nom-jeu">La monnaie</span><span class="desc-jeu">Pièces et petites sommes</span></button>
+        <button type="button" class="carte-jeu" data-jeu="monnaiece1"    data-cat="argent" data-niveaux="ce1 ce2"><span class="emoji-jeu">💶</span><span class="nom-jeu">Monnaie CE1</span><span class="desc-jeu">Totaux &amp; rendu</span></button>
+        <button type="button" class="carte-jeu" data-jeu="marcheMalin"   data-cat="argent" data-niveaux="cp ce1 ce2"><span class="emoji-jeu">🛒</span><span class="nom-jeu">Marché malin</span><span class="desc-jeu">Fais le bon total</span></button>
+
+        <h3 class="grille-section">📐 Formes et géométrie</h3>
         <button type="button" class="carte-jeu" data-jeu="formes"        data-cat="formes" data-niveaux="cp ce1 ce2"><span class="emoji-jeu">🔷</span><span class="nom-jeu">Les formes</span><span class="desc-jeu">Cercle, carré, triangle…</span></button>
         <button type="button" class="carte-jeu" data-jeu="fractions"     data-cat="formes" data-niveaux="ce2 cm1 cm2"><span class="emoji-jeu">🍕</span><span class="nom-jeu">Fractions</span><span class="desc-jeu">½ ¼ ¾ de formes</span></button>
         <button type="button" class="carte-jeu" data-jeu="symetrie"      data-cat="formes" data-niveaux="ce1 ce2 cm1 cm2"><span class="emoji-jeu">🪞</span><span class="nom-jeu">Symétrie</span><span class="desc-jeu">Trouve le miroir</span></button>
@@ -588,7 +599,7 @@
         <button type="button" class="carte-jeu" data-jeu="angles"        data-cat="formes" data-niveaux="ce2 cm1 cm2"><span class="emoji-jeu">📐</span><span class="nom-jeu">Les angles</span><span class="desc-jeu">Droit, aigu, obtus</span></button>
         <button type="button" class="carte-jeu" data-jeu="geoConstructeur" data-cat="formes" data-niveaux="ce1 ce2 cm1 cm2"><span class="emoji-jeu">🧱</span><span class="nom-jeu">Géo-constructeur</span><span class="desc-jeu">Assemble et compte les côtés</span></button>
 
-        <h3 class="grille-section">⏰ Temps &amp; Mesures</h3>
+        <h3 class="grille-section">⏰ Temps et mesures</h3>
         <button type="button" class="carte-jeu" data-jeu="calendrier"    data-cat="temps" data-niveaux="cp ce1"><span class="emoji-jeu">📅</span><span class="nom-jeu">Calendrier</span><span class="desc-jeu">Jours et mois</span></button>
         <button type="button" class="carte-jeu" data-jeu="heure"         data-cat="temps" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🕐</span><span class="nom-jeu">L'heure</span><span class="desc-jeu">Lis l'horloge !</span></button>
         <button type="button" class="carte-jeu" data-jeu="horlogeExpress" data-cat="temps" data-niveaux="ce1 ce2 cm1 cm2"><span class="emoji-jeu">⚡</span><span class="nom-jeu">Horloge express</span><span class="desc-jeu">Ajoute vite les minutes</span></button>
@@ -597,24 +608,7 @@
         <button type="button" class="carte-jeu" data-jeu="mesures"       data-cat="temps" data-niveaux="ce1 ce2 cm1 cm2"><span class="emoji-jeu">📏</span><span class="nom-jeu">Mesures</span><span class="desc-jeu">Longueurs et masses</span></button>
         <button type="button" class="carte-jeu" data-jeu="masse"         data-cat="temps" data-niveaux="cp ce1 ce2"><span class="emoji-jeu">⚖️</span><span class="nom-jeu">La masse</span><span class="desc-jeu">Poids et pesées</span></button>
 
-        <h3 class="grille-section">🪙 Argent</h3>
-        <button type="button" class="carte-jeu" data-jeu="monnaiecp"     data-cat="argent" data-niveaux="cp ce1"><span class="emoji-jeu">🪙</span><span class="nom-jeu">La monnaie</span><span class="desc-jeu">Pièces et petites sommes</span></button>
-        <button type="button" class="carte-jeu" data-jeu="monnaiece1"    data-cat="argent" data-niveaux="ce1 ce2"><span class="emoji-jeu">💶</span><span class="nom-jeu">Monnaie CE1</span><span class="desc-jeu">Totaux &amp; rendu</span></button>
-        <button type="button" class="carte-jeu" data-jeu="marcheMalin"   data-cat="argent" data-niveaux="cp ce1 ce2"><span class="emoji-jeu">🛒</span><span class="nom-jeu">Marché malin</span><span class="desc-jeu">Fais le bon total</span></button>
-
-        <h3 class="grille-section">✖️ Calcul avancé</h3>
-        <button type="button" class="carte-jeu" data-jeu="multiplication" data-cat="avance" data-niveaux="ce1 ce2 cm1 cm2"><span class="emoji-jeu">✖️</span><span class="nom-jeu">Tables ×</span><span class="desc-jeu">×2 ×3 ×4 ×5 ×10</span></button>
-        <button type="button" class="carte-jeu" data-jeu="division"      data-cat="avance" data-niveaux="ce2 cm1 cm2"><span class="emoji-jeu">➗</span><span class="nom-jeu">Partage</span><span class="desc-jeu">En groupes égaux</span></button>
-        <button type="button" class="carte-jeu" data-jeu="probleme"      data-cat="avance" data-niveaux="ce1 ce2 cm1 cm2"><span class="emoji-jeu">📖</span><span class="nom-jeu">Problème du jour</span><span class="desc-jeu">Résous le problème</span></button>
-
-        <h3 class="grille-section">🧠 Stratégies calcul mental</h3>
-        <button type="button" class="carte-jeu" data-jeu="strategieMalo"  data-cat="maths" data-niveaux="ce1 ce2 cm1 cm2"><span class="emoji-jeu">🎯</span><span class="nom-jeu">StratégieMalo</span><span class="desc-jeu">Calcule vite &amp; malin !</span></button>
-        <button type="button" class="carte-jeu" data-jeu="doublesMalo"    data-cat="maths" data-niveaux="ce1"><span class="emoji-jeu">👯</span><span class="nom-jeu">Doubles (stratégie)</span><span class="desc-jeu">2+2, 5+5, 7+7…</span></button>
-        <button type="button" class="carte-jeu" data-jeu="aller10Malo"    data-cat="maths" data-niveaux="ce2"><span class="emoji-jeu">🔟</span><span class="nom-jeu">Aller à 10</span><span class="desc-jeu">9+6 = 9+1+5 = 10+5</span></button>
-        <button type="button" class="carte-jeu" data-jeu="compensationMalo" data-cat="maths" data-niveaux="cm1"><span class="emoji-jeu">⚖️</span><span class="nom-jeu">Compensation</span><span class="desc-jeu">Arrondis pour calculer</span></button>
-        <button type="button" class="carte-jeu" data-jeu="estimationMalo"  data-cat="maths" data-niveaux="cm2"><span class="emoji-jeu">📊</span><span class="nom-jeu">Estimation</span><span class="desc-jeu">Estime, puis vérifie</span></button>
-
-        <h3 class="grille-section">📚 Langage &amp; Lecture</h3>
+        <h3 class="grille-section">📚 Lecture</h3>
         <button type="button" class="carte-jeu" data-jeu="sons"          data-cat="langage" data-niveaux="cp ce1"><span class="emoji-jeu">🔤</span><span class="nom-jeu">Les sons</span><span class="desc-jeu">Phonétique</span></button>
         <button type="button" class="carte-jeu" data-jeu="syllabes"      data-cat="langage" data-niveaux="cp ce1"><span class="emoji-jeu">📖</span><span class="nom-jeu">Syllabes</span><span class="desc-jeu">Complète le mot !</span></button>
         <button type="button" class="carte-jeu" data-jeu="lecture"       data-cat="langage" data-niveaux="cp ce1"><span class="emoji-jeu">📚</span><span class="nom-jeu">Mots &amp; Images</span><span class="desc-jeu">Image et mot qui va avec</span></button>
@@ -622,58 +616,58 @@
         <button type="button" class="carte-jeu" data-jeu="phraseMobile"  data-cat="langage" data-niveaux="ce1 ce2 cm1"><span class="emoji-jeu">📝</span><span class="nom-jeu">Phrase mobile</span><span class="desc-jeu">Mot manquant</span></button>
         <button type="button" class="carte-jeu" data-jeu="phraseOrdre"   data-cat="langage" data-niveaux="cp ce1 ce2 cm1"><span class="emoji-jeu">🧩</span><span class="nom-jeu">Remets la phrase</span><span class="desc-jeu">Mots dans l'ordre</span></button>
         <button type="button" class="carte-jeu" data-jeu="lectureTexte"  data-cat="langage" data-niveaux="ce2 cm1 cm2"><span class="emoji-jeu">📖</span><span class="nom-jeu">Lecture</span><span class="desc-jeu">Comprendre un texte</span></button>
-
-        <h3 class="grille-section">💡 Compréhension Textuelle</h3>
+        <button type="button" class="carte-jeu" data-jeu="lectureExpress" data-cat="langage" data-niveaux="cp ce1 ce2 cm1"><span class="emoji-jeu">⚡</span><span class="nom-jeu">Lecture Express</span><span class="desc-jeu">Lis vite et comprends</span></button>
+        <button type="button" class="carte-jeu" data-jeu="comprehensionAudio" data-cat="langage" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🎧</span><span class="nom-jeu">Compréhension</span><span class="desc-jeu">Lis et réponds</span></button>
         <button type="button" class="carte-jeu" data-jeu="comprendreTexte"   data-cat="langage" data-niveaux="ce2 cm1 cm2"><span class="emoji-jeu">🧠</span><span class="nom-jeu">ComprendreTexte</span><span class="desc-jeu">Réponds aux questions</span></button>
         <button type="button" class="carte-jeu" data-jeu="comprendreTexteCE2" data-cat="langage" data-niveaux="ce2"><span class="emoji-jeu">👤</span><span class="nom-jeu">Qui ? Quoi ?</span><span class="desc-jeu">Questions simples</span></button>
         <button type="button" class="carte-jeu" data-jeu="comprendreTexteCM1" data-cat="langage" data-niveaux="cm1"><span class="emoji-jeu">❓</span><span class="nom-jeu">Pourquoi ? Comment ?</span><span class="desc-jeu">Comprendre plus profond</span></button>
         <button type="button" class="carte-jeu" data-jeu="comprendreTexteCM2" data-cat="langage" data-niveaux="cm2"><span class="emoji-jeu">⚖️</span><span class="nom-jeu">Inférence &amp; Critique</span><span class="desc-jeu">Qu'en penses-tu ?</span></button>
 
-        <h3 class="grille-section">✏️ Orthographe</h3>
+        <h3 class="grille-section">✏️ Orthographe et grammaire</h3>
         <button type="button" class="carte-jeu" data-jeu="orthopuzzle"    data-cat="langage" data-niveaux="ce1 ce2 cm1 cm2"><span class="emoji-jeu">✏️</span><span class="nom-jeu">OrthoPuzzle</span><span class="desc-jeu">Orthographe d'usage</span></button>
         <button type="button" class="carte-jeu" data-jeu="orthopuzzleCE1" data-cat="langage" data-niveaux="ce1"><span class="emoji-jeu">🎯</span><span class="nom-jeu">Homophones</span><span class="desc-jeu">et/est, a/à, on/ont</span></button>
         <button type="button" class="carte-jeu" data-jeu="orthopuzzleCE2" data-cat="langage" data-niveaux="ce2"><span class="emoji-jeu">🔊</span><span class="nom-jeu">Sons complexes</span><span class="desc-jeu">c/ç, g/j, é/è/ê</span></button>
         <button type="button" class="carte-jeu" data-jeu="orthopuzzleCM1" data-cat="langage" data-niveaux="cm1"><span class="emoji-jeu">📝</span><span class="nom-jeu">Pluriels &amp; Accords</span><span class="desc-jeu">Singulier et pluriel</span></button>
         <button type="button" class="carte-jeu" data-jeu="orthopuzzleCM2" data-cat="langage" data-niveaux="cm2"><span class="emoji-jeu">⚖️</span><span class="nom-jeu">Difficultés CM2</span><span class="desc-jeu">leur/leurs, c'est/ça</span></button>
-
-        <button type="button" class="carte-jeu" data-jeu="grammaire"     data-cat="langage" data-niveaux="ce1 ce2 cm1 cm2"><span class="emoji-jeu">▲</span><span class="nom-jeu">Grammaire</span><span class="desc-jeu">Nature des mots</span></button>
         <button type="button" class="carte-jeu" data-jeu="homophones"    data-cat="langage" data-niveaux="ce2 cm1 cm2"><span class="emoji-jeu">📝</span><span class="nom-jeu">Homophones</span><span class="desc-jeu">a/à, est/et, on/ont…</span></button>
-        <button type="button" class="carte-jeu" data-jeu="synonymes"     data-cat="langage" data-niveaux="ce1 ce2 cm1 cm2"><span class="emoji-jeu">🔁</span><span class="nom-jeu">Synonymes</span><span class="desc-jeu">Mots de même sens</span></button>
+        <button type="button" class="carte-jeu" data-jeu="homophonesAvances" data-cat="langage" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🎯</span><span class="nom-jeu">Homophones Avancés</span><span class="desc-jeu">Saut / Seau / Sceau</span></button>
+        <button type="button" class="carte-jeu" data-jeu="grammaire"     data-cat="langage" data-niveaux="ce1 ce2 cm1 cm2"><span class="emoji-jeu">▲</span><span class="nom-jeu">Grammaire</span><span class="desc-jeu">Nature des mots</span></button>
         <button type="button" class="carte-jeu" data-jeu="conjugaison"   data-cat="langage" data-niveaux="ce1 ce2 cm1 cm2"><span class="emoji-jeu">✍️</span><span class="nom-jeu">Conjugaison</span><span class="desc-jeu">Temps et personnes</span></button>
-        <button type="button" class="carte-jeu" data-jeu="detectiveErreurs" data-cat="langage" data-niveaux="ce1 ce2 cm1 cm2"><span class="emoji-jeu">🕵️</span><span class="nom-jeu">Détective des erreurs</span><span class="desc-jeu">Trouve la bonne phrase</span></button>
-        <button type="button" class="carte-jeu" data-jeu="atelierAccords" data-cat="langage" data-niveaux="ce1 ce2 cm1 cm2"><span class="emoji-jeu">🧩</span><span class="nom-jeu">Atelier des accords</span><span class="desc-jeu">Complète avec le bon mot</span></button>
         <button type="button" class="carte-jeu" data-jeu="conjugaisonMission" data-cat="langage" data-niveaux="ce1 ce2 cm1 cm2"><span class="emoji-jeu">🧠</span><span class="nom-jeu">Conjugaison mission</span><span class="desc-jeu">Choisis le bon verbe</span></button>
+        <button type="button" class="carte-jeu" data-jeu="atelierAccords" data-cat="langage" data-niveaux="ce1 ce2 cm1 cm2"><span class="emoji-jeu">🧩</span><span class="nom-jeu">Atelier des accords</span><span class="desc-jeu">Complète avec le bon mot</span></button>
+        <button type="button" class="carte-jeu" data-jeu="detectiveErreurs" data-cat="langage" data-niveaux="ce1 ce2 cm1 cm2"><span class="emoji-jeu">🕵️</span><span class="nom-jeu">Détective des erreurs</span><span class="desc-jeu">Trouve la bonne phrase</span></button>
+        <button type="button" class="carte-jeu" data-jeu="ponctuationPuzzle" data-cat="langage" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">✏️</span><span class="nom-jeu">Ponctuation Puzzle</span><span class="desc-jeu">Ajoute les points !</span></button>
+
+        <h3 class="grille-section">🌱 Vocabulaire</h3>
         <button type="button" class="carte-jeu" data-jeu="motsJungle" data-cat="langage" data-niveaux="cp ce1 ce2"><span class="emoji-jeu">🌴</span><span class="nom-jeu">Mots de la jungle</span><span class="desc-jeu">Trouve le mot avec l'indice</span></button>
-        <button type="button" class="carte-jeu" data-jeu="anglais"       data-cat="langage" data-niveaux="ce1 ce2 cm1 cm2"><span class="emoji-jeu">🇬🇧</span><span class="nom-jeu">English</span><span class="desc-jeu">What is this?</span></button>
-        <button type="button" class="carte-jeu" data-jeu="traduction"    data-cat="langage" data-niveaux="ce1 ce2 cm1 cm2"><span class="emoji-jeu">🔤</span><span class="nom-jeu">Traduction</span><span class="desc-jeu">Français → Anglais</span></button>
-        <button type="button" class="carte-jeu" data-jeu="allemand"      data-cat="langage" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🇩🇪</span><span class="nom-jeu">Deutsch</span><span class="desc-jeu">Was ist das?</span></button>
+        <button type="button" class="carte-jeu" data-jeu="synonymes"     data-cat="langage" data-niveaux="ce1 ce2 cm1 cm2"><span class="emoji-jeu">🔁</span><span class="nom-jeu">Synonymes</span><span class="desc-jeu">Mots de même sens</span></button>
+        <button type="button" class="carte-jeu" data-jeu="vocabReseaux"  data-cat="langage" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🧠</span><span class="nom-jeu">Vocabulaire Réseaux</span><span class="desc-jeu">Synonymes et familles</span></button>
+        <button type="button" class="carte-jeu" data-jeu="amisDesmots"    data-cat="langage" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🤝</span><span class="nom-jeu">Amis des Mots</span><span class="desc-jeu">Famille de mots</span></button>
+
+        <h3 class="grille-section">💬 Langues</h3>
+        <button type="button" class="carte-jeu" data-jeu="anglais"       data-cat="langues" data-niveaux="ce1 ce2 cm1 cm2"><span class="emoji-jeu">🇬🇧</span><span class="nom-jeu">English</span><span class="desc-jeu">What is this?</span></button>
+        <button type="button" class="carte-jeu" data-jeu="traduction"    data-cat="langues" data-niveaux="ce1 ce2 cm1 cm2"><span class="emoji-jeu">🔤</span><span class="nom-jeu">Traduction</span><span class="desc-jeu">Français → Anglais</span></button>
+        <button type="button" class="carte-jeu" data-jeu="allemand"      data-cat="langues" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🇩🇪</span><span class="nom-jeu">Deutsch</span><span class="desc-jeu">Was ist das?</span></button>
+        <button type="button" class="carte-jeu" data-jeu="traductionAllemand" data-cat="langues" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🔤</span><span class="nom-jeu">Traduction DE</span><span class="desc-jeu">Français → Allemand</span></button>
+        <button type="button" class="carte-jeu" data-jeu="espagnol"          data-cat="langues" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🇪🇸</span><span class="nom-jeu">Español</span><span class="desc-jeu">¿Cómo se dice?</span></button>
+        <button type="button" class="carte-jeu" data-jeu="traductionEspagnol" data-cat="langues" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🔤</span><span class="nom-jeu">Traduction ES</span><span class="desc-jeu">Français → Espagnol</span></button>
+        <button type="button" class="carte-jeu" data-jeu="italien"           data-cat="langues" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🇮🇹</span><span class="nom-jeu">Italiano</span><span class="desc-jeu">Come si dice?</span></button>
+        <button type="button" class="carte-jeu" data-jeu="traductionItalien"  data-cat="langues" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🔤</span><span class="nom-jeu">Traduction IT</span><span class="desc-jeu">Français → Italien</span></button>
+        <button type="button" class="carte-jeu" data-jeu="portugais"          data-cat="langues" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🇵🇹</span><span class="nom-jeu">Português</span><span class="desc-jeu">Como se diz?</span></button>
+        <button type="button" class="carte-jeu" data-jeu="traductionPortugais" data-cat="langues" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🔤</span><span class="nom-jeu">Traduction PT</span><span class="desc-jeu">Français → Portugais</span></button>
+
+        <h3 class="grille-section">🌍 Découverte du monde</h3>
         <button type="button" class="carte-jeu" data-jeu="geographie"    data-cat="monde"   data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🌍</span><span class="nom-jeu">Géographie</span><span class="desc-jeu">Drapeaux, capitales, régions</span></button>
         <button type="button" class="carte-jeu" data-jeu="sciences"      data-cat="monde"   data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🔬</span><span class="nom-jeu">Sciences</span><span class="desc-jeu">Corps, animaux, nature</span></button>
         <button type="button" class="carte-jeu" data-jeu="histoire"      data-cat="monde"   data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">📜</span><span class="nom-jeu">Histoire</span><span class="desc-jeu">Le temps, les époques</span></button>
-        <button type="button" class="carte-jeu" data-jeu="dessin"        data-cat="creatif" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🎨</span><span class="nom-jeu">Reproduis le motif</span><span class="desc-jeu">Retrouve la grille identique</span></button>
-        <button type="button" class="carte-jeu" data-jeu="traductionAllemand" data-cat="langage" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🔤</span><span class="nom-jeu">Traduction DE</span><span class="desc-jeu">Français → Allemand</span></button>
-        <button type="button" class="carte-jeu" data-jeu="espagnol"          data-cat="langage" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🇪🇸</span><span class="nom-jeu">Español</span><span class="desc-jeu">¿Cómo se dice?</span></button>
-        <button type="button" class="carte-jeu" data-jeu="traductionEspagnol" data-cat="langage" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🔤</span><span class="nom-jeu">Traduction ES</span><span class="desc-jeu">Français → Espagnol</span></button>
-        <button type="button" class="carte-jeu" data-jeu="italien"           data-cat="langage" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🇮🇹</span><span class="nom-jeu">Italiano</span><span class="desc-jeu">Come si dice?</span></button>
-        <button type="button" class="carte-jeu" data-jeu="traductionItalien"  data-cat="langage" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🔤</span><span class="nom-jeu">Traduction IT</span><span class="desc-jeu">Français → Italien</span></button>
-        <button type="button" class="carte-jeu" data-jeu="portugais"          data-cat="langage" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🇵🇹</span><span class="nom-jeu">Português</span><span class="desc-jeu">Como se diz?</span></button>
-        <button type="button" class="carte-jeu" data-jeu="traductionPortugais" data-cat="langage" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🔤</span><span class="nom-jeu">Traduction PT</span><span class="desc-jeu">Français → Portugais</span></button>
 
-        <h3 class="grille-section">🎵 Musique &amp; Rythme</h3>
+        <h3 class="grille-section">🎵 Musique et art</h3>
         <button type="button" class="carte-jeu" data-jeu="rythmeMagique" data-cat="musique" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🥁</span><span class="nom-jeu">Rythme magique</span><span class="desc-jeu">Compte les battements</span></button>
         <button type="button" class="carte-jeu" data-jeu="notesMelodie" data-cat="musique" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🎼</span><span class="nom-jeu">Notes mélodie</span><span class="desc-jeu">Trouve la note suivante</span></button>
         <button type="button" class="carte-jeu" data-jeu="tempoSprint" data-cat="musique" data-niveaux="ce1 ce2 cm1 cm2"><span class="emoji-jeu">🎵</span><span class="nom-jeu">Tempo sprint</span><span class="desc-jeu">Lent, moyen ou rapide ?</span></button>
+        <button type="button" class="carte-jeu" data-jeu="dessin"        data-cat="creatif" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🎨</span><span class="nom-jeu">Reproduis le motif</span><span class="desc-jeu">Retrouve la grille identique</span></button>
 
-        <h3 class="grille-section">🎓 CM1 &amp; CM2</h3>
-        <button type="button" class="carte-jeu" data-jeu="aires"             data-cat="cm" data-niveaux="cm1 cm2"><span class="emoji-jeu">📐</span><span class="nom-jeu">Aires</span><span class="desc-jeu">Surface des figures</span></button>
-        <button type="button" class="carte-jeu" data-jeu="decimaux"          data-cat="cm" data-niveaux="cm1 cm2"><span class="emoji-jeu">🔢</span><span class="nom-jeu">Décimaux</span><span class="desc-jeu">Virgules et dixièmes</span></button>
-        <button type="button" class="carte-jeu" data-jeu="fractionsCM"       data-cat="cm" data-niveaux="cm1 cm2"><span class="emoji-jeu">½</span><span class="nom-jeu">Fractions CM</span><span class="desc-jeu">Calcul sur fractions</span></button>
-        <button type="button" class="carte-jeu" data-jeu="courseFractions"    data-cat="cm" data-niveaux="ce2 cm1 cm2"><span class="emoji-jeu">🏁</span><span class="nom-jeu">Course des fractions</span><span class="desc-jeu">Trouve la fraction équivalente</span></button>
-        <button type="button" class="carte-jeu" data-jeu="proportionnalite"  data-cat="cm" data-niveaux="cm2"><span class="emoji-jeu">⚖️</span><span class="nom-jeu">Proportionnalité</span><span class="desc-jeu">Règle de trois</span></button>
-        <button type="button" class="carte-jeu" data-jeu="pourcentages"      data-cat="cm" data-niveaux="cm2"><span class="emoji-jeu">%</span><span class="nom-jeu">Pourcentages</span><span class="desc-jeu">50%, 25%, 10%</span></button>
-        <button type="button" class="carte-jeu" data-jeu="pourquoi"          data-cat="cm" data-niveaux="cm1 cm2"><span class="emoji-jeu">🤔</span><span class="nom-jeu">Pourquoi ?</span><span class="desc-jeu">Comprendre le raisonnement</span></button>
-
-        <h3 class="grille-section">🤖 Algorithmie &amp; Code</h3>
+        <h3 class="grille-section">🤖 Logique et code</h3>
         <button type="button" class="carte-jeu" data-jeu="sequence"   data-cat="algo" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🤖</span><span class="nom-jeu">Algorithmes</span><span class="desc-jeu">Suis les instructions</span></button>
         <button type="button" class="carte-jeu" data-jeu="code"       data-cat="algo" data-niveaux="ce1 ce2 cm1 cm2"><span class="emoji-jeu">💻</span><span class="nom-jeu">Code</span><span class="desc-jeu">Variables, boucles, conditions</span></button>
         <button type="button" class="carte-jeu" data-jeu="labyrintheLogique" data-cat="algo" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🧭</span><span class="nom-jeu">Labyrinthe logique</span><span class="desc-jeu">Trouve la suite juste</span></button>
@@ -681,14 +675,7 @@
         <button type="button" class="carte-jeu" data-jeu="triLogique" data-cat="algo" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🧠</span><span class="nom-jeu">Tri logique</span><span class="desc-jeu">Remets dans le bon ordre</span></button>
         <button type="button" class="carte-jeu" data-jeu="abeille"    data-cat="algo" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🐝</span><span class="nom-jeu">L'abeille programmeuse</span><span class="desc-jeu">Guide l'abeille vers la ruche</span></button>
 
-        <button type="button" class="carte-jeu" data-jeu="vocabReseaux"  data-cat="langage" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🧠</span><span class="nom-jeu">Vocabulaire Réseaux</span><span class="desc-jeu">Synonymes et familles</span></button>
-        <button type="button" class="carte-jeu" data-jeu="problemesProgressifs" data-cat="maths" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">📊</span><span class="nom-jeu">Problèmes Progressifs</span><span class="desc-jeu">Résous étape par étape</span></button>
-        <button type="button" class="carte-jeu" data-jeu="lectureExpress" data-cat="langage" data-niveaux="cp ce1 ce2 cm1"><span class="emoji-jeu">⚡</span><span class="nom-jeu">Lecture Express</span><span class="desc-jeu">Lis vite et comprends</span></button>
-        <button type="button" class="carte-jeu" data-jeu="homophonesAvances" data-cat="langage" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🎯</span><span class="nom-jeu">Homophones Avancés</span><span class="desc-jeu">Saut / Seau / Sceau</span></button>
-        <button type="button" class="carte-jeu" data-jeu="ponctuationPuzzle" data-cat="langage" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">✏️</span><span class="nom-jeu">Ponctuation Puzzle</span><span class="desc-jeu">Ajoute les points !</span></button>
-        <button type="button" class="carte-jeu" data-jeu="amisDesmots"    data-cat="langage" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🤝</span><span class="nom-jeu">Amis des Mots</span><span class="desc-jeu">Famille de mots</span></button>
-        <button type="button" class="carte-jeu" data-jeu="comprehensionAudio" data-cat="langage" data-niveaux="cp ce1 ce2 cm1 cm2"><span class="emoji-jeu">🎧</span><span class="nom-jeu">Compréhension</span><span class="desc-jeu">Lis et réponds</span></button>
-
+        <button type="button" class="jeux-cat jeux-cat--tout" data-cats="*">📋 Voir tous les jeux</button>
       </div>
 
       <!-- ── Barre d'onglets ─────────────────────────────────── -->
@@ -831,20 +818,22 @@
       <button type="button" class="btn-retour" id="btn-retour" aria-label="Retour au menu">← Menu</button>
       <div class="diff-badge" id="diff-badge" hidden></div>
       <h2 id="jeu-titre" class="jeu-titre"></h2>
-      <div id="mini-lecon-jeu" class="mini-lecon-jeu" hidden></div>
       <div id="chrono" class="chrono" hidden aria-live="polite" aria-label="Temps restant"></div>
       <div id="combo-badge" class="combo-badge" hidden aria-live="polite"></div>
       <div id="barre-session" class="barre-session" hidden aria-label="Progression de la session">
         <div class="barre-session-dots" id="barre-session-dots"></div>
       </div>
       <div id="zone-question" class="zone-question" aria-live="polite" aria-atomic="true"></div>
-      <div id="outils-jeu" class="jeu-outils" hidden aria-label="Aides pour répondre">
-        <button type="button" id="btn-rappel-lecon" class="btn-outil-jeu" hidden aria-label="Voir le rappel de cours">📖 Rappel</button>
-        <button type="button" id="btn-indice-question" class="btn-outil-jeu" aria-controls="aide-douce">💡 Indice</button>
-        <button type="button" id="btn-lire-question" class="btn-outil-jeu">🔊 Lire</button>
-        <button type="button" id="btn-lire-lentement" class="btn-outil-jeu" hidden>🐢 Relire lentement</button>
-      </div>
       <div id="zone-choix" class="zone-choix" role="group" aria-label="Choix de réponse"></div>
+      <div id="outils-jeu" class="jeu-outils" hidden>
+        <button type="button" id="btn-aide-jeu" class="btn-outil-jeu btn-aide-jeu" aria-expanded="false" aria-controls="aides-jeu">🦊 Aide</button>
+        <button type="button" id="btn-lire-question" class="btn-outil-jeu" aria-label="Lire la question à voix haute">🔊 Écouter</button>
+        <div id="aides-jeu" class="aides-jeu" role="group" aria-label="Aides pour répondre" hidden>
+          <button type="button" id="btn-indice-question" class="btn-outil-jeu" aria-controls="aide-douce">💡 Indice</button>
+          <button type="button" id="btn-rappel-lecon" class="btn-outil-jeu" hidden aria-label="Voir le rappel de cours">📖 Rappel</button>
+          <button type="button" id="btn-lire-lentement" class="btn-outil-jeu" hidden>🐢 Relire lentement</button>
+        </div>
+      </div>
       <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
       <div id="aide-douce" class="aide-douce" hidden aria-live="polite" aria-atomic="true"></div>
       <div id="explication-visuelle" class="explication-visuelle" hidden aria-live="polite"></div>

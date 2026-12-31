@@ -57,6 +57,7 @@ import {
   proposerRevisionSiErreurs,
   afficherFinDeJeu,
   demarrerModeSession,
+  afficherToastSimple,
 } from "./app-nav.js";
 
 import {
@@ -85,6 +86,7 @@ import {
   rafraichirAventureSiOuverte,
 } from "./app-aventure.js";
 import { initDuel } from "./app-duel.js";
+import { choisirJeuxConseilles, choisirJeuDuJour, jeuLePlusFragile } from "./app-conseils.js";
 import { chargerQueteActive } from "./app-quests.js";
 import { evaluerBadges } from "./app-social-badges.js";
 import { initialiserArbresCompetences } from "./app-skill-trees.js";
@@ -139,6 +141,10 @@ function montrerClasse() {
   document.querySelectorAll(".btn-classe").forEach(b => b.classList.remove("selectionne"));
 }
 
+function menuActif() {
+  return !!document.getElementById("ecran-menu")?.classList.contains("actif");
+}
+
 function _verifierRevisionDemain() {
   try {
     const data = JSON.parse(localStorage.getItem("am-revision-demain") || "null");
@@ -154,7 +160,7 @@ function _verifierRevisionDemain() {
     if (!noms) return;
     setTimeout(() => {
       import("./app-nav.js").then((m) => {
-        if (typeof m.afficherToastSimple === "function") {
+        if (menuActif() && typeof m.afficherToastSimple === "function") {
           m.afficherToastSimple("🔁 Révision du jour", `Hier tu avais du mal avec : ${noms}. On reessaie ?`);
         }
       });
@@ -164,11 +170,15 @@ function _verifierRevisionDemain() {
 
 function _afficherRecompenseDifferee() {
   try {
+    if (lireEtoiles() === 0) return;
+    const aujourdhui = new Date().toISOString().slice(0, 10);
+    if (localStorage.getItem("am-recompense-toast") === aujourdhui) return;
     const msg = getMessageRecompenseDifferee?.();
     if (!msg) return;
     setTimeout(() => {
       import("./app-nav.js").then((m) => {
-        if (typeof m.afficherToastSimple === "function") {
+        if (menuActif() && typeof m.afficherToastSimple === "function") {
+          localStorage.setItem("am-recompense-toast", aujourdhui);
           m.afficherToastSimple("✨ Presque !", msg);
         }
       });
@@ -431,38 +441,21 @@ function brancherOnboardingUI() {
   });
   majEteWidget();
 
-  document.getElementById("btn-hero-mission")?.addEventListener("click", () => {
-    const store = lireMissionsJour();
-    const focusMission = store?.missions?.find(m => m.focus_jeu && !m.completee);
-    const jeuCible = focusMission?.jeuId || store?.missions?.find(m => !m.completee)?.jeuId;
-    if (jeuCible && lanceurs[jeuCible]) {
-      montrerJeu(jeuCible, lanceurs);
-    } else {
-      const w = document.getElementById("missions-widget");
-      if (w) { w.scrollIntoView({ behavior: "smooth", block: "nearest" }); w.style.outline = "3px solid var(--primaire)"; setTimeout(() => { w.style.outline = ""; }, 1200); }
-    }
-  });
-  document.getElementById("btn-hero-hasard")?.addEventListener("click", () => {
-    document.getElementById("btn-fun-roue")?.click();
-  });
-  document.getElementById("btn-hero-erreurs")?.addEventListener("click", () => {
-    try {
-      const raw = localStorage.getItem("stats-questions");
-      const stats = raw ? JSON.parse(raw) : {};
-      let pireJeu = null, pireTaux = 1;
-      for (const [jeu, s] of Object.entries(stats)) {
-        if (s.joues >= 5 && lanceurs[jeu]) {
-          const taux = s.bonnes / s.joues;
-          if (taux < pireTaux) { pireTaux = taux; pireJeu = jeu; }
-        }
-      }
-      if (pireJeu) { montrerJeu(pireJeu, lanceurs); return; }
-    } catch { /* ignore */ }
-    document.getElementById("btn-fun-mystere")?.click();
-  });
-  document.getElementById("btn-hero-5questions")?.addEventListener("click", () => {
+  document.getElementById("btn-jouer")?.addEventListener("click", async () => {
+    const jeu = jeuDuJourCourant();
+    if (!jeu || !(await assurerLanceurDansMap(jeu, lanceurs))) return;
     demarrerModeSession(5);
-    document.getElementById("btn-fun-roue")?.click();
+    _enregistrerJeuRecent(jeu);
+    track("game_start", { game_name: jeu, niveau: getNiveauCourant(), difficulte: getDifficulte(), source: "jouer" });
+    montrerJeu(jeu, lanceurs);
+  });
+  document.getElementById("btn-mes-erreurs")?.addEventListener("click", async () => {
+    const jeu = jeuLePlusFragile(lireStatsParJeu(), idsJeuxDisponibles());
+    if (!jeu) {
+      afficherToastSimple("👍 Rien à revoir", "Joue encore un peu, je garde tes erreurs ici.");
+      return;
+    }
+    if (await assurerLanceurDansMap(jeu, lanceurs)) montrerJeu(jeu, lanceurs);
   });
 
   const ecranMenuEl = document.getElementById("ecran-menu");
@@ -493,6 +486,7 @@ function brancherOnboardingUI() {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".jeux-cat").forEach((b) => b.classList.toggle("actif", b === btn));
       appliquerFiltreCats();
+      if (btn.classList.contains("jeux-cat--tout")) window.scrollTo(0, 0);
     });
   });
 
@@ -660,23 +654,63 @@ function rajusterJeuxParNiveau() {
   appliquerFiltreCats();
 }
 
+function lireStatsParJeu() {
+  try { return JSON.parse(localStorage.getItem("stats-questions") || "{}") || {}; }
+  catch { return {}; }
+}
+
+function idsJeuxDisponibles() {
+  return [...document.querySelectorAll('.grille-jeux[data-tabs="jeux"] .carte-jeu[data-jeu]')]
+    .filter((c) => !c.hidden)
+    .map((c) => c.dataset.jeu);
+}
+
+function jeuxConseilles() {
+  return choisirJeuxConseilles({
+    niveau: getNiveauCourant(),
+    disponibles: idsJeuxDisponibles(),
+    stats: lireStatsParJeu(),
+  });
+}
+
+function jeuDuJourCourant() {
+  const dispo = idsJeuxDisponibles();
+  const focus = lireMissionsJour()?.missions?.find((m) => m.focus_jeu && !m.completee)?.jeuId;
+  const prioritaire = dispo.includes(focus) ? focus : jeuLePlusFragile(lireStatsParJeu(), dispo);
+  let dernier = null;
+  try { dernier = JSON.parse(localStorage.getItem("am-jeux-recents") || "[]")[0] || null; } catch { /* ignore */ }
+  return choisirJeuDuJour(jeuxConseilles(), dernier, Math.floor(Date.now() / 86400000), prioritaire);
+}
+
+function majConseils() {
+  const jeu = jeuDuJourCourant();
+  const carte = jeu && document.querySelector(`.grille-jeux[data-tabs="jeux"] .carte-jeu[data-jeu="${jeu}"]`);
+  const detail = document.getElementById("btn-jouer-detail");
+  const emoji = document.getElementById("btn-jouer-emoji");
+  if (carte && detail) detail.textContent = `${carte.querySelector(".nom-jeu")?.textContent.trim()} · 5 questions`;
+  if (carte && emoji) emoji.textContent = carte.querySelector(".emoji-jeu")?.textContent || "🎮";
+  appliquerFiltreCats();
+}
+
 function appliquerFiltreCats() {
   const grille = document.querySelector('.grille-jeux[data-tabs="jeux"]');
   if (!grille) return;
   const actif = document.querySelector(".jeux-cat.actif");
   const cats = (actif?.dataset.cats || "*").split(/\s+/).filter(Boolean);
   const tout = cats.includes("*");
+  const conseils = cats.includes("conseils") ? jeuxConseilles() : null;
   let h3Courant = null;
   let h3Visible = false;
   const majH3 = () => { if (h3Courant) h3Courant.classList.toggle("cat-cachee", !h3Visible); };
   Array.from(grille.children).forEach(el => {
     if (el.tagName === "H3") { majH3(); h3Courant = el; h3Visible = false; return; }
     if (!el.classList.contains("carte-jeu")) return;
-    const ok = tout || cats.includes(el.dataset.cat || "");
+    const ok = conseils ? conseils.includes(el.dataset.jeu) : tout || cats.includes(el.dataset.cat || "");
     el.classList.toggle("cat-cachee", !ok);
-    if (ok && !el.hidden) h3Visible = true;
+    if (ok && !el.hidden && !conseils) h3Visible = true;
   });
   majH3();
+  grille.querySelector(".jeux-cat--tout")?.classList.toggle("cat-cachee", tout);
 }
 
 function afficherProgresWidget() {
@@ -687,7 +721,7 @@ function afficherProgresWidget() {
   try {
     const stats = JSON.parse(localStorage.getItem("stats-questions") || "{}");
     for (const s of Object.values(stats)) {
-      total += s.joues || 0;
+      total += s.total || 0;
       bonnes += s.bonnes || 0;
     }
   } catch { /* ignore */ }
@@ -731,6 +765,8 @@ function chemiRenardHtml(etoiles) {
 
 majEtoilesMaitrise();
 rajusterJeuxParNiveau();
+majConseils();
+window.addEventListener("menu:synchronise", majConseils);
 
 function _enregistrerJeuRecent(jeu) {
   try {

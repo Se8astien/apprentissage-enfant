@@ -134,7 +134,6 @@ let revisionsSession = 0;
 let objectifSession = null;
 let objectifSessionAtteint = false;
 let lectureFacileActivee = false;
-let miniLeconVueJeu = null;
 let indiceUtiliseQuestion = false;
 let tsQuestionCourante = 0;
 const _tempsReponseParJeu = Object.create(null);
@@ -264,6 +263,10 @@ const LIBELLE_THEME_JEU = {
   langage: "Langage",
   cm: "Niveau CM",
   algo: "Logique",
+  langues: "Langues",
+  monde: "Monde",
+  musique: "Musique",
+  creatif: "Art",
 };
 
 // ── Mode chrono ───────────────────────────────────────────────────────────────
@@ -335,6 +338,7 @@ function chronoExpire() {
   if (getRepondu()) return;
   setRepondu(true);
   stopChrono();
+  cacherOutilsQuestion();
   enregistrerTempsReponse(getJeuCourant(), true);
   questionsDepuisDebutJeu++;
   enregistrerErreurQuestion();
@@ -496,6 +500,7 @@ function afficherHistoireJeu(jeu) {
       <p class="histoire-intro-emoji">${info.emoji}</p>
       <p class="evolution-titre">${info.titre}</p>
       <p class="histoire-intro-texte">${texte}</p>
+      <p class="histoire-intro-lecon">💡 ${escapeHtml(leconPourJeu(jeu))}</p>
       <div class="evolution-renard">${svgRenard(stade, 80)}</div>
       <button type="button" class="btn-evolution-fermer">Jouer ! 🎮</button>
     </div>`;
@@ -505,7 +510,7 @@ function afficherHistoireJeu(jeu) {
   const fermer = () => {
     overlay.style.opacity = "0";
     overlay.style.transition = "opacity 0.3s";
-    setTimeout(() => { overlay.remove(); if (prevFocus) prevFocus.focus(); }, 300);
+    setTimeout(() => { overlay.remove(); if (prevFocus) prevFocus.focus(); tentativeLectureAutoCp(); }, 300);
   };
   overlay.querySelector(".btn-evolution-fermer").addEventListener("click", fermer);
   overlay.addEventListener("click", (e) => { if (e.target === overlay) fermer(); });
@@ -614,10 +619,6 @@ function getBilanSessionEl() {
   return document.getElementById("bilan-session");
 }
 
-function getLeconJeuEl() {
-  return document.getElementById("mini-lecon-jeu");
-}
-
 function getExplicationVisuelleEl() {
   return document.getElementById("explication-visuelle");
 }
@@ -656,15 +657,6 @@ function lireTexte(texte, opts = {}) {
 function getTexteJeu(jeu) {
   const carte = jeu ? document.querySelector(`.carte-jeu[data-jeu="${jeu}"]`) : null;
   return carte?.querySelector(".nom-jeu")?.textContent?.trim() || jeu || "ce jeu";
-}
-
-function getGuidageDuJour() {
-  const n = getNiveauCourant();
-  if (n === "cm2") return ["proportionnalite", "pourcentages", "lectureTexte"];
-  if (n === "cm1") return ["decimaux", "fractionsCM", "aires"];
-  if (n === "ce2") return ["fractions", "heure", "lectureTexte"];
-  if (n === "ce1") return ["addition", "soustraction", "multiplication"];
-  return ["compte", "addition", "lecture"];
 }
 
 function leconPourJeu(jeu) {
@@ -1013,12 +1005,10 @@ function tentativeLectureAutoCp() {
   if (getNiveauCourant() !== "cp") return;
   if (localStorage.getItem("am-lecture-auto-cp") === "0") return;
   if (_modeRevision) return;
-  const ml = document.getElementById("mini-lecon-jeu");
-  if (ml && !ml.hidden) return;
   if (getRepondu()) return;
   if (!getQuestionTexteLisible()) return;
   requestAnimationFrame(() => {
-    if (getRepondu()) return;
+    if (getRepondu() || document.querySelector(".histoire-intro-carte")) return;
     lireQuestion();
   });
 }
@@ -1192,37 +1182,6 @@ function brancherObjectifSession() {
   });
 }
 
-function afficherGuidageDuJour() {
-  const el = document.getElementById("guidage-jour");
-  if (!el) return;
-  const ids = getGuidageDuJour().filter((jeu) => {
-    const carte = document.querySelector(`.carte-jeu[data-jeu="${jeu}"]`);
-    return carte && !carte.hidden;
-  });
-  if (ids.length === 0) {
-    el.hidden = true;
-    el.innerHTML = "";
-    return;
-  }
-  el.hidden = false;
-  el.innerHTML = "";
-  const titre = document.createElement("p");
-  titre.className = "guidage-titre";
-  titre.textContent = "🦊 Parcours conseillé";
-  const texte = document.createElement("p");
-  texte.className = "guidage-texte";
-  texte.textContent = ids.map(getTexteJeu).join(" → ");
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "guidage-btn";
-  btn.textContent = "Commencer";
-  btn.addEventListener("click", () => {
-    const carte = document.querySelector(`.carte-jeu[data-jeu="${ids[0]}"]`);
-    if (carte) carte.click();
-  });
-  el.append(titre, texte, btn);
-}
-
 function appliquerLectureFacile() {
   const jeuEl = elJeu || document.getElementById("ecran-jeu");
   if (jeuEl) jeuEl.classList.toggle("lecture-facile", lectureFacileActivee);
@@ -1248,32 +1207,10 @@ function basculerLectureFacile() {
   track("easy_reading_toggle", { active: lectureFacileActivee, niveau: getNiveauCourant() });
 }
 
-function afficherMiniLecon(jeu) {
-  const el = getLeconJeuEl();
-  if (!el || miniLeconVueJeu === jeu || _modeRevision) return;
-  miniLeconVueJeu = jeu;
-  el.hidden = false;
-  el.innerHTML = "";
-  const titre = document.createElement("p");
-  titre.className = "mini-lecon-titre";
-  titre.textContent = `🦊 Avant de jouer à ${getTexteJeu(jeu)}`;
-  const texte = document.createElement("p");
-  texte.className = "mini-lecon-texte";
-  texte.textContent = leconPourJeu(jeu);
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "mini-lecon-btn";
-  btn.textContent = "J'ai compris, je joue";
-  btn.addEventListener("click", () => {
-    el.hidden = true;
-    tentativeLectureAutoCp();
-  });
-  el.append(titre, texte, btn);
-}
-
 function preparerOutilsQuestion() {
   indiceUtiliseQuestion = false;
   cacherAideDouce();
+  basculerPanneauAides(false);
   brancherOutilsQuestion();
   mettreAJourProgressEffort();
   mettreAJourBoutonRevision();
@@ -1385,10 +1322,30 @@ function brancherAudioChoix() {
   });
 }
 
+function basculerPanneauAides(ouvert) {
+  const btn = document.getElementById("btn-aide-jeu");
+  const panneau = document.getElementById("aides-jeu");
+  if (!btn || !panneau) return;
+  panneau.hidden = !ouvert;
+  btn.setAttribute("aria-expanded", ouvert ? "true" : "false");
+  if (ouvert) panneau.scrollIntoView({ block: "nearest" });
+}
+
+function retirerToasts() {
+  document.querySelectorAll(".toast-progression").forEach((t) => t.remove());
+}
+
 function brancherOutilsQuestion() {
   const outils = getOutilsJeuEl();
   if (!outils) return;
   outils.hidden = false;
+  const btnAide = document.getElementById("btn-aide-jeu");
+  if (btnAide && btnAide.dataset.amAideBound !== "1") {
+    btnAide.dataset.amAideBound = "1";
+    btnAide.addEventListener("click", () => {
+      basculerPanneauAides(btnAide.getAttribute("aria-expanded") !== "true");
+    });
+  }
   const btnIndice = document.getElementById("btn-indice-question");
   if (btnIndice && btnIndice.dataset.amHintBound !== "1") {
     btnIndice.dataset.amHintBound = "1";
@@ -1634,6 +1591,7 @@ export function resetFeedback() {
     if (badgesEl) badgesEl.remove();
   }
   cacherAideDouce();
+  document.getElementById("indice-graduel")?.remove();
   if (elSuivant) elSuivant.hidden = true;
   setRepondu(false);
 }
@@ -1643,6 +1601,7 @@ function _apresReponseImpl(choix, bouton, correct, isText) {
   if (getRepondu()) return;
   setRepondu(true);
   stopChrono();
+  cacherOutilsQuestion();
   const tempsReponse = enregistrerTempsReponse(getJeuCourant(), false);
   questionsDepuisDebutJeu++;
 
@@ -1741,6 +1700,7 @@ function _apresReponseImpl(choix, bouton, correct, isText) {
       planifierRappelRevision(idJeuErreur);
     }
     track("question_wrong", { game_name: getJeuCourant(), niveau: getNiveauCourant() });
+    incrementStats(false, getJeuCourant());
     sonMauvaise();
     comboActuel = 0;
     _mettreAJourComboBadge();
@@ -1910,6 +1870,7 @@ export function synchroniserAffichageMenu() {
   });
   majUiBoutonChrono();
   rafraichirBarreFunMenu();
+  window.dispatchEvent(new CustomEvent("menu:synchronise"));
 }
 
 export function majUiBoutonChrono() {
@@ -1978,6 +1939,7 @@ export function montrerMenu() {
   stopChrono();
   cacherOutilsQuestion();
   _modeRevision = null;
+  _limitSession = 0;
   rattrapageRestant = 0;
   rattrapageDiffOriginale = null;
   const ecranJeuData = document.getElementById("ecran-jeu");
@@ -1992,7 +1954,6 @@ export function montrerMenu() {
   synchroniserAffichageMenu();
   brancherObjectifSession();
   mettreAJourObjectifSession();
-  afficherGuidageDuJour();
   afficherBilanSession(jeuQuitte);
   majEteWidget();
 }
@@ -2001,6 +1962,7 @@ export function montrerMenu() {
 export function montrerJeu(nom, lanceurs) {
   const jeu = elJeu || document.getElementById("ecran-jeu");
   if (!jeu || !nom || !lanceurs || typeof lanceurs[nom] !== "function") return;
+  retirerToasts();
   setJeuCourant(nom);
   mesurer("partie", { jeu: nom, niveau: getNiveauCourant() });
   jeu.dataset.jeuActif = nom;
@@ -2014,7 +1976,6 @@ export function montrerJeu(nom, lanceurs) {
   essaisDepuisEncouragement = 0;
   correctionsDepuisEncouragement = 0;
   derniereQuestionEtaitErreur = false;
-  miniLeconVueJeu = null;
   reinitialiserLeconJeu(nom);
   delete _revisionFileParJeu[nom];
   _initBarreSession();
@@ -2028,7 +1989,6 @@ export function montrerJeu(nom, lanceurs) {
   resetFeedback();
   _histoireQuestions[nom] = [];
   lancerAvecAntiRepeat(nom, lanceurs);
-  afficherMiniLecon(nom);
   startChrono();
   demarrerChronoSession(); // #7 - Start session timer for pedagogical insights
   afficherHistoireJeu(nom);
@@ -2036,6 +1996,7 @@ export function montrerJeu(nom, lanceurs) {
 
 // ── questionSuivante ──────────────────────────────────────────────────────────
 export function questionSuivante(lanceurs) {
+  retirerToasts();
   resetFeedback();
   if (_modeRevision) {
     _modeRevision.index++;

@@ -240,11 +240,6 @@ button:focus-visible,
     transform: translate3d(0, 0, 0);
   }
 
-  /* Disable hover effects on mobile (will use active instead) */
-  button:hover:not(:focus-visible),
-  [role="button"]:hover:not(:focus-visible) {
-    background: none !important;
-  }
 }
 
 /* ── Touch-Friendly Spacing ──────────────────────────────────────────────────── */

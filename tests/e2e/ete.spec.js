@@ -21,6 +21,7 @@ async function ouvrirMenu(page) {
 
 async function gagnerUneQuestionAbeille(page) {
   await page.locator('.menu-tab[data-tab="jeux"]').click();
+  await page.locator(".jeux-cat--tout").evaluate((b) => b.click());
   await page.locator('.carte-jeu[data-jeu="abeille"]').click();
   await expect(page.locator("#abeille-grille")).toBeVisible();
 

@@ -54,6 +54,7 @@ async function fermerIntro(page) {
 test("après une erreur, le bouton 'Montre-moi pas à pas' révèle les étapes une à une", async ({ page }) => {
   await ouvrirMenu(page);
   await page.locator('.menu-tab[data-tab="jeux"]').click();
+  await page.locator(".jeux-cat--tout").evaluate((b) => b.click());
   await page.locator('.carte-jeu[data-jeu="addition"]').click();
   await fermerIntro(page);
 
