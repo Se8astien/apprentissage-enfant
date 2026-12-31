@@ -461,6 +461,16 @@ const NATURES_LABELS = {
   determinant: { label: "▲ Déterminant",  css: "grammaire-determinant" },
 };
 
+const FONCTIONS_LABELS = {
+  sujet: "Sujet",
+  verbe: "Verbe",
+  objet: "Complément d'objet (qui ? quoi ?)",
+  circonstanciel: "Complément circonstanciel (où ? quand ? comment ?)",
+  cod: "COD (complément d'objet direct)",
+  coi: "COI (complément d'objet indirect)",
+  attribut: "Attribut du sujet",
+};
+
 const PHRASES_CM1 = [
   { phrase: "**Le chat** dort sur le canapé.", mot: "Le chat", nature: "sujet" },
   { phrase: "Les enfants **jouent** dans la cour.", mot: "jouent", nature: "verbe" },
@@ -479,6 +489,20 @@ const PHRASES_CM1 = [
   { phrase: "Les nuages **cachent** le soleil.", mot: "cachent", nature: "verbe" },
   { phrase: "Demain, vous **partirez** en vacances.", mot: "partirez", nature: "verbe" },
   { phrase: "Au fond du jardin **pousse** un cerisier.", mot: "pousse", nature: "verbe" },
+  { phrase: "Le facteur apporte **une lettre**.", mot: "une lettre", nature: "objet" },
+  { phrase: "Tom lance **le ballon**.", mot: "le ballon", nature: "objet" },
+  { phrase: "Ma sœur lit **un roman**.", mot: "un roman", nature: "objet" },
+  { phrase: "Le boulanger prépare **le pain**.", mot: "le pain", nature: "objet" },
+  { phrase: "Léa parle **à sa voisine**.", mot: "à sa voisine", nature: "objet" },
+  { phrase: "Le chien obéit **à son maître**.", mot: "à son maître", nature: "objet" },
+  { phrase: "Nous cueillons **des cerises**.", mot: "des cerises", nature: "objet" },
+  { phrase: "**Hier**, il a neigé.", mot: "Hier", nature: "circonstanciel" },
+  { phrase: "Les enfants jouent **dans la cour**.", mot: "dans la cour", nature: "circonstanciel" },
+  { phrase: "**Chaque matin**, je bois du lait.", mot: "Chaque matin", nature: "circonstanciel" },
+  { phrase: "Le chat dort **sous la table**.", mot: "sous la table", nature: "circonstanciel" },
+  { phrase: "Elle marche **lentement**.", mot: "lentement", nature: "circonstanciel" },
+  { phrase: "Nous partirons **en juillet**.", mot: "en juillet", nature: "circonstanciel" },
+  { phrase: "**Pendant l'orage**, le chien se cache.", mot: "Pendant l'orage", nature: "circonstanciel" },
 ];
 
 const PHRASES_CM2 = [
@@ -500,49 +524,42 @@ const PHRASES_CM2 = [
   { phrase: "Je pense **à mes vacances**.", mot: "à mes vacances", nature: "coi" },
   { phrase: "Nous avons vu **un écureuil**.", mot: "un écureuil", nature: "cod" },
   { phrase: "Zoé rêve **d'un grand voyage**.", mot: "d'un grand voyage", nature: "coi" },
+  { phrase: "Ce renard est **rusé**.", mot: "rusé", nature: "attribut" },
+  { phrase: "Ma tante est **médecin**.", mot: "médecin", nature: "attribut" },
+  { phrase: "Le ciel devient **gris**.", mot: "gris", nature: "attribut" },
+  { phrase: "Les élèves semblent **fatigués**.", mot: "fatigués", nature: "attribut" },
+  { phrase: "Cette histoire paraît **vraie**.", mot: "vraie", nature: "attribut" },
+  { phrase: "Mon frère restera **calme**.", mot: "calme", nature: "attribut" },
+  { phrase: "Paris est **la capitale de la France**.", mot: "la capitale de la France", nature: "attribut" },
+  { phrase: "Le train part **à midi**.", mot: "à midi", nature: "circonstanciel" },
+  { phrase: "**Dans la forêt**, les feuilles tombent.", mot: "Dans la forêt", nature: "circonstanciel" },
+  { phrase: "Il ouvre la porte **avec prudence**.", mot: "avec prudence", nature: "circonstanciel" },
+  { phrase: "**Demain**, nous visiterons un musée.", mot: "Demain", nature: "circonstanciel" },
+  { phrase: "Les hirondelles reviennent **au printemps**.", mot: "au printemps", nature: "circonstanciel" },
+  { phrase: "Elle a couru **très vite**.", mot: "très vite", nature: "circonstanciel" },
 ];
 
 export function lancerGrammaire() {
   elTitre.textContent = "▲ Grammaire";
   const diff = getDifficulte();
 
-  if (estCM2()) {
-    const item = PHRASES_CM2[Math.floor(Math.random() * PHRASES_CM2.length)];
-    const phraseHtml = item.phrase.replace(/\*\*(.+?)\*\*/g, '<strong class="mot-cible">$1</strong>');
-    setBonneReponse(item.nature);
+  if (estCM1() || estCM2()) {
+    const groupe = estCM2() ? PHRASES_CM2 : PHRASES_CM1;
+    const fonctions = estCM2()
+      ? ["cod", "coi", "attribut", "circonstanciel"]
+      : ["sujet", "verbe", "objet", "circonstanciel"];
+    const nature = tirer(fonctions);
+    const item = tirer(groupe.filter((p) => p.nature === nature));
+    setBonneReponse(nature);
     elQuestion.innerHTML =
-      `<p style="font-size:0.9rem;margin-bottom:0.5rem">Le mot en gras est-il un COD ou un COI ?</p>` +
-      `<p style="font-size:1.3rem;font-weight:600;line-height:1.5">${phraseHtml}</p>`;
+      `<p style="font-size:0.9rem;margin-bottom:0.5rem">Quel est le rôle des mots en gras ?</p>` +
+      `<p style="font-size:1.3rem;font-weight:600;line-height:1.5">${item.phrase.replace(/\*\*(.+?)\*\*/g, '<strong class="mot-cible">$1</strong>')}</p>`;
     elChoix.innerHTML = "";
-    [
-      { val: "cod", label: "COD (complément d'objet direct)" },
-      { val: "coi", label: "COI (complément d'objet indirect)" },
-    ].forEach(({ val, label }) => {
+    fonctions.forEach((val) => {
       const b = document.createElement("button");
       b.type = "button"; b.className = "btn-choix";
-      b.style.cssText = "font-size:0.85rem;text-align:left;";
-      b.textContent = label; b.dataset.valeur = val;
-      b.addEventListener("click", () => apresReponseTexte(val, b, getBonneReponse()));
-      elChoix.appendChild(b);
-    });
-    return;
-  }
-
-  if (estCM1()) {
-    const item = PHRASES_CM1[Math.floor(Math.random() * PHRASES_CM1.length)];
-    const phraseHtml = item.phrase.replace(/\*\*(.+?)\*\*/g, '<strong class="mot-cible">$1</strong>');
-    setBonneReponse(item.nature);
-    elQuestion.innerHTML =
-      `<p style="font-size:0.9rem;margin-bottom:0.5rem">Le groupe en gras est-il le sujet ou le verbe ?</p>` +
-      `<p style="font-size:1.3rem;font-weight:600;line-height:1.5">${phraseHtml}</p>`;
-    elChoix.innerHTML = "";
-    [
-      { val: "sujet", label: "Sujet" },
-      { val: "verbe", label: "Verbe" },
-    ].forEach(({ val, label }) => {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "btn-choix";
-      b.textContent = label; b.dataset.valeur = val;
+      b.style.fontSize = "0.95rem";
+      b.textContent = FONCTIONS_LABELS[val]; b.dataset.valeur = val;
       b.addEventListener("click", () => apresReponseTexte(val, b, getBonneReponse()));
       elChoix.appendChild(b);
     });

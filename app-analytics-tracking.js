@@ -106,6 +106,8 @@ function mapperJeuDomaine(jeuId) {
     grammaire: 'grammaire', conjugaison: 'grammaire', atelierAccords: 'grammaire',
     sequence: 'logique', code: 'logique', triLogique: 'logique',
     vocabReseaux: 'lecture', problemesProgressifs: 'mathematiques', homophonesAvances: 'orthographe',
+    typesPhrases: 'orthographe', prefixesSuffixes: 'lecture',
+    donnees: 'mathematiques', solides: 'mathematiques', hasard: 'mathematiques',
     amisDesmots: 'lecture', comprehensionAudio: 'lecture',
   };
   return mappings[jeuId];

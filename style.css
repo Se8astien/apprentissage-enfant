@@ -6895,3 +6895,10 @@ body:has(#ecran-landing.actif) .header-compte-row { display: none; }
   #ecran-jeu > .zone-choix { grid-column: 2; align-content: start; }
   #ecran-jeu > .jeu-outils { grid-column: 2; align-content: start; }
 }
+
+/* ── Tableaux, graphiques et solides ── */
+.donnees-graphique { display: block; width: min(100%, 360px); margin: 0 auto; }
+.solide-figure { display: block; width: auto; height: 130px; max-width: 100%; margin: 0.3rem auto; }
+.donnees-tableau { margin: 0.2rem auto; border-collapse: collapse; color: #2d3436; background: #fff; }
+.donnees-tableau caption { font-weight: 700; margin-bottom: 0.3rem; }
+.donnees-tableau th, .donnees-tableau td { border: 1px solid #b9b3d6; }

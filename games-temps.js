@@ -742,7 +742,7 @@ export function lancerCalendrier() {
       setBonneReponse(jours);
       elQuestion.innerHTML =
         `<p style="font-size:0.9rem;margin-bottom:0.5rem">Combien de jours dans <strong>${MOIS_AN[idx]}</strong> ?</p>`;
-      const fausses = [28, 29, 30, 31].filter(n => n !== jours && !(jours === 28 && n === 29));
+      const fausses = (jours === 28 ? [27, 30, 31] : [28, 29, 30, 31]).filter(n => n !== jours);
       const options = melanger([jours, ...melanger(fausses).slice(0, 3)]);
       afficherChoix(options, (val, btn) => apresReponse(val, btn, getBonneReponse()));
     }

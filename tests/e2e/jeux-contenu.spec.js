@@ -7,6 +7,7 @@ const JEUX = [
   ["comprendreTexte", "cp"], ["comprendreTexte", "ce1"], ["comprendreTexte", "ce2"], ["comprendreTexte", "cm1"], ["comprendreTexte", "cm2"],
   ...["amisDesmots", "vocabReseaux", "homophonesAvances", "ponctuationPuzzle"]
     .flatMap((jeu) => ["cp", "ce1", "ce2", "cm1", "cm2"].map((niveau) => [jeu, niveau])),
+  ...["ce1", "ce2", "cm1", "cm2"].map((n) => ["typesPhrases", n]), ...["ce2", "cm1", "cm2"].map((n) => ["prefixesSuffixes", n]),
   ["doublesMalo", "ce1"], ["aller10Malo", "ce2"], ["compensationMalo", "cm1"], ["estimationMalo", "cm2"],
 ];
 
@@ -55,6 +56,7 @@ for (const [jeu, niveau] of JEUX) {
 }
 
 const VARIES = [
+  ...["ce1", "ce2", "cm1", "cm2"].map((n) => ["typesPhrases", n]), ...["ce2", "cm1", "cm2"].map((n) => ["prefixesSuffixes", n]),
   ["doublesMalo", "ce1"], ["aller10Malo", "ce2"], ["compensationMalo", "cm1"], ["estimationMalo", "cm2"],
   ["conjugaison", "ce1"], ["conjugaison", "ce2"], ["conjugaison", "cm1"], ["conjugaison", "cm2"],
   ["atelierAccords", "ce1"], ["atelierAccords", "ce2"], ["atelierAccords", "cm1"], ["atelierAccords", "cm2"],
