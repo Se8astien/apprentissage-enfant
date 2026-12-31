@@ -374,7 +374,7 @@ export function lancerSymetrie() {
     return;
   }
 
-  if (estCE2()) {
+  if (Math.random() < 0.5) {
     const SYMETRIQUES = ["cercle", "carré", "rectangle", "triangle", "losange", "pentagone", "hexagone"];
     const estSym = Math.random() < 0.50;
     setBonneReponse(estSym ? 1 : 0);
@@ -401,15 +401,14 @@ export function lancerSymetrie() {
     return;
   }
 
-  const nbTypes = estCE1() ? 5 : 3;
-  const type = Math.floor(Math.random() * nbTypes);
+  const type = Math.floor(Math.random() * 5);
   setBonneReponse(1); // correct = miroir (gauche=true)
 
   elQuestion.innerHTML =
     `<p style="font-size:0.88rem;margin:0 0 0.4rem">Quelle est l'image <strong>miroir</strong> de cette figure (dans le 🪞) ?</p>` +
     `<div class="symetrie-question">${svgDemiFigure(type, 130, false)}</div>`;
 
-  const autresTypes = [0, 1, 2, 3, 4].filter(t => t !== type && (estCE1() || t < 3));
+  const autresTypes = [0, 1, 2, 3, 4].filter(t => t !== type);
   const [t1, t2] = melanger(autresTypes);
   const options = melanger([
     { val: 1, svg: svgDemiFigure(type, 78, true) },

@@ -144,8 +144,8 @@ const PAR_JEU = {
   symetrie: {
     cp: "Axe vertical simple",
     ce1: "Compléter le miroir",
-    ce2: "Symétrie sur quadrillage",
-    cm1: "Plusieurs axes",
+    ce2: "Le miroir · axe de symétrie",
+    cm1: "Le miroir · axe de symétrie",
     cm2: "Symétrie avancée",
   },
   perimetre: {
