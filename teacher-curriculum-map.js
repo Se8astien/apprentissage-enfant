@@ -21,7 +21,7 @@ const BO2020_OBJECTIFS = {
       { id: 'math-ce1-3', titre: 'Mesurer longueurs/masses', jeux: ['durees', 'mesures'] },
     ],
     langage: [
-      { id: 'lang-ce1-1', titre: 'Lire fluidement (décoding automatique)', jeux: ['lecture', 'lectureExpress'] },
+      { id: 'lang-ce1-1', titre: 'Lire fluidement (décoding automatique)', jeux: ['lecture', 'lectureTexte'] },
       { id: 'lang-ce1-2', titre: 'Orthographe phonétique et approchée', jeux: ['orthopuzzle'] },
       { id: 'lang-ce1-3', titre: 'Utiliser ponctuation simple', jeux: ['ponctuationPuzzle'] },
     ],
@@ -33,8 +33,8 @@ const BO2020_OBJECTIFS = {
       { id: 'math-ce2-3', titre: 'Mesurer temps, longueur, masse', jeux: ['heure', 'calendrier', 'durees'] },
     ],
     langage: [
-      { id: 'lang-ce2-1', titre: 'Compréhension texte court', jeux: ['comprendreTexte', 'lectureExpress'] },
-      { id: 'lang-ce2-2', titre: 'Orthographe d\'usage', jeux: ['orthopuzzle', 'homophones'] },
+      { id: 'lang-ce2-1', titre: 'Compréhension texte court', jeux: ['lectureTexte'] },
+      { id: 'lang-ce2-2', titre: 'Orthographe d\'usage', jeux: ['orthopuzzle'] },
       { id: 'lang-ce2-3', titre: 'Conjugaison présent, passé composé', jeux: ['conjugaison'] },
     ],
   },
@@ -45,9 +45,9 @@ const BO2020_OBJECTIFS = {
       { id: 'math-cm1-3', titre: 'Lire/construire graphiques', jeux: ['graphiques'] },
     ],
     langage: [
-      { id: 'lang-cm1-1', titre: 'Compréhension texte moyen', jeux: ['comprendreTexte', 'lectureExpress'] },
+      { id: 'lang-cm1-1', titre: 'Compréhension texte moyen', jeux: ['lectureTexte'] },
       { id: 'lang-cm1-2', titre: 'Analyse grammaticale simples', jeux: ['grammaire', 'conjugaison'] },
-      { id: 'lang-cm1-3', titre: 'Homophones de/dés, a/à, et/est', jeux: ['homophones', 'orthopuzzle'] },
+      { id: 'lang-cm1-3', titre: 'Homophones de/dés, a/à, et/est', jeux: ['orthopuzzle'] },
     ],
   },
   cm2: {
@@ -57,7 +57,7 @@ const BO2020_OBJECTIFS = {
       { id: 'math-cm2-3', titre: 'Périmètre, aire, volume', jeux: ['perimetre', 'aire', 'volume'] },
     ],
     langage: [
-      { id: 'lang-cm2-1', titre: 'Compréhension texte complexe', jeux: ['comprendreTexte', 'vocabReseaux'] },
+      { id: 'lang-cm2-1', titre: 'Compréhension texte complexe', jeux: ['lectureTexte', 'vocabReseaux'] },
       { id: 'lang-cm2-2', titre: 'Conjugaison avancée', jeux: ['conjugaison', 'atelierAccords'] },
       { id: 'lang-cm2-3', titre: 'Vocabulaire et expressions', jeux: ['vocabReseaux', 'amisDesmots'] },
     ],

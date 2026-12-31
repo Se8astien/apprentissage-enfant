@@ -1,5 +1,6 @@
 // app-init.js — point d'entrée : init état, routage écrans, listeners
 
+import "./app-regroupement.js";
 import {
   elTotal,
   elSousTitre,

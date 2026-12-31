@@ -7,9 +7,9 @@ const SEUIL_FRAGILE = 0.65;
 export const CONSEILS_PAR_NIVEAU = {
   cp: ["addition", "sons", "compte", "lecture", "formes", "soustraction", "syllabes", "abeille", "heure", "rythmeMagique"],
   ce1: ["addition", "lecturePhrase", "soustraction", "conjugaison", "rendMonnaie", "multiplication", "orthopuzzle", "heure", "abeille", "anglais", "formes"],
-  ce2: ["multiplication", "lectureTexte", "fractions", "conjugaison", "rendMonnaie", "division", "homophones", "heure", "abeille", "anglais", "sciences"],
-  cm1: ["decimaux", "lectureTexte", "fractionsCM", "conjugaison", "aires", "homophones", "probleme", "abeille", "anglais", "geographie"],
-  cm2: ["proportionnalite", "lectureTexte", "pourcentages", "conjugaison", "fractionsCM", "homophones", "probleme", "code", "anglais", "histoire"],
+  ce2: ["multiplication", "lectureTexte", "fractions", "conjugaison", "rendMonnaie", "division", "orthopuzzle", "heure", "abeille", "anglais", "sciences"],
+  cm1: ["decimaux", "lectureTexte", "fractions", "conjugaison", "aires", "orthopuzzle", "probleme", "abeille", "anglais", "geographie"],
+  cm2: ["proportionnalite", "lectureTexte", "pourcentages", "conjugaison", "fractions", "orthopuzzle", "probleme", "code", "anglais", "histoire"],
 };
 
 function jeuxFragiles(stats, disponibles) {
