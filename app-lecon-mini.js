@@ -293,8 +293,8 @@ const LECONS = {
   homophonesAvances: {
     emoji: "📖",
     titre: "Rappel : homophones avancés",
-    texte: "Ces/ses/c'est/s'est — leur sens dépend du contexte grammatical.",
-    etapes: ['"ces/ses" = déterminants devant un nom (ces livres, ses jouets)', '"c\'est" = c\'est + nom/adjectif → remplace par "cela est"', '"s\'est" = verbe pronominal → remplace par "s\'était"'],
+    texte: "Certains mots se disent pareil, mais n'ont pas le même sens.",
+    etapes: ["Lis toute la phrase", "Demande-toi ce que le mot veut dire ici", "Essaie de le remplacer : « c'est » par « cela est », « a » par « avait »"],
   },
   conjugaison: {
     emoji: "🕐",
@@ -323,8 +323,8 @@ const LECONS = {
   vocabReseaux: {
     emoji: "🌐",
     titre: "Rappel : les réseaux de mots",
-    texte: "Un réseau de mots regroupe des mots liés par un même thème.",
-    etapes: ["Identifie le thème commun entre les mots", "Cherche le mot qui n'appartient pas au groupe", "Ou complète avec un mot du même thème"],
+    texte: "Des synonymes sont des mots qui veulent dire presque la même chose.",
+    etapes: ["Pense à ce que veut dire le mot", "Remplace-le dans une phrase", "Si la phrase garde le même sens, c'est un synonyme"],
   },
   amisDesmots: {
     emoji: "🤝",
