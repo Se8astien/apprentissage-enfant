@@ -30,6 +30,8 @@ app-init.js             ~660 lignes  — point d’entrée : init état, routeur
 app-gamification.js     ~270 lignes  — badges (27), missions du jour, stats de jeu
 app-conseils.js          ~45 lignes  — choix des jeux conseillés (« Pour toi ») et du jeu lancé par « Jouer »
 games-registry.js       ~120 lignes  — registre dynamique des lanceurs de jeux (source de vérité)
+games-groupes.js         ~75 lignes  — jeux proches réunis sous une seule carte (GROUPES : jeu du menu → jeux proposés par classe)
+app-regroupement.js      ~95 lignes  — réunit au démarrage étoiles, stats et réglages des jeux regroupés
 games-maths.js         ~1120 lignes  — jeux mathématiques (CP→CM2)
 games-formes.js         ~900 lignes  — jeux géométrie/formes (CP→CM2)
 games-temps.js          ~820 lignes  — jeux temps/mesures (CP→CM2)
@@ -125,6 +127,8 @@ Une question par lancement : c'est `apresReponse` qui passe à la suivante. Une 
 2. Déclarer le jeu dans `games-registry.js` (clé `data-jeu` → `[module, nomExport]`)
 3. Ajouter un bouton `.carte-jeu` dans `index.html`, dans la bonne section, avec `data-jeu="monJeu"`, `data-cat="..."` (présente dans un filtre `.jeux-cat`) et `data-niveaux="..."`
 4. Ajouter sa description par classe dans `app-menu-descriptions.js`
+
+Si le jeu ressemble à un jeu existant : pas de nouvelle carte, l’ajouter au groupe dans `games-groupes.js`. Pour les aides et leçons, la clé à utiliser est `varianteActive(jeu)`.
 
 ## Niveaux et difficulté
 

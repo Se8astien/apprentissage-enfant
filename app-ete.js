@@ -99,8 +99,8 @@ export function jeuEteConseille(lanceursDispos) {
     cp:  ["addition", "soustraction", "compte", "syllabes", "heure"],
     ce1: ["addition", "soustraction", "multiplication", "lecture", "heure"],
     ce2: ["multiplication", "division", "fractions", "grammaire", "durees"],
-    cm1: ["fractionsCM", "division", "conjugaison", "proportionnalite", "decimaux"],
-    cm2: ["decimaux", "pourcentages", "fractionsCM", "conjugaison", "probleme"],
+    cm1: ["fractions", "division", "conjugaison", "proportionnalite", "decimaux"],
+    cm2: ["decimaux", "pourcentages", "fractions", "conjugaison", "probleme"],
   };
   const liste = rotation[getNiveauCourant()] || rotation.cp;
   const s = lireEte();

@@ -101,7 +101,7 @@ function mapperJeuDomaine(jeuId) {
   const mappings = {
     addition: 'mathematiques', soustraction: 'mathematiques', multiplication: 'mathematiques',
     division: 'mathematiques', fractions: 'mathematiques', strategieMalo: 'mathematiques',
-    lecture: 'lecture', lecturePhrase: 'lecture', lectureExpress: 'lecture', comprendreTexte: 'lecture',
+    lecture: 'lecture', lecturePhrase: 'lecture', lectureExpress: 'lecture', comprendreTexte: 'lecture', lectureTexte: 'lecture',
     homophones: 'orthographe', orthopuzzle: 'orthographe', ponctuationPuzzle: 'orthographe',
     grammaire: 'grammaire', conjugaison: 'grammaire', atelierAccords: 'grammaire',
     sequence: 'logique', code: 'logique', triLogique: 'logique',

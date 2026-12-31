@@ -400,6 +400,7 @@ function mapperJeuDomaine(jeuId) {
     lecturePhrase: 'lecture',
     lectureExpress: 'lecture',
     comprendreTexte: 'lecture',
+    lectureTexte: 'lecture',
     homophones: 'orthographe',
     orthopuzzle: 'orthographe',
     ponctuationPuzzle: 'orthographe',

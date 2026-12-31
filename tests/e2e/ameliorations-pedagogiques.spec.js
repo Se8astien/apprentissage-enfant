@@ -76,7 +76,8 @@ test("la mini-leçon affiche le bon contenu selon le jeu (soustraction)", async 
 });
 
 test("la mini-leçon fonctionne aussi pour un jeu de langue (homophones)", async ({ page }) => {
-  await goToGame(page, "homophones", { "maths-cp-niveau": "ce2" });
+  await goToGame(page, "orthopuzzle", { "maths-cp-niveau": "ce2" });
+  await page.evaluate(async () => (await (await import("/games-registry.js")).resoudreLanceur("homophones"))());
   await page.locator("#btn-rappel-lecon").click();
   const overlay = page.locator(".mini-lecon-overlay");
   await expect(overlay).toBeVisible();

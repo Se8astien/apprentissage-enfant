@@ -77,6 +77,7 @@ import {
   BADGES,
 } from "./app-gamification.js";
 
+import { varianteActive } from "./games-groupes.js";
 import { signalerErreurLecon, reinitialiserLeconJeu, afficherLeconMini } from "./app-lecon-mini.js";
 import { getHistoireJeu } from "./app-histoire.js";
 import { getMasques } from "./app-params.js";
@@ -677,7 +678,7 @@ function leconPourJeu(jeu) {
     sequence: "Un algorithme se lit étape par étape, dans l'ordre.",
     code: "Je lis chaque ligne du programme, puis je prévois le résultat.",
   };
-  return lecons[jeu] || "Je lis la consigne, je prends mon temps, puis je choisis.";
+  return lecons[varianteActive(jeu)] || lecons[jeu] || "Je lis la consigne, je prends mon temps, puis je choisis.";
 }
 
 function rappelErreur(jeu) {
@@ -737,7 +738,7 @@ function rappelErreur(jeu) {
     sequence: "Astuce : suis les étapes dans l'ordre 🤖",
     code: "Astuce : lis le programme ligne par ligne 💻",
   };
-  return aides[jeu] || "Astuce : prends ton temps et relis 👀";
+  return aides[varianteActive(jeu)] || aides[jeu] || "Astuce : prends ton temps et relis 👀";
 }
 
 function exempleIndice(jeu) {
@@ -755,7 +756,7 @@ function exempleIndice(jeu) {
     heure: "Exemple : grande aiguille sur le 6 = et demie.",
     decimaux: "Exemple : 3,4 = 3 unites et 4 dixiemes.",
   };
-  return exemples[jeu] || "Exemple : prends un cas simple, puis applique la meme methode.";
+  return exemples[varianteActive(jeu)] || exemples[jeu] || "Exemple : prends un cas simple, puis applique la meme methode.";
 }
 
 function afficherAideDouce(correct, { timeout = false } = {}) {
@@ -791,7 +792,7 @@ function afficherAideDouce(correct, { timeout = false } = {}) {
 function montrerExplicationVisuelle(correct, reponseEnfant = null) {
   const el = getExplicationVisuelleEl();
   if (!el) return;
-  const jeu = getJeuCourant();
+  const jeu = varianteActive(getJeuCourant());
   const question = getQuestionTexteLisible();
   el.innerHTML = "";
   el.hidden = false;
@@ -950,7 +951,7 @@ function afficherIndiceAvantReponse() {
     const indice = document.createElement("p");
     indice.className = "aide-douce-indice";
     // #5 - Use adaptive hints based on attempt
-    indice.textContent = obtenirIndiceAdapte(jeu, tentative) || rappelErreur(jeu);
+    indice.textContent = obtenirIndiceAdapte(varianteActive(jeu), tentative) || rappelErreur(jeu);
     const encouragement = document.createElement("p");
     encouragement.className = "aide-douce-encouragement";
     encouragement.textContent = estGrand()
@@ -970,7 +971,7 @@ function afficherIndiceAvantReponse() {
   titre.textContent = "Indice guide";
   const indice = document.createElement("p");
   indice.className = "aide-douce-indice";
-  indice.textContent = obtenirIndiceAdapte(jeu, 2) || rappelErreur(jeu);
+  indice.textContent = obtenirIndiceAdapte(varianteActive(jeu), 2) || rappelErreur(jeu);
   const exemple = document.createElement("p");
   exemple.className = "aide-douce-reponse";
   exemple.textContent = exempleIndice(jeu);

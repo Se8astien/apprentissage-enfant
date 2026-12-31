@@ -7,6 +7,8 @@ import { test, expect } from "@playwright/test";
 
 test.describe.configure({ mode: "serial" });
 
+const CARTE = { horlogeExpress: "durees", chronoDefi: "durees" };
+
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 async function ouvrirMenu(page, niveau = "ce1") {
@@ -21,6 +23,10 @@ async function ouvrirMenu(page, niveau = "ce1") {
   await page.goto("/index.html");
   await page.waitForFunction(() => window.__amModuleReady === true, null, { timeout: 20_000 });
   await expect(page.locator("#ecran-menu")).toBeVisible();
+}
+
+async function afficherVariante(page, jeuId) {
+  await page.evaluate(async (id) => (await (await import("/games-registry.js")).resoudreLanceur(id))(), jeuId);
 }
 
 /** Ferme les overlays/modales qui pourraient bloquer les clics (badges, évolutions…). */
@@ -50,13 +56,15 @@ async function fermerOverlays(page) {
 async function lancerJeu(page, jeuId) {
   await page.locator('.menu-tab[data-tab="jeux"]').click();
   await page.locator(".jeux-cat--tout").evaluate((b) => b.click());
-  const carte = page.locator(`.grille-jeux[data-tabs="jeux"] .carte-jeu[data-jeu="${jeuId}"]`);
+  const carte = page.locator(`.grille-jeux[data-tabs="jeux"] .carte-jeu[data-jeu="${CARTE[jeuId] || jeuId}"]`);
   await expect(carte).toBeVisible({ timeout: 5_000 });
   await carte.click();
   await expect(page.locator("#ecran-jeu")).toBeVisible({ timeout: 8_000 });
   await fermerOverlays(page);
   await expect(page.locator("#zone-question")).not.toBeEmpty({ timeout: 8_000 });
   await expect(page.locator("#zone-choix .btn-choix").first()).toBeVisible({ timeout: 8_000 });
+  await afficherVariante(page, jeuId);
+  await expect(page.locator("#zone-choix .btn-choix").first()).toBeVisible();
 }
 
 /**
@@ -291,11 +299,12 @@ test("homophones CE2 : deux choix, la bonne réponse est bien reconnue", async (
 
   await page.locator('.menu-tab[data-tab="jeux"]').click();
   await page.locator(".jeux-cat--tout").evaluate((b) => b.click());
-  const carte = page.locator('.grille-jeux[data-tabs="jeux"] .carte-jeu[data-jeu="homophones"]');
+  const carte = page.locator('.grille-jeux[data-tabs="jeux"] .carte-jeu[data-jeu="orthopuzzle"]');
   await expect(carte).toBeVisible({ timeout: 5_000 });
   await carte.click();
   await expect(page.locator("#ecran-jeu")).toBeVisible();
   await fermerOverlays(page);
+  await afficherVariante(page, "homophones");
   await expect(page.locator("#zone-question")).not.toBeEmpty({ timeout: 8_000 });
 
   // Exactement 2 boutons (binary choice)
@@ -338,11 +347,12 @@ test("homophones CE2 : explication du mot 'homophone' visible", async ({ page })
   await ouvrirMenu(page, "ce2");
   await page.locator('.menu-tab[data-tab="jeux"]').click();
   await page.locator(".jeux-cat--tout").evaluate((b) => b.click());
-  const carte = page.locator('.grille-jeux[data-tabs="jeux"] .carte-jeu[data-jeu="homophones"]');
+  const carte = page.locator('.grille-jeux[data-tabs="jeux"] .carte-jeu[data-jeu="orthopuzzle"]');
   await expect(carte).toBeVisible();
   await carte.click();
   await expect(page.locator("#ecran-jeu")).toBeVisible();
   await fermerOverlays(page);
+  await afficherVariante(page, "homophones");
   await expect(page.locator("#zone-question")).not.toBeEmpty({ timeout: 8_000 });
 
   // La définition de homophone doit être visible
@@ -353,11 +363,12 @@ test("homophones CM1 : fonctionne avec le pool étendu (ce/se, là/la)", async (
   await ouvrirMenu(page, "cm1");
   await page.locator('.menu-tab[data-tab="jeux"]').click();
   await page.locator(".jeux-cat--tout").evaluate((b) => b.click());
-  const carte = page.locator('.grille-jeux[data-tabs="jeux"] .carte-jeu[data-jeu="homophones"]');
+  const carte = page.locator('.grille-jeux[data-tabs="jeux"] .carte-jeu[data-jeu="orthopuzzle"]');
   await expect(carte).toBeVisible();
   await carte.click();
   await expect(page.locator("#ecran-jeu")).toBeVisible();
   await fermerOverlays(page);
+  await afficherVariante(page, "homophones");
   await expect(page.locator("#zone-choix .btn-choix")).toHaveCount(2, { timeout: 8_000 });
   await page.locator("#zone-choix .btn-choix").first().click();
   await expect(page.locator("#zone-choix .btn-choix.bonne")).toHaveCount(1);
@@ -370,11 +381,12 @@ test("homophones : cliquer la bonne réponse donne un feedback positif", async (
   await ouvrirMenu(page, "ce2");
   await page.locator('.menu-tab[data-tab="jeux"]').click();
   await page.locator(".jeux-cat--tout").evaluate((b) => b.click());
-  const carte = page.locator('.grille-jeux[data-tabs="jeux"] .carte-jeu[data-jeu="homophones"]');
+  const carte = page.locator('.grille-jeux[data-tabs="jeux"] .carte-jeu[data-jeu="orthopuzzle"]');
   await expect(carte).toBeVisible();
   await carte.click();
   await expect(page.locator("#ecran-jeu")).toBeVisible();
   await fermerOverlays(page);
+  await afficherVariante(page, "homophones");
   await expect(page.locator("#zone-choix .btn-choix")).toHaveCount(2, { timeout: 8_000 });
 
   // Lire les deux boutons et choisir le bon via evaluate (accès data-valeur vs bonneReponse)

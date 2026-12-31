@@ -1,3 +1,6 @@
+import { getNiveauCourant } from "./app-state.js";
+import { GROUPES, choisirVariante, noterVariante, jeuPrincipal } from "./games-groupes.js";
+
 const CHARGEURS = {
   maths: () => import("./games-maths.js"),
   formes: () => import("./games-formes.js"),
@@ -137,7 +140,21 @@ async function moduleParCle(cle) {
   return cacheMod[cle];
 }
 
+// Un jeu du menu qui en regroupe d'autres : tous sont chargés d'avance, car le lanceur doit rester synchrone.
+async function lanceurDeGroupe(principal) {
+  const fns = {};
+  for (const id of Object.keys(GROUPES[principal])) fns[id] = await lanceurSeul(id);
+  return () => fns[choisirVariante(principal, getNiveauCourant())]();
+}
+
 export async function resoudreLanceur(jeuId) {
+  if (GROUPES[jeuId]) return lanceurDeGroupe(jeuId);
+  const fn = await lanceurSeul(jeuId);
+  if (!fn || jeuPrincipal(jeuId) === jeuId) return fn;
+  return () => { noterVariante(jeuId); return fn(); };
+}
+
+async function lanceurSeul(jeuId) {
   if (cacheFn[jeuId]) return cacheFn[jeuId];
   const spec = JEU_SPEC[jeuId];
   if (!spec) return undefined;

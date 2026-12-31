@@ -173,6 +173,7 @@ function mapperJeuDomaine(jeuId) {
     lecturePhrase: 'lecture',
     lectureExpress: 'lecture',
     comprendreTexte: 'lecture',
+    lectureTexte: 'lecture',
 
     // Orthographe
     homophones: 'orthographe',

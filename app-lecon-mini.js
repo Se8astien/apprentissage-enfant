@@ -1,5 +1,7 @@
 // app-lecon-mini.js — Mini-leçon ciblée après 3 erreurs sur un même jeu
 
+import { varianteActive } from "./games-groupes.js";
+
 const LECONS = {
   // ── Maths de base ────────────────────────────────────────────────────────────
   addition: {
@@ -591,7 +593,7 @@ export function reinitialiserLeconJeu(jeuId) {
 }
 
 export function afficherLeconMini(jeuId) {
-  const lecon = LECONS[jeuId];
+  const lecon = LECONS[varianteActive(jeuId)] || LECONS[jeuId];
   if (!lecon) return;
 
   const overlay = document.createElement("div");

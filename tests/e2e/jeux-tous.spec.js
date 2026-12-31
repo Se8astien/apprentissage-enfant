@@ -22,9 +22,10 @@ for (const niveau of ["cp", "ce1", "ce2", "cm1", "cm2"]) {
     const lecture = page.evaluate(async ({ n, speciaux }) => {
       const etat = await import("/app-state.js");
       const { resoudreLanceur } = await import("/games-registry.js");
+      const { variantesPour } = await import("/games-groupes.js");
       const cles = [...document.querySelectorAll(".carte-jeu[data-jeu]")]
         .filter((c) => (c.dataset.niveaux || "").split(" ").includes(n))
-        .map((c) => c.dataset.jeu);
+        .flatMap((c) => [c.dataset.jeu, ...variantesPour(c.dataset.jeu, n)]);
       const problemes = new Map();
       for (const cle of cles) {
         console.log(`JEU ${cle}`);

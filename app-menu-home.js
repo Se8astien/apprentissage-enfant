@@ -193,8 +193,8 @@ function afficherMenuCategories() {
 
   const categories = [
     { nom: "Mathématiques", emoji: "🧮", jeux: ["addition", "soustraction", "multiplication", "division", "fractions"] },
-    { nom: "Lecture", emoji: "📖", jeux: ["lecture", "syllabes", "lecturePhrase", "comprendreTexte", "lectureExpress"] },
-    { nom: "Orthographe", emoji: "✏️", jeux: ["homophones", "orthopuzzle", "ponctuationPuzzle"] },
+    { nom: "Lecture", emoji: "📖", jeux: ["lecture", "syllabes", "lecturePhrase", "lectureTexte"] },
+    { nom: "Orthographe", emoji: "✏️", jeux: ["orthopuzzle", "ponctuationPuzzle"] },
     { nom: "Grammaire", emoji: "▲", jeux: ["grammaire", "conjugaison", "atelierAccords"] },
     { nom: "Logique", emoji: "🤖", jeux: ["sequence", "code", "triLogique"] },
   ];
