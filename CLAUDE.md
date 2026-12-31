@@ -40,6 +40,7 @@ games-avance.js         ~550 lignes  — jeux calcul avancé (CE1→CM2)
 games-langage.js       ~1000 lignes  — jeux de français et de lecture (CP→CM2)
 games-conjugaison.js    ~140 lignes  — conjugaison (CE1→CM2) : phrases fabriquées à partir de tables de verbes
 games-langues.js        ~290 lignes  — jeux de langues étrangères : tables de mots communes aux 5 langues
+games-textes.js          ~600 lignes  — textes à lire et leurs questions, par classe
 games-outils.js          ~20 lignes  — aides partagées : tirer() et proposerMots(bonne, fausses)
 games-algo.js           ~320 lignes  — jeux algorithmie/logique (CP→CM2)
 games-musique.js        ~120 lignes  — jeux musique/rythme (CP→CM2)
@@ -174,7 +175,7 @@ Si le jeu ressemble à un jeu existant : pas de nouvelle carte, l’ajouter au g
 - Espace parents : ajout d’un plan “3 exercices conseillés pour demain” basé sur les performances réelles
 - Explications visuelles renforcées sur `addition`, `soustraction`, `fractions`
 - Montée de difficulté plus fine : tient compte aussi du temps de réponse moyen récent
-- Onboarding rapide : bouton `Commencer vite (Normal)` après choix de classe
+- Entrée : page d'accueil → classe → première question (2 touchers, sans histoire ni minuteur). Le nom du renard est demandé au retour au menu, avec 3 noms tout prêts
 - Navigation jeu mobile : bouton `← Retour au menu` en bas d’écran en plus du bouton haut
 - Mode Duel à deux (`app-duel.js`) : bouton `⚔️ Duel à deux` au menu, deux joueurs alternent sur le même appareil (3 questions chacun), bannière de tour dans l'écran jeu, écran de résultat avec revanche
 - Décoration de la maison : boutique `🎨 Décorer` (`DECOR_DEF`, clé `renard-decor`) pour acheter des objets avec les étoiles, affichés dans la maison

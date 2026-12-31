@@ -4,6 +4,7 @@ const FAUTES = /saje|clazze|outaux|pronoun|\bwhere\b|\bsound\b|undefined|Rellis|
 
 const JEUX = [
   ["orthopuzzleCE1", "ce1"], ["orthopuzzleCE2", "ce2"], ["orthopuzzleCM1", "cm1"], ["orthopuzzleCM2", "cm2"],
+  ["comprendreTexte", "cp"], ["comprendreTexte", "ce1"], ["comprendreTexte", "ce2"], ["comprendreTexte", "cm1"], ["comprendreTexte", "cm2"],
   ...["amisDesmots", "vocabReseaux", "homophonesAvances", "ponctuationPuzzle"]
     .flatMap((jeu) => ["cp", "ce1", "ce2", "cm1", "cm2"].map((niveau) => [jeu, niveau])),
   ["doublesMalo", "ce1"], ["aller10Malo", "ce2"], ["compensationMalo", "cm1"], ["estimationMalo", "cm2"],

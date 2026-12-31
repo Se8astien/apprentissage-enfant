@@ -126,8 +126,7 @@
       align-items: stretch;
     }
     #ecran-classe.ecran.actif .classe-conteneur { position: relative; z-index: 2; width: 100%; }
-    #ecran-classe.ecran.actif .btn-classe,
-    #ecran-classe.ecran.actif .btn-diff { position: relative; z-index: 3; cursor: pointer; }
+    #ecran-classe.ecran.actif .btn-classe { position: relative; z-index: 3; cursor: pointer; }
 
     #ecran-nommage.ecran.actif {
       display: flex !important;
@@ -215,14 +214,18 @@
     <section id="ecran-nommage" class="ecran" hidden aria-label="Bienvenue !">
       <div class="nommage-conteneur">
         <div class="nommage-fox" id="nommage-fox" aria-hidden="true"></div>
-        <h2 class="nommage-titre">Comment s'appelle<br>ton renard ?</h2>
+        <h2 class="nommage-titre">Voici ton renard !<br>Comment s'appelle-t-il ?</h2>
+        <div class="nommage-idees" role="group" aria-label="Choisis un nom">
+          <button type="button" class="btn-nom-idee" data-nom="Foxy">Foxy</button>
+          <button type="button" class="btn-nom-idee" data-nom="Noisette">Noisette</button>
+          <button type="button" class="btn-nom-idee" data-nom="Caramel">Caramel</button>
+        </div>
         <form class="nommage-form" id="nommage-form" autocomplete="off">
           <input type="text" id="input-nom-renard" class="input-nom"
-                 maxlength="12" placeholder="Ex : Foxy"
-                 aria-label="Nom du renard"/>
+                 maxlength="12" placeholder="Ou un autre nom"
+                 aria-label="Un autre nom pour ton renard"/>
           <button type="submit" class="btn-nommage">C'est parti ! 🎉</button>
         </form>
-        <p class="nommage-hint">Maximum 12 lettres</p>
       </div>
     </section>
 
@@ -323,10 +326,6 @@
       <div class="classe-conteneur">
         <div class="classe-mascotte" id="classe-mascotte" aria-hidden="true"></div>
         <h2 class="classe-titre">Tu es en quelle classe ?</h2>
-        <div class="genre-mini" role="group" aria-label="Je suis…">
-          <button type="button" class="btn-genre-mini" data-genre="fille" aria-label="Fille">👧 Fille</button>
-          <button type="button" class="btn-genre-mini" data-genre="garcon" aria-label="Garçon">👦 Garçon</button>
-        </div>
         <div class="classe-btns classe-btns-5">
           <button type="button" class="btn-classe" data-niveau="cp">
             <span class="classe-emoji">🌱</span>
@@ -353,24 +352,6 @@
             <span class="classe-nom">CM2</span>
             <span class="classe-desc">10–11 ans</span>
           </button>
-        </div>
-        <button type="button" id="btn-classe-rapide" class="btn-classe-rapide" hidden>✨ Commencer vite (Normal)</button>
-        <div class="diff-choix" id="diff-choix" hidden>
-          <h3 class="diff-titre">Comment tu te sens ?</h3>
-          <div class="diff-btns">
-            <button type="button" class="btn-diff" data-diff="0">
-              <span class="diff-emoji">🌱</span>
-              <span class="diff-nom">Débutant</span>
-            </button>
-            <button type="button" class="btn-diff" data-diff="1">
-              <span class="diff-emoji">⚡</span>
-              <span class="diff-nom">Normal</span>
-            </button>
-            <button type="button" class="btn-diff" data-diff="2">
-              <span class="diff-emoji">🔥</span>
-              <span class="diff-nom">Expert</span>
-            </button>
-          </div>
         </div>
       </div>
     </section>

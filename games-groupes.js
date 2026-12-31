@@ -19,7 +19,7 @@ export const GROUPES = {
     lectureTexte: DES_CE2,
     lectureExpress: ["cp", "ce1", "ce2", "cm1"],
     comprehensionAudio: TOUS,
-    comprendreTexte: DES_CE2,
+    comprendreTexte: TOUS,
     comprendreTexteCE2: [], comprendreTexteCM1: [], comprendreTexteCM2: [],
   },
   orthopuzzle: {

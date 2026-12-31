@@ -272,12 +272,14 @@ const LIBELLE_THEME_JEU = {
 
 // ── Mode chrono ───────────────────────────────────────────────────────────────
 let _chronoTimer = null;
-const JEUX_PLUSIEURS_GESTES = ["rendMonnaie", "abeille", "phraseOrdre"];
+// Plusieurs gestes ou un texte à lire : 30 secondes ne suffisent pas.
+const JEUX_LONGS = ["rendMonnaie", "abeille", "phraseOrdre", "lectureTexte"];
 
 function secondesChrono() {
+  if (!lireNomRenard()) return 0;
   if (!lireChronoJeuActif()) return 0;
   if (!estMinuteurDisponible()) return 0;
-  if (JEUX_PLUSIEURS_GESTES.includes(getJeuCourant())) return 90;
+  if (JEUX_LONGS.includes(getJeuCourant())) return 90;
   const base = 30 + Math.min(4, erreursSerie) * 7;
   const max = estGrand() ? 56 : 64;
   return Math.min(max, base);
@@ -487,7 +489,7 @@ function _afficherRevision() {
 const _histoiresVues = new Set();
 
 function afficherHistoireJeu(jeu) {
-  if (_histoiresVues.has(jeu)) return;
+  if (_histoiresVues.has(jeu) || !lireNomRenard()) return;
   const info = getHistoireJeu(jeu, getNiveauCourant());
   if (!info) return;
   _histoiresVues.add(jeu);
@@ -501,7 +503,7 @@ function afficherHistoireJeu(jeu) {
   overlay.innerHTML = `
     <div class="evolution-carte histoire-intro-carte">
       <p class="histoire-intro-emoji">${info.emoji}</p>
-      <p class="evolution-titre">${info.titre}</p>
+      <p class="evolution-titre">${info.titre.replace(/\[Nom\]/g, escapeHtml(nom))}</p>
       <p class="histoire-intro-texte">${texte}</p>
       <p class="histoire-intro-lecon">💡 ${escapeHtml(leconPourJeu(jeu))}</p>
       <div class="evolution-renard">${svgRenard(stade, 80)}</div>
@@ -509,8 +511,13 @@ function afficherHistoireJeu(jeu) {
     </div>`;
   document.body.appendChild(overlay);
   piegerFocus(overlay);
+  stopChrono();
   const prevFocus = document.activeElement;
+  let ferme = false;
   const fermer = () => {
+    if (ferme) return;
+    ferme = true;
+    if (getJeuCourant() === jeu && !getRepondu()) startChrono();
     overlay.style.opacity = "0";
     overlay.style.transition = "opacity 0.3s";
     setTimeout(() => { overlay.remove(); if (prevFocus) prevFocus.focus(); tentativeLectureAutoCp(); }, 300);
