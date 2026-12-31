@@ -347,26 +347,26 @@ const LECONS = {
   orthopuzzleCE1: {
     emoji: "🧩",
     titre: "Rappel : orthographe CE1",
-    texte: "Reconnais les sons complexes (ou, on, an, eau, ai…).",
-    etapes: ['"ou" = son dans "loup"', '"an/en" = son dans "vent"', '"eau/au" = son dans "bateau"'],
+    texte: "Certains mots se disent pareil, mais ne s'écrivent pas pareil.",
+    etapes: ["et / est : remplace par « était ». Si ça marche, écris « est »", "a / à : remplace par « avait ». Si ça marche, écris « a »", "on / ont : remplace par « avaient ». Si ça marche, écris « ont »"],
   },
   orthopuzzleCE2: {
     emoji: "🧩",
     titre: "Rappel : orthographe CE2",
-    texte: "Les accords et les mots invariables s'apprennent par l'usage.",
-    etapes: ["Les mots invariables (mais, ou, et, donc…) ne changent jamais", "Pense aux accords : tout s'accorde avec le sujet ou le nom", "Connais les 30 mots les plus courants par cœur"],
+    texte: "Un même son peut s'écrire de plusieurs façons.",
+    etapes: ["Entre deux voyelles, « ss » fait [s] et « s » fait [z]", "Devant a, o, u : « ç » fait [s] et « ge » fait [j]", "« é » se dit bouche presque fermée, « è » bouche plus ouverte"],
   },
   orthopuzzleCM1: {
     emoji: "🧩",
     titre: "Rappel : orthographe CM1",
-    texte: "Les homophones grammaticaux et les terminaisons verbales.",
-    etapes: ["Er/é : remplace par vendre/vendu → si vendre convient, c'est « er »", "a/à : remplace par avait → si ça marche, c'est « a »", "on/ont : remplace par ils ont → si ça marche, c'est « ont »"],
+    texte: "Au pluriel, la fin du mot change.",
+    etapes: ["Le plus souvent, on ajoute « s »", "Les mots en « -eau » prennent « x »", "Beaucoup de mots en « -al » font « -aux »"],
   },
   orthopuzzleCM2: {
     emoji: "🧩",
     titre: "Rappel : orthographe CM2",
-    texte: "Les accords complexes et la morphologie avancée.",
-    etapes: ["Cherche le sujet et accorde le verbe correctement", "Les participes passés s'accordent selon les règles du COD", "Les mots de la même famille t'aident à deviner les lettres muettes"],
+    texte: "Pour bien accorder, cherche qui commande le mot.",
+    etapes: ["Le verbe s'accorde avec son sujet", "L'adjectif s'accorde avec le nom qu'il décrit", "« leur » devant un verbe ne change jamais"],
   },
   detectiveErreurs: {
     emoji: "🔍",
@@ -555,14 +555,14 @@ const LECONS = {
   strategieMalo: {
     emoji: "♟️",
     titre: "Rappel : la stratégie",
-    texte: "Une stratégie, c'est anticiper plusieurs coups à l'avance.",
-    etapes: ["Pense à ce que tu veux obtenir", "Anticipe les conséquences de chaque action", "Choisis l'action qui t'amène le plus près de ton but"],
+    texte: "Calculer vite, c'est choisir une bonne astuce.",
+    etapes: ["Cherche un double que tu connais", "Complète à 10 ou à la dizaine", "Arrondis, puis corrige à la fin"],
   },
   strategiemalo: {
     emoji: "♟️",
     titre: "Rappel : la stratégie",
-    texte: "Une stratégie, c'est anticiper plusieurs coups à l'avance.",
-    etapes: ["Pense à ce que tu veux obtenir", "Anticipe les conséquences de chaque action", "Choisis l'action qui t'amène le plus près de ton but"],
+    texte: "Calculer vite, c'est choisir une bonne astuce.",
+    etapes: ["Cherche un double que tu connais", "Complète à 10 ou à la dizaine", "Arrondis, puis corrige à la fin"],
   },
 };
 

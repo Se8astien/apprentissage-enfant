@@ -1,4 +1,4 @@
-// games-orthographe.js — OrthoPuzzle: orthographe d'usage progressive
+// games-orthographe.js — OrthoPuzzle : orthographe d'usage progressive
 // Niveaux: CE1 (homophones) → CE2 (sons) → CM1 (pluriels) → CM2 (difficultés)
 // Pédagogie: Pattern + Exception (pas de règles abstraites)
 
@@ -26,34 +26,14 @@ import { apresReponse, apresReponseTexte } from "./app-nav.js";
 // ============================================================================
 
 const HOMOPHONES_CE1 = [
-  {
-    mot: "et",
-    alt: "est",
-    exemple: "Je suis allé au parc ___ j'ai joué.",
-    reponse: "et",
-    explication: "ET = et puis, aussi. C'est la conjonction 'et'",
-  },
-  {
-    mot: "est",
-    alt: "et",
-    exemple: "Mon chat ___ noir. Il ___ méchant.",
-    reponse: "est et",
-    explication: "EST = c'est (le verbe être). ET = et puis",
-  },
-  {
-    mot: "a",
-    alt: "à",
-    exemple: "Elle ___ une balle. Elle joue ___ la balle.",
-    reponse: "a à",
-    explication: "A = avoir. À = vers, direction",
-  },
-  {
-    mot: "on",
-    alt: "ont",
-    exemple: "___ joue au parc. Les enfants ___ joué.",
-    reponse: "on ont",
-    explication: "ON = quelqu'un (pronoun). ONT = ont (verbe avoir)",
-  },
+  { reponse: "et", alt: "est", exemple: "Je suis allé au parc ___ j'ai joué.", explication: "Remplace par « était ». Si la phrase marche, écris « est ». Sinon, écris « et »." },
+  { reponse: "est", alt: "et", exemple: "Mon chat ___ noir.", explication: "Remplace par « était ». Si la phrase marche, écris « est ». Sinon, écris « et »." },
+  { reponse: "et", alt: "est", exemple: "Lila mange une pomme ___ une poire.", explication: "Remplace par « était ». Si la phrase marche, écris « est ». Sinon, écris « et »." },
+  { reponse: "a", alt: "à", exemple: "Elle ___ une balle rouge.", explication: "Remplace par « avait ». Si la phrase marche, écris « a ». Sinon, écris « à »." },
+  { reponse: "à", alt: "a", exemple: "Nous jouons ___ la balle.", explication: "Remplace par « avait ». Si la phrase marche, écris « a ». Sinon, écris « à »." },
+  { reponse: "à", alt: "a", exemple: "Papa va ___ la piscine.", explication: "Remplace par « avait ». Si la phrase marche, écris « a ». Sinon, écris « à »." },
+  { reponse: "on", alt: "ont", exemple: "Ce soir, ___ joue au parc.", explication: "Remplace par « avaient ». Si la phrase marche, écris « ont ». Sinon, écris « on »." },
+  { reponse: "ont", alt: "on", exemple: "Les enfants ___ joué dehors.", explication: "Remplace par « avaient ». Si la phrase marche, écris « ont ». Sinon, écris « on »." },
 ];
 
 // ============================================================================
@@ -61,34 +41,12 @@ const HOMOPHONES_CE1 = [
 // ============================================================================
 
 const SONS_CE2 = [
-  {
-    mot: "classe",
-    description: "Le 's' simple entre deux voyelles = ZZZ? Ou SS?",
-    options: ["classe", "clazze"],
-    bonne: "classe",
-    explication: "CLASSE = SS sound. Double S = ZZZ sound. Si on écrit 'classe' c'est [klas]",
-  },
-  {
-    mot: "sage",
-    description: "Le 'ge' fait quel son?",
-    options: ["saje", "saj"],
-    bonne: "saje",
-    explication: "SAGE = 'ge' = J sound. GE devant E = J sound toujours",
-  },
-  {
-    mot: "été",
-    description: "Quel accent? É ou È ou Ê?",
-    options: ["été", "ète", "êté"],
-    bonne: "été",
-    explication: "ÉTÉ = aigu sur E fermé. È = grave sur E ouvert",
-  },
-  {
-    mot: "où",
-    description: "Où vs ou?",
-    options: ["où", "ou"],
-    bonne: "où",
-    explication: "OÙ = where (accent grave). OU = or (pas accent)",
-  },
+  { description: "Quelle est la bonne écriture ?", mot: "Les élèves sont en ___.", options: ["classe", "clase"], bonne: "classe", explication: "Entre deux voyelles, il faut « ss » pour entendre [s]. Un seul « s » fait [z], comme dans « rose »." },
+  { description: "Quelle est la bonne écriture ?", mot: "Reste bien ___ !", options: ["sage", "saje"], bonne: "sage", explication: "À la fin d'un mot, le son [j] s'écrit souvent « ge », comme dans « page »." },
+  { description: "Quelle est la bonne écriture ?", mot: "En ___, il fait chaud.", options: ["été", "étè", "ètè"], bonne: "été", explication: "« é » se dit la bouche presque fermée, « è » la bouche plus ouverte." },
+  { description: "Quelle est la bonne écriture ?", mot: "___ est mon cartable ?", options: ["Où", "Ou"], bonne: "Où", explication: "Si tu parles d'un endroit, mets un accent. Si tu peux dire « ou bien », n'en mets pas." },
+  { description: "Quelle est la bonne écriture ?", mot: "Ce ___ joue au ballon.", options: ["garçon", "garcon"], bonne: "garçon", explication: "Devant a, o et u, le « c » a besoin d'une cédille pour faire [s]." },
+  { description: "Quelle est la bonne écriture ?", mot: "Le ___ mange des miettes.", options: ["pigeon", "pigon"], bonne: "pigeon", explication: "Devant a, o et u, on ajoute un « e » après le « g » pour faire [j]." },
 ];
 
 // ============================================================================
@@ -96,31 +54,12 @@ const SONS_CE2 = [
 // ============================================================================
 
 const PLURIELS_CM1 = [
-  {
-    singular: "un chat",
-    plural_options: ["les chats", "les chatz", "les chattes"],
-    correct: "les chats",
-    explication: "Pluriel régulier: +S. Chat→Chats (les = pluriel)",
-  },
-  {
-    singular: "un outil",
-    plural_options: ["les outils", "les outils", "les outaux"],
-    correct: "les outils",
-    explication: "OUTIL = -S normal. (Exception: TRAVAIL→TRAVAUX)",
-  },
-  {
-    singular: "un bail",
-    plural_options: ["les bails", "les baux", "les bailz"],
-    correct: "les baux",
-    explication: "BAIL/TRAVAIL/CORAIL = -AUX au pluriel (exception!)",
-  },
-  {
-    singular: "l'enfant",
-    context: "L'___ joue. Les ___ jouent.",
-    blanks: [1, 2],
-    answers: ["enfant", "enfants"],
-    explication: "ENFANT: pas de changement au singulier. Au pluriel = +S",
-  },
+  { singular: "un chat", plural_options: ["les chats", "les chat", "les chatz"], correct: "les chats", explication: "Le plus souvent, on ajoute un « s » au pluriel, même si on ne l'entend pas." },
+  { singular: "un outil", plural_options: ["les outils", "les outil", "les outaux"], correct: "les outils", explication: "Les mots en « -il » prennent un « s » au pluriel." },
+  { singular: "un travail", plural_options: ["les travaux", "les travails", "les travailles"], correct: "les travaux", explication: "Les mots en « -ail » prennent souvent un « s », mais quelques-uns font « -aux » : travail, corail, vitrail…" },
+  { singular: "un cheval", plural_options: ["les chevaux", "les chevals", "les cheveaux"], correct: "les chevaux", explication: "Beaucoup de mots en « -al » font « -aux » au pluriel." },
+  { singular: "un gâteau", plural_options: ["les gâteaux", "les gâteaus", "les gâteau"], correct: "les gâteaux", explication: "Les mots en « -eau » prennent un « x » au pluriel." },
+  { singular: "l'enfant", plural_options: ["les enfants", "les enfant", "les enfans"], correct: "les enfants", explication: "On ajoute un « s » sans enlever les lettres du mot." },
 ];
 
 // ============================================================================
@@ -128,36 +67,13 @@ const PLURIELS_CM1 = [
 // ============================================================================
 
 const DIFFICULTES_CM2 = [
-  {
-    phrase: "Leurs stylos sont ___.",
-    options: ["bleu", "bleus", "bleue"],
-    correct: "bleus",
-    explication: "LEURS = pluriel. L'adjectif s'accorde au pluriel = BLEUS",
-  },
-  {
-    phrase: "Ça ___ un secret.",
-    options: ["c'est", "c'es", "ca"],
-    correct: "c'est",
-    explication: "ÇA = pronoun. C'EST = c'est (contraction). ÇA C'EST = correct",
-  },
-  {
-    phrase: "Sa mère ___ ses enfants.",
-    options: ["sont", "est", "es"],
-    correct: "sont",
-    explication: "ENFANTS = pluriel. SONT = verbe être pluriel",
-  },
-  {
-    phrase: "Tout le monde ___ là.",
-    options: ["sont", "est", "a"],
-    correct: "est",
-    explication: "TOUT LE MONDE = singulier (collectif). EST = singulier",
-  },
-  {
-    phrase: "Les enfants ___ tous venus.",
-    options: ["sont", "est", "a"],
-    correct: "sont",
-    explication: "TOUS (adjectif) = accord. ENFANTS pluriel = SONT pluriel",
-  },
+  { phrase: "Leurs stylos sont ___.", options: ["bleus", "bleu", "bleue"], correct: "bleus", explication: "L'adjectif s'accorde avec le nom qu'il décrit : ici, « stylos »." },
+  { phrase: "Chut, ___ un secret !", options: ["c'est", "s'est", "ces"], correct: "c'est", explication: "Si tu peux dire « cela est », écris « c'est »." },
+  { phrase: "Leur mère ___ les enfants à l'école.", options: ["emmène", "emmènent", "emmènes"], correct: "emmène", explication: "Cherche le sujet : qui fait l'action ? Le verbe s'accorde avec lui." },
+  { phrase: "Tout le monde ___ là.", options: ["est", "sont", "es"], correct: "est", explication: "« Tout le monde » parle de plusieurs personnes, mais c'est un singulier." },
+  { phrase: "Les enfants ___ tous venus.", options: ["sont", "est", "son"], correct: "sont", explication: "Cherche le sujet : qui fait l'action ? Le verbe s'accorde avec lui." },
+  { phrase: "Je ___ donne un livre.", options: ["leur", "leurs"], correct: "leur", explication: "« leur » devant un verbe ne change jamais. Devant un nom au pluriel, écris « leurs »." },
+  { phrase: "Les élèves rangent ___ cahiers.", options: ["leurs", "leur"], correct: "leurs", explication: "« leur » devant un verbe ne change jamais. Devant un nom au pluriel, écris « leurs »." },
 ];
 
 // ============================================================================
@@ -197,22 +113,22 @@ export async function lancerOrthoPuzzle() {
 // ============================================================================
 
 function lancerHomophonesSimple(puzzle) {
-  const { mot, alt, exemple, reponse, explication } = puzzle;
+  const { alt, exemple, reponse, explication } = puzzle;
 
-  elTitre.textContent = "✏️ Orthographe: Homophones";
+  elTitre.textContent = "✏️ Orthographe : Homophones";
 
   elQuestion.innerHTML = `
     <div style="background: #fbfbff; border-radius: 0.8rem; padding: 1rem; margin-bottom: 0.8rem;">
       <div style="font-size: 1rem; line-height: 1.7; color: #2d3436;">
-        <strong>Complète la phrase:</strong>
+        <strong>Complète la phrase :</strong>
         <br><br>
         <span style="font-size: 1.05rem;">
-          ${exemple.replace(/___, /g, '<span style="background: #ffe0b2; padding: 0.2rem 0.4rem; border-radius: 0.3rem;">___</span>')}
+          ${exemple.replace(/___/g, '<span style="background: #ffe0b2; padding: 0.2rem 0.4rem; border-radius: 0.3rem;">___</span>')}
         </span>
       </div>
 
       <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #ddd;">
-        <strong style="color: #6c5ce7;">💡 Astuce:</strong>
+        <strong style="color: #6c5ce7;">💡 Astuce :</strong>
         <p style="margin: 0.5rem 0 0; font-size: 0.9rem; color: #555;">
           ${explication}
         </p>
@@ -236,7 +152,7 @@ function lancerHomophonesSimple(puzzle) {
       if (correct) {
         const feedback = document.createElement("div");
         feedback.style.cssText = "color: #00b894; font-size: 0.9rem; margin-top: 0.8rem; padding: 0.5rem; background: #f0fff5; border-radius: 0.5rem;";
-        feedback.innerHTML = `✅ Correct! <strong>${reponse}</strong> c'est ${explication}`;
+        feedback.innerHTML = `✅ Bravo ! C'est <strong>${reponse}</strong>. ${explication}`;
         elQuestion.appendChild(feedback);
       } else {
         const feedback = document.createElement("div");
@@ -257,7 +173,7 @@ function lancerHomophonesSimple(puzzle) {
 function lancerSonsComplexes(puzzle) {
   const { mot, description, options, bonne, explication } = puzzle;
 
-  elTitre.textContent = "🔤 Orthographe: Sons Complexes";
+  elTitre.textContent = "🔤 Orthographe : Sons Complexes";
 
   elQuestion.innerHTML = `
     <div style="background: #fbfbff; border-radius: 0.8rem; padding: 1rem; margin-bottom: 0.8rem;">
@@ -270,7 +186,7 @@ function lancerSonsComplexes(puzzle) {
       </div>
 
       <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #ddd;">
-        <strong style="color: #6c5ce7;">💡 Pense:</strong>
+        <strong style="color: #6c5ce7;">💡 Astuce :</strong>
         <p style="margin: 0.5rem 0 0; font-size: 0.9rem; color: #555;">
           ${explication}
         </p>
@@ -292,12 +208,12 @@ function lancerSonsComplexes(puzzle) {
       if (correct) {
         const feedback = document.createElement("div");
         feedback.style.cssText = "color: #00b894; font-size: 0.9rem; margin-top: 0.8rem; padding: 0.5rem; background: #f0fff5; border-radius: 0.5rem;";
-        feedback.innerHTML = `✅ Exact! ${explication}`;
+        feedback.innerHTML = `✅ Exact ! ${explication}`;
         elQuestion.appendChild(feedback);
       } else {
         const feedback = document.createElement("div");
         feedback.style.cssText = "color: #e17055; font-size: 0.9rem; margin-top: 0.8rem; padding: 0.5rem; background: #ffe5e0; border-radius: 0.5rem;";
-        feedback.innerHTML = `❌ Non. Bonne: <strong>${bonne}</strong>. ${explication}`;
+        feedback.innerHTML = `❌ Non. La bonne réponse est <strong>${bonne}</strong>. ${explication}`;
         elQuestion.appendChild(feedback);
       }
       setTimeout(() => apresReponseTexte(opt, btn, bonne), 2000);
@@ -313,24 +229,24 @@ function lancerSonsComplexes(puzzle) {
 function lancerPlurielAccord(puzzle) {
   const { singular, plural_options, correct, explication } = puzzle;
 
-  elTitre.textContent = "📝 Orthographe: Pluriels & Accords";
+  elTitre.textContent = "📝 Orthographe : Pluriels & Accords";
 
   elQuestion.innerHTML = `
     <div style="background: #fbfbff; border-radius: 0.8rem; padding: 1rem; margin-bottom: 0.8rem;">
       <div style="font-size: 1rem; color: #2d3436;">
-        <strong>Mets au pluriel:</strong>
+        <strong>Mets au pluriel :</strong>
         <br><br>
         <span style="font-size: 1.2rem; color: #6c5ce7;">
           ${singular}
         </span>
         <br><br>
         <span style="font-size: 0.9rem; color: #666;">
-          ↓ Deviens →
+          ↓ devient…
         </span>
       </div>
 
       <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #ddd;">
-        <strong style="color: #6c5ce7;">💡 Attention:</strong>
+        <strong style="color: #6c5ce7;">💡 Astuce :</strong>
         <p style="margin: 0.5rem 0 0; font-size: 0.9rem; color: #555;">
           ${explication}
         </p>
@@ -352,12 +268,12 @@ function lancerPlurielAccord(puzzle) {
       if (correct_val) {
         const feedback = document.createElement("div");
         feedback.style.cssText = "color: #00b894; font-size: 0.9rem; margin-top: 0.8rem; padding: 0.5rem; background: #f0fff5; border-radius: 0.5rem;";
-        feedback.innerHTML = `✅ Juste! <strong>${correct}</strong>. ${explication}`;
+        feedback.innerHTML = `✅ Juste ! <strong>${correct}</strong>. ${explication}`;
         elQuestion.appendChild(feedback);
       } else {
         const feedback = document.createElement("div");
         feedback.style.cssText = "color: #e17055; font-size: 0.9rem; margin-top: 0.8rem; padding: 0.5rem; background: #ffe5e0; border-radius: 0.5rem;";
-        feedback.innerHTML = `❌ Non. Bonne: <strong>${correct}</strong>. ${explication}`;
+        feedback.innerHTML = `❌ Non. La bonne réponse est <strong>${correct}</strong>. ${explication}`;
         elQuestion.appendChild(feedback);
       }
       setTimeout(() => apresReponseTexte(opt, btn, correct), 2000);
@@ -373,12 +289,12 @@ function lancerPlurielAccord(puzzle) {
 function lancerDifficulteCM2(puzzle) {
   const { phrase, options, correct, explication } = puzzle;
 
-  elTitre.textContent = "🎯 Orthographe: Difficultés CM2";
+  elTitre.textContent = "🎯 Orthographe : Difficultés CM2";
 
   elQuestion.innerHTML = `
     <div style="background: #fbfbff; border-radius: 0.8rem; padding: 1rem; margin-bottom: 0.8rem;">
       <div style="font-size: 1rem; color: #2d3436; line-height: 1.8;">
-        <strong>Complète:</strong>
+        <strong>Complète :</strong>
         <br><br>
         <span style="font-size: 1.05rem;">
           ${phrase.replace(/___/, '<span style="background: #ffe0b2; padding: 0.2rem 0.4rem; border-radius: 0.3rem;">___</span>')}
@@ -386,7 +302,7 @@ function lancerDifficulteCM2(puzzle) {
       </div>
 
       <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #ddd;">
-        <strong style="color: #6c5ce7;">💡 Pense à:</strong>
+        <strong style="color: #6c5ce7;">💡 Astuce :</strong>
         <p style="margin: 0.5rem 0 0; font-size: 0.9rem; color: #555;">
           ${explication}
         </p>
@@ -408,12 +324,12 @@ function lancerDifficulteCM2(puzzle) {
       if (correct_val) {
         const feedback = document.createElement("div");
         feedback.style.cssText = "color: #00b894; font-size: 0.9rem; margin-top: 0.8rem; padding: 0.5rem; background: #f0fff5; border-radius: 0.5rem;";
-        feedback.innerHTML = `✅ Bravo! <strong>${correct}</strong>. ${explication}`;
+        feedback.innerHTML = `✅ Bravo ! <strong>${correct}</strong>. ${explication}`;
         elQuestion.appendChild(feedback);
       } else {
         const feedback = document.createElement("div");
         feedback.style.cssText = "color: #e17055; font-size: 0.9rem; margin-top: 0.8rem; padding: 0.5rem; background: #ffe5e0; border-radius: 0.5rem;";
-        feedback.innerHTML = `❌ Non. <strong>${correct}</strong>. ${explication}`;
+        feedback.innerHTML = `❌ Non. La bonne réponse est <strong>${correct}</strong>. ${explication}`;
         elQuestion.appendChild(feedback);
       }
       setTimeout(() => apresReponseTexte(opt, btn, correct), 2000);
